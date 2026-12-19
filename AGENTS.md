@@ -1,0 +1,14 @@
+# gummy-site
+
+The website for the Gummy tools at gummy.page. Decisions live in `docs/adr/`; read the ADR for the area before changing it. Planned work is in `docs/backlog.md`, highest priority first; remove an item in the commit that does it.
+
+## Rules
+
+- **Output:** static only. Client JavaScript is Pagefind search and the Cloudflare Web Analytics beacon, nothing else (ADR-008, ADR-009).
+- **Builds:** run on macOS, Linux and Windows. Use Node scripts, never shell-only steps.
+- **Copy:** product claims say what a tool does today and where it runs, with no guarantees. Copy statuses from the product's README at a named commit.
+- **Brand assets:** copied only from gummy-brand `main`, with the source commit noted in the commit body. Text and background pairs come from its `contrast.csv`.
+- **Privacy:** no personal hostnames, paths, emails or vault content in any file. The repo is private until the ADR-004 checks pass.
+- **Owner only:** deploys, DNS, releases, tags and making the repo public need Yoav's explicit yes every time.
+- **Commits:** Conventional Commits (`type(scope): description`, the why in the body), linear history. Put the change's review tier in the body.
+- **New decisions:** a choice with real options becomes an ADR before code. The ADR's decision comes first, then why, the rejected options, and when to review it.

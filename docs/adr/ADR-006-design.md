@@ -1,0 +1,50 @@
+# ADR-006 — Visual design
+
+**Status:** brand accepted (2026-12-18); page layout open
+
+## Context
+
+The brief asks for a site that is light, easy to navigate, happy and "gummy", but professional, not goofy. Each product area has its own flavor (ADR-003). The owner rejected the first mockups' paper background (2026-12-17). Brand then drew six or more directions and a synthesis.
+
+## Options considered
+
+### Synthesis, existing icons (chosen)
+
+- Pages are white; dark mode uses licorice.
+- Headlines and the wordmark use the Fraunces soft serif. Text uses Geist, and checked facts use Geist Mono.
+- Icons are the existing kit's, with Vault MCP's Peek note in place of the lock.
+
+### The Peek kit on paper `#FFFAF3` (first mockups)
+
+The owner rejected the background.
+
+### Other redesign directions
+
+None was picked.
+
+## Decision
+
+Synthesis, existing icons, the owner's pick of 2026-12-18. The source is Brand's synthesis board. Colors and assets come from the gummy-brand kit.
+
+Rules:
+
+- **Light mode:** white page; tinted bands carry flavor.
+- **Dark mode:** licorice `#16111C` page. Mode follows the OS, with a toggle.
+- **Type:** Fraunces (soft) for headlines, section heads, card titles and the wordmark. Geist for body text, navigation, buttons and the disclaimer. Geist Mono for checked facts: versions, statuses, paths, commands and URLs. Facts never use Fraunces. All three fonts are self-hosted under SIL OFL 1.1.
+- **Colors:** each flavor has fill, deep, glow, pale and dark shades from the kit. Ink text goes on a fill and is never colored. Deep text goes on white, glow text on licorice. Product pages wear their flavor as a band. Every text and background pair comes from the kit's contrast table, at AA or better.
+- **Claims:** the home page's built-in claims sit on a licorice band.
+- **Icons:** product and family icons come from the kit unchanged. Vault MCP uses Peek note.
+- **Buddy** appears only on the home page and on Agent Buddy's pages, following `kit/USAGE.md`.
+- **Motion:** no bouncing, confetti or scroll animations. `prefers-reduced-motion` turns motion off.
+- **Meaning:** product colors identify products and never mean success, warning or danger.
+- **Approval:** the home page, one product page and one install page are mocked up in light and dark, and approved before the rest is built.
+
+Page layout: the owner picks it from Brand's site versions. A: calm editorial; B: candy shop; three more to come. This ADR is amended with the pick.
+
+## Consequences
+
+- Fonts and kit assets are copied from gummy-brand `main`, with the source commit noted (ADR-004 check 3). The kit update merged as gummy-brand PR #3 (kit `79641fd`).
+- Dark pages use the white lockups.
+- Fraunces needs its SOFT and opsz axes. How it is loaded (Brand suggests `@fontsource-variable/fraunces` `full.css`) is decided with the stack, ADR-007. Fraunces adds a third OFL font to the license check.
+- The first mockups (artifact "Gummy site mockups") are superseded. Their copy carries over.
+- A new product needs a flavor in the kit before it gets pages.
