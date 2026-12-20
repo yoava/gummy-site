@@ -13,7 +13,8 @@
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "check:js": "node scripts/check-no-js.mjs && node scripts/check-no-js.mjs --expect-fail scripts/fixtures/planted-script",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "ci": "npm run check && npm run check:contrast && npm run build && npm run check:js && npm run test"
+    "check:links": "node scripts/check-links.mjs",
+    "ci": "npm run check && npm run check:contrast && npm run build && npm run check:links && npm run check:js && npm run test"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
