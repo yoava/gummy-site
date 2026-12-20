@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Search · Gummy" description="Search the Gummy site." current="search" indexed={false}>
+  <link slot="head" rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
+  <script is:inline slot="head" type="module" src="/pagefind/pagefind-component-ui.js"></script>
+  <div class="sec wrap prose search">
+    <h1>Search</h1>
+    <pagefind-config base-url="/" bundle-path="/pagefind/"></pagefind-config>
+    <pagefind-input placeholder="Search the site"></pagefind-input>
+    <pagefind-summary></pagefind-summary>
+    <pagefind-results></pagefind-results>
+    <p class="fallback">
+      Search needs JavaScript. Without it, start from the <a href="/#tools">tool list</a>.
+    </p>
+  </div>
+</Base>
+
+<style is:global>
+  :root {
+    --pf-text: var(--text);
+    --pf-text-secondary: var(--muted);
+    --pf-text-muted: var(--muted);
+    --pf-background: var(--page);
+    --pf-border: var(--control);
+    --pf-border-focus: var(--text);
+    --pf-hover: var(--surface);
+    --pf-skeleton: var(--surface);
+    --pf-skeleton-shine: var(--rule);
+    --pf-mark: var(--text);
+    --pf-outline-focus: var(--text);
+    --pf-font: var(--font-body);
+    --pf-icon-search: none;
+    --pf-shadow-sm: none;
+    --pf-shadow-md: none;
+    --pf-shadow-lg: none;
+    --pf-scroll-shadow: transparent;
+  }
+  pagefind-input:defined ~ .fallback {
+    display: none;
+  }
+</style>

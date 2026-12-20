@@ -1,95 +1,144 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ProductTag from '../components/ProductTag.astro';
+import { getProducts } from '../lib/products';
 
-const products = [
-  { slug: 'agent-buddy', name: 'Agent Buddy' },
-  { slug: 'agent-panel', name: 'Agent Panel' },
-  { slug: 'vault-mcp', name: 'Vault MCP' },
-  { slug: 'asdlc', name: 'ASDLC' },
-  { slug: 'stack-guru', name: 'Stack Guru' },
+const products = await getProducts();
+
+// Copy A for "Why Gummy" (docs/design/copy-and-facts.md).
+const suite = [
+  {
+    title: 'Pick the stack, then build on it',
+    text: 'Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.',
+    tags: ['stack-guru', 'asdlc'],
+  },
+  {
+    title: 'Your notes, wherever your agents run',
+    text: 'Agent Panel runs an agent inside Obsidian; Vault MCP lets agents elsewhere use the same notes, within rules you set.',
+    tags: ['agent-panel', 'vault-mcp'],
+  },
+  {
+    title: 'Every session in view',
+    text: 'Agent Buddy watches your agent sessions and lets you answer a question without switching windows.',
+    tags: ['agent-buddy'],
+  },
+] as const;
+const safety = [
+  {
+    title: 'Agents ask first',
+    text: 'In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to Auto-approve.',
+    tags: ['agent-panel'],
+  },
+  {
+    title: 'No data from the plugin',
+    text: 'Agent Panel itself makes no network requests and keeps no credentials or telemetry.',
+    tags: ['agent-panel'],
+  },
+  {
+    title: 'Access you decide',
+    text: 'Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.',
+    tags: ['vault-mcp'],
+  },
+  {
+    title: 'Choices you can check',
+    text: 'Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.',
+    tags: ['stack-guru'],
+  },
 ] as const;
 ---
 
-<Base>
-  <main>
-    <header class="brand">
-      <Icon name="wordmark" label="Gummy" size={22} />
-    </header>
+<Base title="Gummy: AI tools you'll actually like" description="Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of terminals and logs.">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <ul class="flavors" aria-hidden="true">
+      {products.map((p) => <li><Icon name={p.slug} size={40} /></li>)}
+    </ul>
+    <h1 id="hero-title">AI tools you'll actually like.</h1>
+    <div class="cols">
+      <div>
+        <p class="lead">
+          Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of
+          terminals and logs. See what your agents do. Answer them in a click. Enjoy the work.
+        </p>
+        <div class="btns">
+          <a class="button" href="#tools">Pick a tool</a>
+          <a class="text-link" href="#why-gummy">See how they fit together</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <p class="eyebrow">Theme check</p>
-    <h1>Tools that stay calm while you work.</h1>
-    <p>Body text in Geist, on the page color, with a <a href="/">link</a> and a <code>code span</code>.</p>
-    <p class="muted">Muted text uses the secondary color.</p>
-    <p class="fact"><span class="mono">v0.0.0 · docs/adr/ADR-006-design.md</span></p>
+  <hr class="rule" />
 
-    <h2>Five flavors</h2>
-    <ul class="flavors">
+  <section class="sec wrap" id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title">Tools</h2>
+    <ul class="index">
       {
         products.map((p) => (
-          <li class={`flavor flavor-${p.slug}`}>
-            <span class="tile">
-              <Icon name={p.slug} size={32} />
-            </span>
-            <span class="card-title">{p.name}</span>
-            <span class="mono">{p.slug}</span>
+          <li class={`row flavor-${p.slug}`}>
+            <span class="icon"><Icon name={p.slug} size={36} /></span>
+            <div>
+              <h3><a href={`/${p.slug}/`}>{p.name}</a></h3>
+              <p>{p.line}</p>
+              <p class="links"><a href={`/${p.slug}/install/`}>Install steps</a></p>
+            </div>
+            <span class={`status ${p.stage}`}><i aria-hidden="true"></i>{p.status}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note">
+      Each stands alone. Every tool is being made to run on macOS, Linux and Windows; each page says where it runs
+      today.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <section class="sec wrap" id="why-gummy" aria-labelledby="why-title">
+    <span class="eyebrow">Why Gummy</span>
+    <h2 class="big" id="why-title">Yummier together</h2>
+    <div class="cols">
+      <p class="lead">
+        Each tool does one job well. Put them together and they cover more of your day with agents.
+      </p>
+    </div>
+
+    <div class="gap"></div>
+    <h3>Better as a set</h3>
+    <p class="sub">Use one, or pair them. Some hand work straight to each other.</p>
+    <ul class="args">
+      {
+        suite.map((a) => (
+          <li class="arg cols">
+            <div>
+              <h4>{a.title}</h4>
+              <p>{a.text}</p>
+            </div>
+            <div class="aside">{a.tags.map((t) => <ProductTag slug={t} />)}</div>
           </li>
         ))
       }
     </ul>
 
-    <p><a class="button" href="/">Button</a></p>
-  </main>
+    <div class="gap"></div>
+    <h3>The heavy lifting is done for you</h3>
+    <p class="sub">
+      Best practices and security come built in, so you start with them in place instead of setting them up.
+    </p>
+    <ul class="args">
+      {
+        safety.map((a) => (
+          <li class="arg cols">
+            <div>
+              <h4>{a.title}</h4>
+              <p>{a.text}</p>
+            </div>
+            <div class="aside">{a.tags.map((t) => <ProductTag slug={t} />)}</div>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="closing">Each tool's page lists what it does today and where it runs.</p>
+  </section>
 </Base>
-
-<style>
-  main {
-    max-width: 56rem;
-    margin: 0 auto;
-    padding: 2.5rem 1.5rem 5rem;
-  }
-  .brand {
-    margin-bottom: 4rem;
-  }
-  .muted {
-    color: var(--muted);
-  }
-  .fact {
-    padding: 0.75rem 0;
-    border-block: 1px solid var(--rule);
-  }
-  .flavors {
-    list-style: none;
-    margin: 0 0 2rem;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    gap: 1rem;
-  }
-  .flavor {
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    padding: 1rem;
-    border-radius: 1rem;
-    background: var(--band);
-    color: var(--text);
-  }
-  .flavor .mono {
-    color: var(--band-muted);
-  }
-  .tile {
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 1rem;
-    background: var(--fill);
-    color: var(--on-fill);
-  }
-  .flavor-agent-buddy { --band: var(--agent-buddy-band); --fill: var(--agent-buddy-fill); }
-  .flavor-agent-panel { --band: var(--agent-panel-band); --fill: var(--agent-panel-fill); }
-  .flavor-vault-mcp { --band: var(--vault-mcp-band); --fill: var(--vault-mcp-fill); }
-  .flavor-asdlc { --band: var(--asdlc-band); --fill: var(--asdlc-fill); }
-  .flavor-stack-guru { --band: var(--stack-guru-band); --fill: var(--stack-guru-fill); }
-</style>

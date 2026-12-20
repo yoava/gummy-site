@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import { getProducts, issuesUrl } from '../lib/products';
+
+const products = await getProducts();
+---
+
+<Base title="About Gummy" description="Who makes the Gummy tools, how to reach them, and what they work with." current="about">
+  <div class="sec wrap prose">
+    <h1>About</h1>
+    <p class="lead">
+      Gummy is a set of small AI tools with a friendly UI. Each does one job. See what your agents do. Answer them in
+      a click. Enjoy the work.
+    </p>
+
+    <h2>Who makes it</h2>
+    <p>
+      The tools are made and published on GitHub by <a href="https://github.com/yoava">yoava</a>. Each tool's page
+      says what it does today and where it runs.
+    </p>
+
+    <h2>Works with</h2>
+    <p>
+      Gummy tools work with Claude Code, Codex and Obsidian. Unofficial: not affiliated with, endorsed by, or
+      sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC;
+      "Codex" and "ChatGPT" of OpenAI; "Obsidian" of Dynalist Inc.
+    </p>
+
+    <h2 id="contact">Contact</h2>
+    <p>Questions and bugs go to the tool's GitHub issues.</p>
+    <ul class="list">
+      {products.map((p) => <li><a href={issuesUrl(p)}>{p.name} issues</a></li>)}
+    </ul>
+
+    <h2 id="licenses">Licenses</h2>
+    <p>
+      The fonts Fraunces, Geist and Geist Mono are used under the SIL Open Font License 1.1. Each tool's license is in
+      its repository.
+    </p>
+  </div>
+</Base>

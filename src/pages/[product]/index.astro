@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductBar from '../../components/ProductBar.astro';
+import ProductTag from '../../components/ProductTag.astro';
+import { getProducts, issuesUrl } from '../../lib/products';
+import { inline } from '../../lib/inline';
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+
+const { product: p } = Astro.props;
+const released = p.stage === 'released';
+---
+
+<Base title={`${p.name}: overview · Gummy`} description={p.lead.replace(/`/g, '')}>
+  <ProductBar slot="top" product={p} current="overview" />
+  <div class={`flavor-${p.slug}`}>
+    <section class="band" aria-labelledby="product-title">
+      <div class="inner wrap">
+        <h1 id="product-title">{p.headline}</h1>
+        <div class="cols">
+          <div>
+            <p class="lead" set:html={inline(p.lead)} />
+            <div class="btns">
+              {
+                released ? (
+                  <>
+                    <a class="button" href={`/${p.slug}/install/`}>Install</a>
+                    <a class="text-link" href={p.repo}>Source on GitHub</a>
+                  </>
+                ) : (
+                  <>
+                    <a class="button" href={p.repo}>Source on GitHub</a>
+                    <a class="text-link" href={`/${p.slug}/install/`}>Install status</a>
+                  </>
+                )
+              }
+            </div>
+          </div>
+          <dl class="facts">
+            {p.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="why-title">
+      <h2 id="why-title">Why this one</h2>
+      <ul class="args">
+        {
+          p.why.map((a) => (
+            <li class="arg cols">
+              <div>
+                <h3 class="arg-title">{a.title}</h3>
+                <p>{a.text}</p>
+              </div>
+              <div class="aside">{a.tags.map((t) => <ProductTag slug={t} />)}</div>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        p.planned && (
+          <>
+            <div class="gap" />
+            <h2>Planned</h2>
+            <ul class="list">{p.planned.map((t) => <li>{t}</li>)}</ul>
+          </>
+        )
+      }
+
+      <div class="gap"></div>
+      <h2>Alternatives</h2>
+      {
+        p.alternatives ? (
+          <>
+            <p class="sub">{p.alternatives.intro}</p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th scope="col">If you…</th><th scope="col">Pick</th></tr>
+                </thead>
+                <tbody>
+                  {p.alternatives.rows.map((r) => <tr><th scope="row">{r.ifYou}</th><td>{r.pick}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p class="sub">{p.alternatives.note}</p>
+          </>
+        ) : (
+          <p class="slot">No checked copy yet.</p>
+        )
+      }
+
+      <div class="gap"></div>
+      <h2>Vision</h2>
+      <p class="slot">No checked copy yet.</p>
+
+      {
+        p.callout && (
+          <>
+            <div class="gap" />
+            <p class="callout">{p.callout}</p>
+          </>
+        )
+      }
+
+      <div class="gap"></div>
+      <h2>Docs, changes and questions</h2>
+      <ul class="list">
+        <li><a href={p.repo}>Docs: {p.name} on GitHub</a></li>
+        <li><a href={p.changelog}>Changelog</a></li>
+        <li><a href={issuesUrl(p)}>Questions and bugs: GitHub issues</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .arg-title {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+    font-variation-settings: normal;
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+</style>
