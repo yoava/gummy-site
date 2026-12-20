@@ -1,0 +1,26 @@
+gummy.page site
+Copyright (c) 2026 Yoav Aharoni
+
+What the MIT License (LICENSE) covers
+=====================================
+
+The site's code: build configuration, scripts, styles, layouts,
+components and the markup and logic of pages.
+
+Not covered: all rights reserved
+================================
+
+- The site's text: product descriptions, page copy and the content in
+  src/content.
+- The Gummy names, logos, wordmark and product icons (src/icons) and the
+  brand color values (src/brand), copied from the gummy-brand kit.
+- Screenshots and other images of the products.
+
+Each Gummy tool is licensed separately, in its own repository.
+
+Third-party software and fonts served by the site are listed with their
+licenses in THIRD_PARTY_NOTICES.md.
+
+Claude and Claude Code are trademarks of Anthropic, PBC; Codex and ChatGPT
+are trademarks of OpenAI; Obsidian is a trademark of Dynalist Inc. Gummy
+tools are unofficial and not affiliated with or endorsed by them.

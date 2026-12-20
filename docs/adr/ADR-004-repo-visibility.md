@@ -42,6 +42,10 @@ Checks before switching to public, each recorded with its result in the launch t
 8. GitHub data: every branch and tag, commit author emails, Actions logs, artifacts and caches, PR and issue text, release assets and wiki reviewed; GitHub makes Actions history public with the repo. Any credential found is revoked first, then removed.
 9. Site output: the approved commit and build recorded; search index, screenshots and source maps reviewed; old Previews deleted.
 
+## Amendment (2026-12-20)
+
+The repo may go public before the first deploy (W7): GitHub Actions minutes on the private repo are blocked by billing and free on a public one, and no check below needs a live site. Check 9's "old Previews deleted" and the beacon check (backlog) run after the first deploy; check 7's branch protection is set right after the switch.
+
 ## Consequences
 
 - Until launch, only the owner sees the source; PR preview URLs are still public addresses.
