@@ -1,0 +1,373 @@
+/* Page layout shared by every page: Site A, calm editorial (ADR-006).
+   Colors come from tokens.css only. */
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 2.5rem);
+}
+
+main {
+  display: block;
+}
+
+/* Product flavor: set on a page wrapper, read by the band, tags and status. */
+.flavor-agent-buddy { --band: var(--agent-buddy-band); --fill: var(--agent-buddy-fill); --ftext: var(--agent-buddy-text); }
+.flavor-agent-panel { --band: var(--agent-panel-band); --fill: var(--agent-panel-fill); --ftext: var(--agent-panel-text); }
+.flavor-vault-mcp { --band: var(--vault-mcp-band); --fill: var(--vault-mcp-fill); --ftext: var(--vault-mcp-text); }
+.flavor-asdlc { --band: var(--asdlc-band); --fill: var(--asdlc-fill); --ftext: var(--asdlc-text); }
+.flavor-stack-guru { --band: var(--stack-guru-band); --fill: var(--stack-guru-fill); --ftext: var(--stack-guru-text); }
+
+/* Argument column with an optional margin note. */
+.cols {
+  display: grid;
+  gap: 1rem 2rem;
+}
+@media (min-width: 40rem) {
+  .cols {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+
+.lead {
+  font-size: var(--step-1);
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
+}
+.text-link {
+  font-weight: 600;
+}
+
+hr.rule {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0 auto;
+  max-width: 46rem;
+  width: calc(100% - 2 * clamp(1.25rem, 5vw, 2.5rem));
+}
+
+.sec {
+  padding-block: clamp(2.5rem, 7vw, 4rem);
+}
+.sec h2 {
+  margin-bottom: 1.5rem;
+}
+.sec h2.big {
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 3.25rem);
+  letter-spacing: -0.035em;
+}
+.gap {
+  height: 3rem;
+}
+.sub {
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+/* Home hero */
+.hero {
+  padding-block: clamp(2.5rem, 8vw, 4.5rem) clamp(3rem, 8vw, 5rem);
+}
+.hero h1 {
+  max-width: 14ch;
+  margin-bottom: 2rem;
+}
+.flavors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tool index */
+.index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+.row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: 1.375rem;
+  border-top: 1px solid var(--rule);
+}
+.row .icon {
+  grid-row: span 2;
+  padding-top: 0.125rem;
+}
+.row h3 {
+  font-size: 1.375rem;
+  margin: 0 0 0.3rem;
+}
+.row h3 a {
+  text-decoration: none;
+}
+.row h3 a:hover {
+  text-decoration: underline;
+}
+.row p {
+  margin: 0 0 0.5rem;
+  font-size: var(--step-0);
+  color: var(--muted);
+}
+.row .links {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.status {
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.status.released {
+  color: var(--ftext);
+}
+.status i {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  vertical-align: 0.05em;
+}
+.status.released i {
+  background: currentColor;
+}
+@media (min-width: 40rem) {
+  .row {
+    grid-template-columns: 2.75rem minmax(0, 1fr) 9.5rem;
+  }
+  .row .icon {
+    grid-row: auto;
+  }
+  .status {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    padding-top: 0.3rem;
+  }
+}
+.note {
+  margin-top: 1.375rem;
+  font-size: var(--step-0);
+  color: var(--muted);
+  max-width: 32rem;
+}
+
+/* Argument rows */
+.args {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arg {
+  padding-block: 1.375rem;
+  border-top: 1px solid var(--rule);
+}
+.args > .arg:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.arg h4 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.arg p {
+  margin: 0;
+  color: var(--muted);
+}
+.aside {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+}
+.closing {
+  margin-top: 1.75rem;
+  font-weight: 600;
+}
+
+/* Product band */
+.band {
+  background: var(--band);
+  color: var(--text);
+}
+.band .inner {
+  padding-block: clamp(2.5rem, 7vw, 3.5rem) clamp(2.5rem, 7vw, 4rem);
+}
+.band h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  margin-bottom: 1.75rem;
+}
+.band h1.short {
+  font-size: clamp(2.75rem, 1.7rem + 4.2vw, 3.75rem);
+  letter-spacing: -0.04em;
+}
+.band .lead {
+  color: var(--text);
+}
+.band .text-link {
+  color: var(--text);
+}
+.facts {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  border-top: 1.5px solid var(--text);
+}
+.facts div {
+  padding-block: 0.5rem 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
+}
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--band-muted);
+}
+.facts dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* Alternatives table */
+.table-scroll {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step-0);
+}
+th,
+td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--rule);
+}
+th {
+  font-weight: 600;
+}
+thead th {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+tbody tr:last-child > * {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Slots with no checked copy yet (ADR-006). */
+.slot {
+  padding: 1.25rem 1.125rem;
+  border: 1.5px dashed var(--control);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-size: var(--step-0);
+}
+.callout {
+  margin: 0;
+  padding: 0.2rem 0 0.2rem 0.875rem;
+  border-left: 3px solid var(--text);
+  max-width: none;
+}
+.list {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  max-width: var(--measure);
+}
+.list li {
+  margin-bottom: 0.5rem;
+}
+
+/* Install steps */
+.steps {
+  display: grid;
+  gap: 2.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.step {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 0.25rem;
+  counter-increment: step;
+}
+.step::before {
+  content: counter(step);
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ftext);
+  font-variation-settings: 'SOFT' 100;
+}
+.step h3 {
+  margin: 0.4rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+.step p {
+  color: var(--muted);
+  font-size: var(--step-0);
+}
+.step p.note-small {
+  margin-top: -0.25rem;
+}
+.step a {
+  color: var(--text);
+}
+.prose h2 {
+  margin-top: 2.5rem;
+  font-size: var(--step-3);
+}
+.prose h2:first-child {
+  margin-top: 0;
+}

@@ -628,5 +628,33 @@
     "fg": "--stack-guru-text",
     "bg": "--stack-guru-band",
     "use": "text"
+  },
+  {
+    "id": "light: code-text on code-bg",
+    "mode": "light",
+    "fg": "--code-text",
+    "bg": "--code-bg",
+    "use": "text"
+  },
+  {
+    "id": "light: code focus ring on code-bg",
+    "mode": "light",
+    "fg": "--code-text",
+    "bg": "--code-bg",
+    "use": "ui"
+  },
+  {
+    "id": "dark: code-text on code-bg",
+    "mode": "dark",
+    "fg": "--code-text",
+    "bg": "--code-bg",
+    "use": "text"
+  },
+  {
+    "id": "dark: code focus ring on code-bg",
+    "mode": "dark",
+    "fg": "--code-text",
+    "bg": "--code-bg",
+    "use": "ui"
   }
 ]

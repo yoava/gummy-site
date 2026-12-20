@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  slug: 'agent-buddy' | 'agent-panel' | 'vault-mcp' | 'asdlc' | 'stack-guru';
+}
+const names = {
+  'agent-buddy': 'Agent Buddy',
+  'agent-panel': 'Agent Panel',
+  'vault-mcp': 'Vault MCP',
+  asdlc: 'ASDLC',
+  'stack-guru': 'Stack Guru',
+};
+const { slug } = Astro.props;
+---
+
+<span class="tag"><Icon name={slug} size={16} />{names[slug]}</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+</style>

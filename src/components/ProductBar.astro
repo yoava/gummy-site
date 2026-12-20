@@ -1,0 +1,83 @@
+---
+import Icon from './Icon.astro';
+import type { Product } from '../lib/products';
+
+interface Props {
+  product: Product;
+  current: 'overview' | 'install';
+}
+const { product, current } = Astro.props;
+const base = `/${product.slug}/`;
+const shortName = product.name.replace(/^Gummy /, '');
+---
+
+<div class="pbar-wrap">
+  <div class="pbar wrap">
+    <a class="lock" href={base}>
+      <Icon name={product.slug} size={28} />
+      <span><b>Gummy</b> {shortName}</span>
+    </a>
+    <nav aria-label={`${shortName} pages`}>
+      <ul>
+        <li><a href={base} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a></li>
+        <li><a href={`${base}install/`} aria-current={current === 'install' ? 'page' : undefined}>Install</a></li>
+        <li><a href={product.repo}>Docs</a></li>
+        <li><a href={product.changelog}>Changelog</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .pbar-wrap {
+    border-block: 1px solid var(--rule);
+  }
+  .pbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+    padding-top: 0.875rem;
+  }
+  .lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 400;
+    text-decoration: none;
+    font-variation-settings: 'SOFT' 100;
+  }
+  .lock b {
+    font-weight: 650;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step-0);
+    font-weight: 500;
+  }
+  nav a {
+    display: block;
+    padding: 0.4rem 0 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  nav a:hover {
+    color: var(--text);
+  }
+  nav a[aria-current='page'] {
+    color: var(--text);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+</style>

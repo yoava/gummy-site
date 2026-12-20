@@ -69,6 +69,8 @@
   --button-text: var(--gummy-paper);
   --on-fill: var(--gummy-ink);
   --band-muted: var(--gummy-secondary);
+  --code-bg: var(--gummy-dark-deep);
+  --code-text: var(--gummy-dark-text);
   --family-band: var(--gummy-family-tint);
   --family-fill: var(--gummy-family-fill);
   --family-text: var(--gummy-family-deep);
