@@ -1,6 +1,6 @@
 # Gummy site: copy, product facts, install, pages
 
-Checked 2026-12-18 against each product's README on `main`: agent-buddy eb0a3197, agent-panel 637aa1f (tag 1.0.2), asdlc ffc3786, stack-guru 61f8c98, vault-mcp 08f22f5 (tag v0.2.0). Re-check statuses before the site ships; they move.
+Checked 2026-12-20 against each product's README on `main`: agent-buddy 88b0510, agent-panel 59295a2 (tag 1.0.2, 16 commits behind), asdlc 2a1ee96, stack-guru bdb2cef, vault-mcp c4ee788 (tag v0.2.0, 2 commits behind). Re-check statuses before the site ships; they move.
 
 Rules for the copy:
 - State what a tool does today, and where it runs. No guarantees.
@@ -12,7 +12,7 @@ Rules for the copy:
 | Path | Page |
 | --- | --- |
 | `/` | Home |
-| `/together/` | How the tools fit |
+| `/together/` | How the tools fit (full scope, ADR-011; Why Gummy on the home page stands in) |
 | `/about/` | About |
 | `/<product>/` | Overview: what it is, why it, why not the alternatives, vision, status |
 | `/<product>/install/` | Install |
@@ -36,13 +36,13 @@ Pending Yoav: a page with no content yet is either shown with a "nothing yet" no
 
 | Product | Flavor | Line | Status |
 | --- | --- | --- | --- |
-| Gummy Agent Buddy | Berry | A little character on your screen that watches your AI agents and lets you answer them on the spot. | In development (Phase 0; nothing runs yet) |
+| Gummy Agent Buddy | Berry | A little character on your screen that watches your AI agents and lets you answer them on the spot. | In development (Phase 0; nothing usable runs yet) |
 | Gummy Agent Panel | Mint | Your AI agents, right inside Obsidian. | 1.0.2 |
 | Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.2.0, Linux |
 | Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | In development (Phase 0) |
-| Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | Release 2, preview |
+| Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | Release 2 |
 
-The current mockups still say Agent Panel "1.0.0 released" and Vault MCP "0.1.0 on Linux". Use the statuses in this table.
+The current mockups still say Agent Panel "1.0.0 released", Vault MCP "0.1.0 on Linux" and Stack Guru "Release 2, preview". Use the statuses in this table. Stack Guru's README does not say "preview".
 
 ### Why Gummy: "Yummier together"
 
@@ -62,7 +62,7 @@ Pairs (suite column):
 - **Every session in view** (Agent Buddy): Agent Buddy watches your agent sessions and lets you answer a question without switching windows.
 
 Built in (safety column):
-- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes.
+- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to Auto-approve.
 - **No data from the plugin** (Agent Panel): Agent Panel itself makes no network requests and keeps no credentials or telemetry.
 - **Access you decide** (Vault MCP): Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.
 - **Choices you can check** (Stack Guru): Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.
@@ -77,13 +77,13 @@ Gummy tools work with Claude Code, Codex and Obsidian. Unofficial: not affiliate
 
 - Tabs: Overview, Install, Use, Docs, Changelog
 - H1: Claude Code in a side panel in Obsidian.
-- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first; reading does not. Codex support is next.
+- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to Auto-approve; reading does not ask. Codex support is next.
 - Buttons: Install from Community plugins / Source on GitHub
-- Facts: Version 1.0.2 · Runs on macOS, Linux, Windows · Needs Obsidian desktop 1.8.7+ · Free, MIT
+- Facts: Version 1.0.2 · Runs on Obsidian desktop 1.8.7 or later (the README names no operating systems except Windows; not mobile) · Needs Claude Code, installed and logged in · Free, MIT
 
 Why this one:
 - Intro: Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain.
-- **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property or heading, read and set properties, read the active note, open a note.
+- **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property, heading or folder, read and set properties, read the active note, open a note.
 - **Edits are cards you answer:** An edit shows its diff before it happens and a command shows what will run. The permission mode is one click away. Reading notes needs no card.
 - **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault.
 - **The plugin sends nothing:** No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan.
@@ -100,12 +100,11 @@ When another plugin fits better (intro: "It is one of a dozen such plugins. Inst
 The comparison is dated, with download counts, in COMPARISON.md in the repo.
 
 Where it runs:
-- **macOS:** Obsidian desktop 1.8.7 or later, and Claude Code installed and logged in: `claude` must work in your terminal.
-- **Linux:** The same as macOS. The vault must be on the local file system.
-- **Windows:** A native `claude.exe` works as is. For Claude Code inside WSL, Detect in settings turns on Run via WSL.
+- **Requirements:** Obsidian desktop 1.8.7 or later, and Claude Code installed and logged in: `claude` must work in your terminal. The vault tools need Claude Code 2.1.210 or later. The vault must be on the local file system.
+- **Windows:** A native `claude.exe` or `claude.cmd` works as is (a `claude.cmd` path containing `&`, `^`, `%`, `!` or a quote is refused: use the native build). For Claude Code inside WSL, Detect in settings turns on Run via WSL.
 - **Mobile:** not supported. No plugin that drives a local command-line agent can run there.
 
-Trademark line: Unofficial: not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC; "Obsidian" of Dynalist Inc.
+Trademark line: Unofficial: not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC; "Codex" and "ChatGPT" of OpenAI; "Obsidian" of Dynalist Inc.
 
 ## Install (per product, from each README)
 
@@ -135,16 +134,16 @@ node dist/cli.js serve --config config.yaml     # MCP at /mcp
 
 It has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT.
 
-### Stack Guru (release 2, preview; macOS, Linux, Windows)
+### Stack Guru (release 2; macOS, Linux, Windows)
 
-A local web app: one Go binary serving a React UI at http://127.0.0.1:8484. Explanations need `claude` on PATH.
+A local web app: one Go binary serving a React UI at http://127.0.0.1:8484. Explanations need `claude` on PATH. The UI build needs the Node in `.node-version` with Corepack enabled.
 
 ```sh
 cd web && pnpm install --frozen-lockfile && pnpm build && cd ..
 go run ./cmd/gummy-stack-guru
 ```
 
-Claude Code skill:
+Claude Code skill (put the binary on PATH as `gummy-stack-guru`; rerun the last line after each upgrade):
 
 ```sh
 make install
@@ -152,8 +151,17 @@ mkdir -p ~/.claude/skills/gummy-stack-guru
 gummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md
 ```
 
-On Windows, use Command Prompt: `go install ./cmd/gummy-stack-guru`, then write the skill to `%USERPROFILE%\.claude\skills\gummy-stack-guru\SKILL.md`. The embedded data is a fictional sample.
+The `make` targets need a POSIX shell (Git Bash or WSL on Windows). On Windows, use Command Prompt:
+
+```bat
+cd web && pnpm install --frozen-lockfile && pnpm build && cd ..
+go install ./cmd/gummy-stack-guru
+mkdir "%USERPROFILE%\.claude\skills\gummy-stack-guru"
+gummy-stack-guru skill > "%USERPROFILE%\.claude\skills\gummy-stack-guru\SKILL.md"
+```
+
+The embedded data is a fictional sample.
 
 ### Agent Buddy, ASDLC
 
-Nothing to install yet; both are in Phase 0. Their install page says so.
+Nothing to install yet; both are in Phase 0 (Agent Buddy: "Nothing usable runs yet"). Their install page says so.

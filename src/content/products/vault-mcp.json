@@ -1,0 +1,49 @@
+{
+  "name": "Gummy Vault MCP",
+  "slug": "vault-mcp",
+  "flavor": "blue",
+  "order": 3,
+  "line": "Lets your AI agents read and use your Obsidian notes.",
+  "stage": "released",
+  "status": "0.2.0, Linux",
+  "where": "Linux, with Node 26.15.0. The path resolver refuses other platforms.",
+  "repo": "https://github.com/yoava/gummy-vault-mcp",
+  "changelog": "https://github.com/yoava/gummy-vault-mcp/tags",
+  "headline": "Lets your AI agents read and use your Obsidian notes.",
+  "lead": "A secure MCP server for a folder of Markdown notes. It lists, searches, reads, creates, edits, moves and deletes (to a trash folder) over HTTP behind Cloudflare Access. Works with Claude and ChatGPT.",
+  "facts": [
+    { "label": "Version", "value": "0.2.0" },
+    { "label": "Runs on", "value": "Linux, Node 26.15.0" },
+    { "label": "Needs", "value": "Cloudflare Tunnel and Access" }
+  ],
+  "why": [
+    {
+      "title": "Your notes, wherever your agents run",
+      "text": "Agent Panel runs an agent inside Obsidian; Vault MCP lets agents elsewhere use the same notes, within rules you set.",
+      "tags": ["agent-panel", "vault-mcp"]
+    },
+    {
+      "title": "Access you decide",
+      "text": "Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.",
+      "tags": ["vault-mcp"]
+    }
+  ],
+  "install": {
+    "lead": "Vault MCP is a server you build and run yourself, then put behind Cloudflare Tunnel and Access.",
+    "steps": [
+      {
+        "title": "Requirements",
+        "text": "Node 26.15.0 on Linux. The path resolver refuses other platforms."
+      },
+      {
+        "title": "Build and run",
+        "text": "`dry-run` shows what would be served. `serve` starts the MCP endpoint at `/mcp`.",
+        "code": "npm ci && npm run build\nnode dist/cli.js dry-run --config config.yaml\nnode dist/cli.js serve --config config.yaml"
+      },
+      {
+        "title": "Put it behind Cloudflare Access",
+        "text": "The server has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access: [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md)."
+      }
+    ]
+  }
+}

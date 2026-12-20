@@ -2,7 +2,51 @@
   "name": "Gummy Stack Guru",
   "slug": "stack-guru",
   "flavor": "lemon",
-  "status": "Release 2, preview",
-  "runsOn": ["macos", "linux", "windows"],
-  "repo": "https://github.com/yoava/gummy-stack-guru"
+  "order": 5,
+  "line": "Picks a technology stack for your use case and shows the reason for every package.",
+  "stage": "released",
+  "status": "Release 2",
+  "where": "macOS, Linux, Windows",
+  "repo": "https://github.com/yoava/gummy-stack-guru",
+  "changelog": "https://github.com/yoava/gummy-stack-guru/releases",
+  "headline": "Picks a technology stack for your use case and shows the reason for every package.",
+  "lead": "A local web app: one Go binary serving a React UI at `http://127.0.0.1:8484`. Explanations need `claude` on PATH.",
+  "facts": [
+    { "label": "Status", "value": "Release 2" },
+    { "label": "Runs on", "value": "macOS, Linux, Windows" }
+  ],
+  "why": [
+    {
+      "title": "Choices you can check",
+      "text": "Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.",
+      "tags": ["stack-guru"]
+    },
+    {
+      "title": "Pick the stack, then build on it",
+      "text": "Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.",
+      "tags": ["stack-guru", "asdlc"]
+    }
+  ],
+  "callout": "The embedded data is a fictional sample.",
+  "install": {
+    "lead": "A local web app: one Go binary serving a React UI at `http://127.0.0.1:8484`. Explanations need `claude` on PATH.",
+    "steps": [
+      {
+        "title": "Build and run",
+        "text": "The UI build needs the Node version in the repository's `.node-version`, with Corepack enabled. Then open `http://127.0.0.1:8484`.",
+        "code": "cd web && pnpm install --frozen-lockfile && pnpm build && cd ..\ngo run ./cmd/gummy-stack-guru"
+      },
+      {
+        "title": "Claude Code skill",
+        "text": "Put the binary on your PATH as `gummy-stack-guru`, then install the skill it prints. Rerun the last line after each upgrade, so the skill matches the binary.",
+        "code": "make install\nmkdir -p ~/.claude/skills/gummy-stack-guru\ngummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md",
+        "note": "The `make` targets need a POSIX shell: Git Bash or WSL on Windows."
+      },
+      {
+        "title": "On Windows",
+        "text": "Use Command Prompt (`cmd.exe`). Build the UI, then install the binary and the skill. A binary built without the UI serves only a \"UI is not built\" page. Explanations run `claude.exe`, the native Claude Code, or the one npm's `claude.cmd` starts; other scripts are not run.",
+        "code": "cd web && pnpm install --frozen-lockfile && pnpm build && cd ..\ngo install ./cmd/gummy-stack-guru\nmkdir \"%USERPROFILE%\\.claude\\skills\\gummy-stack-guru\"\ngummy-stack-guru skill > \"%USERPROFILE%\\.claude\\skills\\gummy-stack-guru\\SKILL.md\""
+      }
+    ]
+  }
 }

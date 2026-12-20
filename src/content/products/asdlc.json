@@ -1,0 +1,30 @@
+{
+  "name": "Gummy ASDLC",
+  "slug": "asdlc",
+  "flavor": "apricot",
+  "order": 4,
+  "line": "A calm, step-by-step way to build software with AI agents.",
+  "stage": "development",
+  "status": "In development (Phase 0)",
+  "where": "Nothing to run yet.",
+  "repo": "https://github.com/yoava/gummy-asdlc",
+  "changelog": "https://github.com/yoava/gummy-asdlc/releases",
+  "headline": "A calm, step-by-step way to build software with AI agents.",
+  "lead": "The agentic SDLC scaffold, orchestrator and worker-node CLI. Its skill, CLI and paths keep the name agentic-sdlc.",
+  "facts": [
+    { "label": "Status", "value": "In development (Phase 0)" },
+    { "label": "Runs on", "value": "Nothing to run yet" }
+  ],
+  "why": [
+    {
+      "title": "Pick the stack, then build on it",
+      "text": "Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.",
+      "tags": ["stack-guru", "asdlc"]
+    }
+  ],
+  "install": {
+    "lead": "ASDLC is in Phase 0: the repository foundation is in progress.",
+    "steps": [],
+    "empty": "There is nothing to install yet. The scaffold is not complete. Watch the repository for the first release."
+  }
+}

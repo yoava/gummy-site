@@ -1,0 +1,39 @@
+{
+  "name": "Gummy Agent Buddy",
+  "slug": "agent-buddy",
+  "flavor": "berry",
+  "order": 1,
+  "line": "A little character on your screen that watches your AI agents and lets you answer them on the spot.",
+  "stage": "development",
+  "status": "In development (Phase 0; nothing usable runs yet)",
+  "where": "Nothing runs yet. Planned for Linux, Windows and macOS.",
+  "repo": "https://github.com/yoava/gummy-agent-buddy",
+  "changelog": "https://github.com/yoava/gummy-agent-buddy/blob/main/CHANGELOG.md",
+  "headline": "A little character on your screen that watches your AI agents and lets you answer them on the spot.",
+  "lead": "A small always-on-top desktop helper that watches your AI coding-agent sessions and lets you answer them without switching windows.",
+  "facts": [
+    { "label": "Status", "value": "In development (Phase 0; nothing usable runs yet)" },
+    { "label": "Planned for", "value": "Linux, Windows, macOS" },
+    { "label": "License", "value": "MIT" }
+  ],
+  "why": [
+    {
+      "title": "Every session in view",
+      "text": "Agent Buddy watches your agent sessions and lets you answer a question without switching windows.",
+      "tags": ["agent-buddy"]
+    }
+  ],
+  "planned": [
+    "A floating, always-on-top mini window on Linux, Windows and macOS, drawn as a helper avatar you pick (Buddy by default).",
+    "A per-session overview: open sessions, context-window use per session, other high-level stats.",
+    "Answer in place: when a session asks a question or waits for permission approval, a small popup shows the details and lets you choose or approve.",
+    "Choose how requests reach you: popup on top, OS notification, or only a count badge on the avatar.",
+    "Many sources at once, one profile each: Claude Code, Codex and OpenCode, running locally, inside WSL on Windows, or on another machine over SSH or remote control.",
+    "Themes: dark, light, or follow the OS."
+  ],
+  "install": {
+    "lead": "Agent Buddy is in Phase 0 and building 0.1.0-alpha.1.",
+    "steps": [],
+    "empty": "There is nothing to install yet. Nothing usable runs. Watch the repository for the first release."
+  }
+}
