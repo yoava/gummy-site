@@ -1,0 +1,44 @@
+---
+// Renders a kit icon inline. The SVG files in src/icons are gummy-brand 79641fd, unchanged;
+// the current variants take their color from CSS currentColor.
+const files = import.meta.glob<string>('../icons/*-current.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const names = ['family', 'agent-buddy', 'agent-panel', 'vault-mcp', 'asdlc', 'stack-guru', 'wordmark'] as const;
+type Name = (typeof names)[number];
+
+interface Props {
+  name: Name;
+  /** Accessible name. Without it the icon is decorative and hidden from assistive tech. */
+  label?: string;
+  /** Rendered height in px; width follows the aspect ratio. Defaults to the kit size. */
+  size?: number;
+  class?: string;
+}
+const { name, label, size, class: className } = Astro.props;
+
+const file = name === 'wordmark' ? 'gummy' : name;
+const source = files[`../icons/${file}-current.svg`];
+if (!source) throw new Error(`Icon: no kit icon named "${name}"`);
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+let svg = source.replace(/<title>[^<]*<\/title>/, '').replace(/ role="img"/, '');
+if (size !== undefined) {
+  const w = Number(/ width="([\d.]+)"/.exec(svg)?.[1]);
+  const h = Number(/ height="([\d.]+)"/.exec(svg)?.[1]);
+  svg = svg
+    .replace(/ width="[\d.]+"/, ` width="${Math.round((size * w * 1000) / h) / 1000}"`)
+    .replace(/ height="[\d.]+"/, ` height="${size}"`);
+}
+const a11y =
+  label === undefined
+    ? ' aria-hidden="true" focusable="false"'
+    : ` role="img" aria-label="${escape(label)}"`;
+const cls = className ? ` class="${escape(className)}"` : '';
+svg = svg.replace('<svg ', `<svg${cls}${a11y} `);
+---
+
+<Fragment set:html={svg} />

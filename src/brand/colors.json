@@ -1,0 +1,81 @@
+{
+  "ink": "#241932",
+  "paper": "#FFFFFF",
+  "milk": "#FFFFFF",
+  "band": "#F6F4F9",
+  "secondary": "#5E566A",
+  "rule": "#E3E0EA",
+  "control": "#8E8699",
+  "dark": {
+    "page": "#16111C",
+    "card": "#211A29",
+    "surface": "#2C2335",
+    "secondary": "#B3A9BF",
+    "rule": "#3D3347",
+    "control": "#6D6577",
+    "text": "#F4F0F8",
+    "deep": "#0E0A12"
+  },
+  "products": {
+    "family": {
+      "name": "Gummy",
+      "flavor": "Ube",
+      "fill": "#B49AFF",
+      "shade": "#8E67E9",
+      "tint": "#ECE5FF",
+      "deep": "#6D51AE",
+      "glow": "#C2B0FC",
+      "darkband": "#29223E"
+    },
+    "agent-buddy": {
+      "name": "Agent Buddy",
+      "flavor": "Berry",
+      "fill": "#FF7291",
+      "shade": "#E14170",
+      "tint": "#FFE1E6",
+      "deep": "#B42C54",
+      "glow": "#FD92A6",
+      "darkband": "#3C1C23"
+    },
+    "agent-panel": {
+      "name": "Agent Panel",
+      "flavor": "Mint",
+      "fill": "#52DFBF",
+      "shade": "#1DB998",
+      "tint": "#DAF8EE",
+      "deep": "#007561",
+      "glow": "#8BE9D0",
+      "darkband": "#022F26"
+    },
+    "vault-mcp": {
+      "name": "Vault MCP",
+      "flavor": "Blueberry",
+      "fill": "#80AEFF",
+      "shade": "#5784E0",
+      "tint": "#DFEBFF",
+      "deep": "#3861AC",
+      "glow": "#9CBFFC",
+      "darkband": "#192740"
+    },
+    "asdlc": {
+      "name": "ASDLC",
+      "flavor": "Apricot",
+      "fill": "#FFA65E",
+      "shade": "#EC7436",
+      "tint": "#FFEAD7",
+      "deep": "#9A5200",
+      "glow": "#FFBE8D",
+      "darkband": "#3A210C"
+    },
+    "stack-guru": {
+      "name": "Stack Guru",
+      "flavor": "Lemon",
+      "fill": "#F4DA56",
+      "shade": "#E8B72F",
+      "tint": "#FFF5C4",
+      "deep": "#796800",
+      "glow": "#FEEB90",
+      "darkband": "#2E2806"
+    }
+  }
+}

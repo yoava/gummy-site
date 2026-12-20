@@ -1,0 +1,632 @@
+[
+  {
+    "id": "light: text on page",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: muted on page",
+    "mode": "light",
+    "fg": "--muted",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: text on surface",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: muted on surface",
+    "mode": "light",
+    "fg": "--muted",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: control edge on page",
+    "mode": "light",
+    "fg": "--control",
+    "bg": "--page",
+    "use": "ui"
+  },
+  {
+    "id": "light: control edge on surface",
+    "mode": "light",
+    "fg": "--control",
+    "bg": "--surface",
+    "use": "ui"
+  },
+  {
+    "id": "light: focus ring on page",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--page",
+    "use": "ui"
+  },
+  {
+    "id": "light: focus ring on surface",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--surface",
+    "use": "ui"
+  },
+  {
+    "id": "light: button-text on button-bg",
+    "mode": "light",
+    "fg": "--button-text",
+    "bg": "--button-bg",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on family-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--family-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on family-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on family-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "light: family-text on page",
+    "mode": "light",
+    "fg": "--family-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: family-text on surface",
+    "mode": "light",
+    "fg": "--family-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: family-text on family-band",
+    "mode": "light",
+    "fg": "--family-text",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on agent-buddy-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--agent-buddy-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on agent-buddy-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on agent-buddy-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-buddy-text on page",
+    "mode": "light",
+    "fg": "--agent-buddy-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-buddy-text on surface",
+    "mode": "light",
+    "fg": "--agent-buddy-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-buddy-text on agent-buddy-band",
+    "mode": "light",
+    "fg": "--agent-buddy-text",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on agent-panel-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--agent-panel-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on agent-panel-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on agent-panel-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-panel-text on page",
+    "mode": "light",
+    "fg": "--agent-panel-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-panel-text on surface",
+    "mode": "light",
+    "fg": "--agent-panel-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-panel-text on agent-panel-band",
+    "mode": "light",
+    "fg": "--agent-panel-text",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on vault-mcp-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--vault-mcp-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on vault-mcp-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on vault-mcp-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "light: vault-mcp-text on page",
+    "mode": "light",
+    "fg": "--vault-mcp-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: vault-mcp-text on surface",
+    "mode": "light",
+    "fg": "--vault-mcp-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: vault-mcp-text on vault-mcp-band",
+    "mode": "light",
+    "fg": "--vault-mcp-text",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on asdlc-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--asdlc-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on asdlc-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on asdlc-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "light: asdlc-text on page",
+    "mode": "light",
+    "fg": "--asdlc-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: asdlc-text on surface",
+    "mode": "light",
+    "fg": "--asdlc-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: asdlc-text on asdlc-band",
+    "mode": "light",
+    "fg": "--asdlc-text",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "light: on-fill on stack-guru-fill",
+    "mode": "light",
+    "fg": "--on-fill",
+    "bg": "--stack-guru-fill",
+    "use": "text"
+  },
+  {
+    "id": "light: text on stack-guru-band",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  },
+  {
+    "id": "light: band-muted on stack-guru-band",
+    "mode": "light",
+    "fg": "--band-muted",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  },
+  {
+    "id": "light: stack-guru-text on page",
+    "mode": "light",
+    "fg": "--stack-guru-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "light: stack-guru-text on surface",
+    "mode": "light",
+    "fg": "--stack-guru-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "light: stack-guru-text on stack-guru-band",
+    "mode": "light",
+    "fg": "--stack-guru-text",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on page",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: muted on page",
+    "mode": "dark",
+    "fg": "--muted",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on surface",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: muted on surface",
+    "mode": "dark",
+    "fg": "--muted",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: control edge on page",
+    "mode": "dark",
+    "fg": "--control",
+    "bg": "--page",
+    "use": "ui"
+  },
+  {
+    "id": "dark: control edge on surface",
+    "mode": "dark",
+    "fg": "--control",
+    "bg": "--surface",
+    "use": "ui"
+  },
+  {
+    "id": "dark: focus ring on page",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--page",
+    "use": "ui"
+  },
+  {
+    "id": "dark: focus ring on surface",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--surface",
+    "use": "ui"
+  },
+  {
+    "id": "dark: button-text on button-bg",
+    "mode": "dark",
+    "fg": "--button-text",
+    "bg": "--button-bg",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on family-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--family-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on family-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on family-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: family-text on page",
+    "mode": "dark",
+    "fg": "--family-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: family-text on surface",
+    "mode": "dark",
+    "fg": "--family-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: family-text on family-band",
+    "mode": "dark",
+    "fg": "--family-text",
+    "bg": "--family-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on agent-buddy-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--agent-buddy-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on agent-buddy-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on agent-buddy-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-buddy-text on page",
+    "mode": "dark",
+    "fg": "--agent-buddy-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-buddy-text on surface",
+    "mode": "dark",
+    "fg": "--agent-buddy-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-buddy-text on agent-buddy-band",
+    "mode": "dark",
+    "fg": "--agent-buddy-text",
+    "bg": "--agent-buddy-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on agent-panel-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--agent-panel-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on agent-panel-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on agent-panel-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-panel-text on page",
+    "mode": "dark",
+    "fg": "--agent-panel-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-panel-text on surface",
+    "mode": "dark",
+    "fg": "--agent-panel-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-panel-text on agent-panel-band",
+    "mode": "dark",
+    "fg": "--agent-panel-text",
+    "bg": "--agent-panel-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on vault-mcp-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--vault-mcp-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on vault-mcp-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on vault-mcp-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: vault-mcp-text on page",
+    "mode": "dark",
+    "fg": "--vault-mcp-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: vault-mcp-text on surface",
+    "mode": "dark",
+    "fg": "--vault-mcp-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: vault-mcp-text on vault-mcp-band",
+    "mode": "dark",
+    "fg": "--vault-mcp-text",
+    "bg": "--vault-mcp-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on asdlc-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--asdlc-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on asdlc-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on asdlc-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: asdlc-text on page",
+    "mode": "dark",
+    "fg": "--asdlc-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: asdlc-text on surface",
+    "mode": "dark",
+    "fg": "--asdlc-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: asdlc-text on asdlc-band",
+    "mode": "dark",
+    "fg": "--asdlc-text",
+    "bg": "--asdlc-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: on-fill on stack-guru-fill",
+    "mode": "dark",
+    "fg": "--on-fill",
+    "bg": "--stack-guru-fill",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on stack-guru-band",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: band-muted on stack-guru-band",
+    "mode": "dark",
+    "fg": "--band-muted",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  },
+  {
+    "id": "dark: stack-guru-text on page",
+    "mode": "dark",
+    "fg": "--stack-guru-text",
+    "bg": "--page",
+    "use": "text"
+  },
+  {
+    "id": "dark: stack-guru-text on surface",
+    "mode": "dark",
+    "fg": "--stack-guru-text",
+    "bg": "--surface",
+    "use": "text"
+  },
+  {
+    "id": "dark: stack-guru-text on stack-guru-band",
+    "mode": "dark",
+    "fg": "--stack-guru-text",
+    "bg": "--stack-guru-band",
+    "use": "text"
+  }
+]

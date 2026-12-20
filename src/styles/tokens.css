@@ -1,0 +1,125 @@
+/* Gummy theme tokens. The --gummy-* values are copied from gummy-brand 79641fd
+   (kit/06-system/colors.css). The semantic tokens below them are what pages use. */
+
+:root {
+  color-scheme: light dark;
+
+  --gummy-ink: #241932;
+  --gummy-paper: #FFFFFF;
+  --gummy-milk: #FFFFFF;
+  --gummy-band: #F6F4F9;
+  --gummy-secondary: #5E566A;
+  --gummy-rule: #E3E0EA;
+  --gummy-control: #8E8699;
+  --gummy-dark-page: #16111C;
+  --gummy-dark-card: #211A29;
+  --gummy-dark-surface: #2C2335;
+  --gummy-dark-secondary: #B3A9BF;
+  --gummy-dark-rule: #3D3347;
+  --gummy-dark-control: #6D6577;
+  --gummy-dark-text: #F4F0F8;
+  --gummy-dark-deep: #0E0A12;
+  --gummy-family-fill: #B49AFF;
+  --gummy-family-shade: #8E67E9;
+  --gummy-family-tint: #ECE5FF;
+  --gummy-family-deep: #6D51AE;
+  --gummy-family-glow: #C2B0FC;
+  --gummy-family-darkband: #29223E;
+  --gummy-agent-buddy-fill: #FF7291;
+  --gummy-agent-buddy-shade: #E14170;
+  --gummy-agent-buddy-tint: #FFE1E6;
+  --gummy-agent-buddy-deep: #B42C54;
+  --gummy-agent-buddy-glow: #FD92A6;
+  --gummy-agent-buddy-darkband: #3C1C23;
+  --gummy-agent-panel-fill: #52DFBF;
+  --gummy-agent-panel-shade: #1DB998;
+  --gummy-agent-panel-tint: #DAF8EE;
+  --gummy-agent-panel-deep: #007561;
+  --gummy-agent-panel-glow: #8BE9D0;
+  --gummy-agent-panel-darkband: #022F26;
+  --gummy-vault-mcp-fill: #80AEFF;
+  --gummy-vault-mcp-shade: #5784E0;
+  --gummy-vault-mcp-tint: #DFEBFF;
+  --gummy-vault-mcp-deep: #3861AC;
+  --gummy-vault-mcp-glow: #9CBFFC;
+  --gummy-vault-mcp-darkband: #192740;
+  --gummy-asdlc-fill: #FFA65E;
+  --gummy-asdlc-shade: #EC7436;
+  --gummy-asdlc-tint: #FFEAD7;
+  --gummy-asdlc-deep: #9A5200;
+  --gummy-asdlc-glow: #FFBE8D;
+  --gummy-asdlc-darkband: #3A210C;
+  --gummy-stack-guru-fill: #F4DA56;
+  --gummy-stack-guru-shade: #E8B72F;
+  --gummy-stack-guru-tint: #FFF5C4;
+  --gummy-stack-guru-deep: #796800;
+  --gummy-stack-guru-glow: #FEEB90;
+  --gummy-stack-guru-darkband: #2E2806;
+}
+
+/* Semantic tokens, light. Every text/background pair is listed in pairs.json. */
+:root {
+  --page: var(--gummy-paper);
+  --surface: var(--gummy-band);
+  --text: var(--gummy-ink);
+  --muted: var(--gummy-secondary);
+  --rule: var(--gummy-rule);
+  --control: var(--gummy-control);
+  --button-bg: var(--gummy-ink);
+  --button-text: var(--gummy-paper);
+  --on-fill: var(--gummy-ink);
+  --band-muted: var(--gummy-secondary);
+  --family-band: var(--gummy-family-tint);
+  --family-fill: var(--gummy-family-fill);
+  --family-text: var(--gummy-family-deep);
+  --agent-buddy-band: var(--gummy-agent-buddy-tint);
+  --agent-buddy-fill: var(--gummy-agent-buddy-fill);
+  --agent-buddy-text: var(--gummy-agent-buddy-deep);
+  --agent-panel-band: var(--gummy-agent-panel-tint);
+  --agent-panel-fill: var(--gummy-agent-panel-fill);
+  --agent-panel-text: var(--gummy-agent-panel-deep);
+  --vault-mcp-band: var(--gummy-vault-mcp-tint);
+  --vault-mcp-fill: var(--gummy-vault-mcp-fill);
+  --vault-mcp-text: var(--gummy-vault-mcp-deep);
+  --asdlc-band: var(--gummy-asdlc-tint);
+  --asdlc-fill: var(--gummy-asdlc-fill);
+  --asdlc-text: var(--gummy-asdlc-deep);
+  --stack-guru-band: var(--gummy-stack-guru-tint);
+  --stack-guru-fill: var(--gummy-stack-guru-fill);
+  --stack-guru-text: var(--gummy-stack-guru-deep);
+}
+
+/* Dark follows the OS; there is no toggle (ADR-006). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: var(--gummy-dark-page);
+    --surface: var(--gummy-dark-card);
+    --text: var(--gummy-dark-text);
+    --muted: var(--gummy-dark-secondary);
+    --rule: var(--gummy-dark-rule);
+    --control: var(--gummy-dark-control);
+    --button-bg: var(--gummy-dark-text);
+    --button-text: var(--gummy-ink);
+    --on-fill: var(--gummy-ink);
+    /* secondary on a darkband is not in contrast.csv, so muted text there uses dark.text */
+    --band-muted: var(--gummy-dark-text);
+    --family-band: var(--gummy-family-darkband);
+    --family-fill: var(--gummy-family-fill);
+    --family-text: var(--gummy-family-glow);
+    --agent-buddy-band: var(--gummy-agent-buddy-darkband);
+    --agent-buddy-fill: var(--gummy-agent-buddy-fill);
+    --agent-buddy-text: var(--gummy-agent-buddy-glow);
+    --agent-panel-band: var(--gummy-agent-panel-darkband);
+    --agent-panel-fill: var(--gummy-agent-panel-fill);
+    --agent-panel-text: var(--gummy-agent-panel-glow);
+    --vault-mcp-band: var(--gummy-vault-mcp-darkband);
+    --vault-mcp-fill: var(--gummy-vault-mcp-fill);
+    --vault-mcp-text: var(--gummy-vault-mcp-glow);
+    --asdlc-band: var(--gummy-asdlc-darkband);
+    --asdlc-fill: var(--gummy-asdlc-fill);
+    --asdlc-text: var(--gummy-asdlc-glow);
+    --stack-guru-band: var(--gummy-stack-guru-darkband);
+    --stack-guru-fill: var(--gummy-stack-guru-fill);
+    --stack-guru-text: var(--gummy-stack-guru-glow);
+  }
+}

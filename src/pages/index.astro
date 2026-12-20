@@ -1,7 +1,95 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const products = [
+  { slug: 'agent-buddy', name: 'Agent Buddy' },
+  { slug: 'agent-panel', name: 'Agent Panel' },
+  { slug: 'vault-mcp', name: 'Vault MCP' },
+  { slug: 'asdlc', name: 'ASDLC' },
+  { slug: 'stack-guru', name: 'Stack Guru' },
+] as const;
 ---
 
 <Base>
-  <h1>Gummy</h1>
+  <main>
+    <header class="brand">
+      <Icon name="wordmark" label="Gummy" size={22} />
+    </header>
+
+    <p class="eyebrow">Theme check</p>
+    <h1>Tools that stay calm while you work.</h1>
+    <p>Body text in Geist, on the page color, with a <a href="/">link</a> and a <code>code span</code>.</p>
+    <p class="muted">Muted text uses the secondary color.</p>
+    <p class="fact"><span class="mono">v0.0.0 · docs/adr/ADR-006-design.md</span></p>
+
+    <h2>Five flavors</h2>
+    <ul class="flavors">
+      {
+        products.map((p) => (
+          <li class={`flavor flavor-${p.slug}`}>
+            <span class="tile">
+              <Icon name={p.slug} size={32} />
+            </span>
+            <span class="card-title">{p.name}</span>
+            <span class="mono">{p.slug}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p><a class="button" href="/">Button</a></p>
+  </main>
 </Base>
+
+<style>
+  main {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 5rem;
+  }
+  .brand {
+    margin-bottom: 4rem;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .fact {
+    padding: 0.75rem 0;
+    border-block: 1px solid var(--rule);
+  }
+  .flavors {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+  }
+  .flavor {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: var(--band);
+    color: var(--text);
+  }
+  .flavor .mono {
+    color: var(--band-muted);
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 1rem;
+    background: var(--fill);
+    color: var(--on-fill);
+  }
+  .flavor-agent-buddy { --band: var(--agent-buddy-band); --fill: var(--agent-buddy-fill); }
+  .flavor-agent-panel { --band: var(--agent-panel-band); --fill: var(--agent-panel-fill); }
+  .flavor-vault-mcp { --band: var(--vault-mcp-band); --fill: var(--vault-mcp-fill); }
+  .flavor-asdlc { --band: var(--asdlc-band); --fill: var(--asdlc-fill); }
+  .flavor-stack-guru { --band: var(--stack-guru-band); --fill: var(--stack-guru-fill); }
+</style>
