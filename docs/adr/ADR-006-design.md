@@ -29,7 +29,7 @@ Synthesis, existing icons, the owner's pick of 2026-12-18. The source is Brand's
 Rules:
 
 - **Light mode:** white page; tinted bands carry flavor.
-- **Dark mode:** licorice `#16111C` page. Mode follows the OS, with a toggle.
+- **Dark mode:** licorice `#16111C` page. Mode follows the OS (`prefers-color-scheme`), with no toggle: a persistent toggle needs a script, which ADR-008 forbids (amended 2026-12-20).
 - **Type:** Fraunces (soft) for headlines, section heads, card titles and the wordmark. Geist for body text, navigation, buttons and the disclaimer. Geist Mono for checked facts: versions, statuses, paths, commands and URLs. Facts never use Fraunces. All three fonts are self-hosted under SIL OFL 1.1.
 - **Colors:** each flavor has fill, deep, glow, pale and dark shades from the kit. Ink text goes on a fill and is never colored. Deep text goes on white, glow text on licorice. Product pages wear their flavor as a band. Every text and background pair comes from the kit's contrast table, at AA or better.
 - **Claims:** the home page's built-in claims sit on a licorice band.

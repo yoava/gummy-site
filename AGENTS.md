@@ -5,9 +5,10 @@ The website for the Gummy tools at gummy.page. Decisions live in `docs/adr/`; re
 ## Rules
 
 - **Output:** static only. Client JavaScript is Pagefind search and the Cloudflare Web Analytics beacon, nothing else (ADR-008, ADR-009).
+- **Astro:** this is Astro 7. Query Context7 (`/withastro/docs`) before writing Astro code or config; older idioms break under the v7 compiler.
 - **Builds:** run on macOS, Linux and Windows. Use Node scripts, never shell-only steps.
 - **Copy:** product claims say what a tool does today and where it runs, with no guarantees. Copy statuses from the product's README at a named commit.
-- **Brand assets:** copied only from gummy-brand `main`, with the source commit noted in the commit body. Text and background pairs come from its `contrast.csv`.
+- **Brand assets:** tokens, icons and lockups are copied only from gummy-brand `main`, with the source commit noted in the commit body. Fonts come from the pinned `@fontsource-variable` packages (ADR-007). Text and background pairs come from its `contrast.csv`.
 - **Privacy:** no personal hostnames, paths, emails or vault content in any file. The repo is private until the ADR-004 checks pass.
 - **Owner only:** deploys, DNS, releases, tags and making the repo public need Yoav's explicit yes every time.
 - **Commits:** Conventional Commits (`type(scope): description`, the why in the body), linear history. Put the change's review tier in the body.
