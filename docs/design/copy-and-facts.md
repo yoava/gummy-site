@@ -1,0 +1,159 @@
+# Gummy site: copy, product facts, install, pages
+
+Checked 2026-12-18 against each product's README on `main`: agent-buddy eb0a3197, agent-panel 637aa1f (tag 1.0.2), asdlc ffc3786, stack-guru 61f8c98, vault-mcp 08f22f5 (tag v0.2.0). Re-check statuses before the site ships; they move.
+
+Rules for the copy:
+- State what a tool does today, and where it runs. No guarantees.
+- Unreleased tools say so.
+- Every page carries the footer disclaimer.
+
+## Pages (ADR-003)
+
+| Path | Page |
+| --- | --- |
+| `/` | Home |
+| `/together/` | How the tools fit |
+| `/about/` | About |
+| `/<product>/` | Overview: what it is, why it, why not the alternatives, vision, status |
+| `/<product>/install/` | Install |
+| `/<product>/use/` | Usage and use cases |
+| `/<product>/docs/` | Manuals |
+| `/<product>/changelog/` | Changelog |
+
+Product paths: `/agent-buddy/`, `/agent-panel/`, `/vault-mcp/`, `/asdlc/`, `/stack-guru/`.
+
+Pending Yoav: a page with no content yet is either shown with a "nothing yet" note (current ADR-003) or left out (Codex's proposal). For mockups, use the overview and install pages, which every product can fill.
+
+## Home
+
+- Nav: Tools, Why Gummy, About, GitHub
+- H1: AI tools you'll actually like.
+- Lead: Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of terminals and logs. See what your agents do. Answer them in a click. Enjoy the work.
+- Buttons: Pick a tool / See how they fit together
+- Under the tool list: Each stands alone. Every tool is being made to run on macOS, Linux and Windows; each page says where it runs today.
+
+### Tools (one line and status each)
+
+| Product | Flavor | Line | Status |
+| --- | --- | --- | --- |
+| Gummy Agent Buddy | Berry | A little character on your screen that watches your AI agents and lets you answer them on the spot. | In development (Phase 0; nothing runs yet) |
+| Gummy Agent Panel | Mint | Your AI agents, right inside Obsidian. | 1.0.2 |
+| Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.2.0, Linux |
+| Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | In development (Phase 0) |
+| Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | Release 2, preview |
+
+The current mockups still say Agent Panel "1.0.0 released" and Vault MCP "0.1.0 on Linux". Use the statuses in this table.
+
+### Why Gummy: "Yummier together"
+
+| Field | Copy A | Copy B |
+| --- | --- | --- |
+| Lead | Each tool does one job well. Put them together and they cover more of your day with agents. | One small tool is a treat. The whole bag is better. |
+| Suite heading | Better as a set | Made to work as a suite |
+| Suite line | Use one, or pair them. Some hand work straight to each other. | One look, one way of working, and tools that pass work to one another. |
+| Safety heading | The heavy lifting is done for you | Careful by default |
+| Safety line | Best practices and security come built in, so you start with them in place instead of setting them up. | Each tool ships with safe defaults and good practice already set, so you get to the fun part sooner. |
+
+Yoav has not picked between A and B; the pick is on hold for the redesign.
+
+Pairs (suite column):
+- **Pick the stack, then build on it** (Stack Guru + ASDLC): Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.
+- **Your notes, wherever your agents run** (Agent Panel + Vault MCP): Agent Panel runs an agent inside Obsidian; Vault MCP lets agents elsewhere use the same notes, within rules you set.
+- **Every session in view** (Agent Buddy): Agent Buddy watches your agent sessions and lets you answer a question without switching windows.
+
+Built in (safety column):
+- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes.
+- **No data from the plugin** (Agent Panel): Agent Panel itself makes no network requests and keeps no credentials or telemetry.
+- **Access you decide** (Vault MCP): Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.
+- **Choices you can check** (Stack Guru): Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.
+
+Closing line: Each tool's page lists what it does today and where it runs.
+
+### Footer
+
+Gummy tools work with Claude Code, Codex and Obsidian. Unofficial: not affiliated with or endorsed by Anthropic, OpenAI or Obsidian. Links: GitHub, Contact, Licenses.
+
+## Agent Panel overview (product page mockup)
+
+- Tabs: Overview, Install, Use, Docs, Changelog
+- H1: Claude Code in a side panel in Obsidian.
+- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first; reading does not. Codex support is next.
+- Buttons: Install from Community plugins / Source on GitHub
+- Facts: Version 1.0.2 · Runs on macOS, Linux, Windows · Needs Obsidian desktop 1.8.7+ · Free, MIT
+
+Why this one:
+- Intro: Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain.
+- **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property or heading, read and set properties, read the active note, open a note.
+- **Edits are cards you answer:** An edit shows its diff before it happens and a command shows what will run. The permission mode is one click away. Reading notes needs no card.
+- **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault.
+- **The plugin sends nothing:** No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan.
+
+When another plugin fits better (intro: "It is one of a dozen such plugins. Install another if one of these is you."):
+
+| If you… | Pick |
+| --- | --- |
+| want the most-supported choice | Claudian or Copilot: millions of downloads, more agents and features. |
+| use Gemini CLI, Kiro or OpenCode | Agent Client: any agent that speaks ACP works without a plugin update. |
+| only use Codex | Codex Panel is built around it, with good rate-limit and spend meters. |
+| want semantic search over the vault | Smart Connections, Copilot or Companion for Claude. This plugin has none. |
+
+The comparison is dated, with download counts, in COMPARISON.md in the repo.
+
+Where it runs:
+- **macOS:** Obsidian desktop 1.8.7 or later, and Claude Code installed and logged in: `claude` must work in your terminal.
+- **Linux:** The same as macOS. The vault must be on the local file system.
+- **Windows:** A native `claude.exe` works as is. For Claude Code inside WSL, Detect in settings turns on Run via WSL.
+- **Mobile:** not supported. No plugin that drives a local command-line agent can run there.
+
+Trademark line: Unofficial: not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC; "Obsidian" of Dynalist Inc.
+
+## Install (per product, from each README)
+
+### Agent Panel
+
+- Community plugins: Settings > Community plugins > Browse, search **Gummy Agent Panel**, install, enable.
+- BRAT: add `yoava/obsidian-gummy-agent-panel`.
+- From source:
+  ```bash
+  git clone https://github.com/yoava/obsidian-gummy-agent-panel.git
+  cd obsidian-gummy-agent-panel
+  npm ci
+  npm run build
+  ```
+  Copy `manifest.json`, `main.js` and `styles.css` to `<vault>/.obsidian/plugins/ai-agent-panel/` and enable the plugin.
+- Verify a release: `gh attestation verify main.js --repo yoava/obsidian-gummy-agent-panel` (and the same for the other two files).
+
+### Vault MCP (0.2.0, Linux only)
+
+Needs Node 26.15.0 on Linux; the path resolver refuses other platforms.
+
+```sh
+npm ci && npm run build
+node dist/cli.js dry-run --config config.yaml   # what would be served
+node dist/cli.js serve --config config.yaml     # MCP at /mcp
+```
+
+It has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT.
+
+### Stack Guru (release 2, preview; macOS, Linux, Windows)
+
+A local web app: one Go binary serving a React UI at http://127.0.0.1:8484. Explanations need `claude` on PATH.
+
+```sh
+cd web && pnpm install --frozen-lockfile && pnpm build && cd ..
+go run ./cmd/gummy-stack-guru
+```
+
+Claude Code skill:
+
+```sh
+make install
+mkdir -p ~/.claude/skills/gummy-stack-guru
+gummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md
+```
+
+On Windows, use Command Prompt: `go install ./cmd/gummy-stack-guru`, then write the skill to `%USERPROFILE%\.claude\skills\gummy-stack-guru\SKILL.md`. The embedded data is a fictional sample.
+
+### Agent Buddy, ASDLC
+
+Nothing to install yet; both are in Phase 0. Their install page says so.
