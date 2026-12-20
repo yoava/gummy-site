@@ -7,4 +7,5 @@ Highest first.
 3. Deploy pipeline: push to `main` deploys, and each PR gets a Worker Preview (ADR-002). Serve a Content-Security-Policy from `_headers` that allows only self and `static.cloudflareinsights.com` scripts. Done when a test PR gets a preview URL with that header. The first deploy needs Yoav's yes.
 4. Launch: ADR-004's nine checks, DNS for gummy.page, then the repo goes public. Each step needs Yoav's yes.
 5. After launch: the full scope (ADR-011). Docs, use and changelog pages come through reviewed sync PRs (ADR-005), plus `/together/`.
-6. After launch: self-hosted Umami for events (ADR-008's planned follow-up). Done when install clicks, copied commands, outbound GitHub links and UTM tags show in its dashboard, behind Cloudflare Access.
+6. After launch: `hello@gummy.page` via Cloudflare Email Routing (ADR-013), catch-all Drop. Until then the site's contact is GitHub issues. Needs Yoav (Cloudflare login, DNS records).
+7. After launch: self-hosted Umami for events (ADR-008's planned follow-up). Done when install clicks, copied commands, outbound GitHub links and UTM tags show in its dashboard, behind Cloudflare Access.
