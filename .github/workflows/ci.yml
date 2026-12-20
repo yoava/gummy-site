@@ -33,6 +33,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run ci
+      - run: node scripts/check-a11y.mjs
+        if: runner.os == 'Linux'
 
   commits:
     name: commits
