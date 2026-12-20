@@ -38,7 +38,7 @@ Cloudflare Workers with static assets on the free plan, no Worker script.
 Setup:
 
 - GitHub Actions builds and runs `wrangler deploy` on push to `main`, with a Cloudflare API token (owner-created, scoped to Workers for this account) as a repo secret.
-- Pull requests from branches in this repo run `wrangler preview --name pr-<number>` (Worker Previews, Wrangler 4.135.0 or later, pinned in `package.json`); the Preview is deleted when the PR closes. Cloudflare docs point branches and PRs to Previews, not to `versions upload --preview-alias`, whose Version URLs run on production configuration.
+- Pull requests from branches in this repo run `wrangler preview --name pr-<number>` (Worker Previews, Wrangler 4.135.0 or later, pinned in the workflows; ADR-015); the Preview is deleted when the PR closes. Cloudflare docs point branches and PRs to Previews, not to `versions upload --preview-alias`, whose Version URLs run on production configuration.
 - Pull requests from forks build without secrets and get no Preview; never `pull_request_target`. The deploy token lives in a GitHub environment limited to `main` and the preview job.
 - Off: Workers Caching and `run_worker_first`; both bill requests that are otherwise free, and past the free 100,000 requests/day the latter returns 429.
 

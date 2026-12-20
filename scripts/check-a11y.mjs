@@ -3,9 +3,14 @@ import { createRequire } from 'node:module';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Runs axe-core (WCAG 2.0/2.1/2.2 A and AA) on every built page, in light and dark mode, at 320 and 1280 px,
-// and fails on any violation or on horizontal overflow at 320 px (ADR-014). Chrome is driven through
-// playwright-core; gummy.page requests are answered from dist/, every other request is aborted.
+// Two browser contexts over the same Chrome, with gummy.page requests answered from dist/ and every other
+// request aborted:
+//  - axe: CSP bypassed and no CSP header (axe is injected as an inline script, which the site's policy blocks).
+//    Runs axe-core (WCAG 2.0/2.1/2.2 A and AA) on every built page, in light and dark mode, at 320 and 1280 px,
+//    and on /search/ after a search has rendered results. A violation, or horizontal overflow at 320 px, fails
+//    (ADR-014). Axe "incomplete" results are printed as warnings and do not fail.
+//  - csp: the `/*` headers of dist/_headers applied, nothing injected. Loads every page once and runs one search
+//    (Pagefind's worker and WebAssembly); any securitypolicyviolation event or CSP console error fails (ADR-015).
 // Exit: 0 clean, 1 violations, 2 Chrome could not start.
 
 export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -62,6 +67,44 @@ export function pageUrl(file) {
   return '/' + f;
 }
 
+// Cloudflare `_headers` text -> [{ pattern, headers: [[name, value]] }]. A line at column 0 starts a rule,
+// indented `Name: value` lines belong to it, `! Name` lines (detach) and `#` comments are skipped.
+export function parseHeaders(text) {
+  const rules = [];
+  let cur = null;
+  for (const raw of text.split(/\r?\n/)) {
+    if (!raw.trim() || raw.trim().startsWith('#')) continue;
+    if (!/^\s/.test(raw)) {
+      cur = { pattern: raw.trim(), headers: [] };
+      rules.push(cur);
+      continue;
+    }
+    const line = raw.trim();
+    if (line.startsWith('!') || !cur) continue;
+    const i = line.indexOf(':');
+    if (i <= 0) continue;
+    cur.headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
+  }
+  return rules;
+}
+
+// Response headers of the `/*` rules; a name given twice is joined with ", " as Cloudflare does.
+export function globalHeaders(rules) {
+  const out = {};
+  for (const r of rules) {
+    if (r.pattern !== '/*') continue;
+    for (const [name, value] of r.headers) {
+      const key = name.toLowerCase();
+      out[key] = key in out ? `${out[key]}, ${value}` : value;
+    }
+  }
+  return out;
+}
+
+export function cspRow(page, mode, width, detail) {
+  return { page, mode, width, rule: 'csp-violation', impact: 'n/a', target: String(detail).replace(/\s+/g, ' ').slice(0, 160) };
+}
+
 export function violationRows(page, mode, width, violations) {
   return violations.map((v) => ({
     page,
@@ -86,6 +129,33 @@ export function formatReport(rows, views) {
   return lines.join('\n');
 }
 
+// Axe `incomplete` results (needs review) are rows too; identical rows collapse.
+export function incompleteRows(page, mode, width, incomplete) {
+  return violationRows(page, mode, width, incomplete);
+}
+
+export function formatWarnings(rows) {
+  const seen = new Set();
+  const lines = [];
+  for (const r of rows) {
+    const line = `  ${r.page} [${r.mode}, ${r.width}px] ${r.rule} (${r.impact}) ${r.target}`;
+    if (!seen.has(line)) {
+      seen.add(line);
+      lines.push(line);
+    }
+  }
+  if (lines.length === 0) return '';
+  return [`a11y warnings: ${lines.length} axe incomplete result${lines.length === 1 ? '' : 's'} to review`, ...lines].join('\n');
+}
+
+// Console messages Chrome prints for a policy violation.
+export function isCspConsole(text) {
+  return /content security policy|refused to (?:load|apply|execute|connect|create)/i.test(text);
+}
+
+// Pagefind's search box and result links, and the query used by the search checks.
+export const SEARCH = { input: 'pagefind-input input', result: 'pagefind-results a', query: 'gummy' };
+
 async function htmlFiles(dir, rel = '') {
   const out = [];
   for (const e of await readdir(join(dir, rel), { withFileTypes: true })) {
@@ -95,6 +165,36 @@ async function htmlFiles(dir, rel = '') {
   }
   return out.sort();
 }
+
+// Answers gummy.page from dist/ (with `headers`, or none), aborts everything else.
+async function serveDist(context, dist, headers) {
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== 'gummy.page') return route.abort();
+    const rel = mapPath(url.pathname);
+    if (rel === null) return route.fulfill({ status: 404, body: 'not found' });
+    try {
+      const body = await readFile(join(dist, rel));
+      return await route.fulfill({ status: 200, body, headers: { ...headers, 'content-type': contentType(rel) } });
+    } catch {
+      return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
+    }
+  });
+}
+
+// Fills the search box and waits for a result; false when none appears.
+async function search(page) {
+  await page.goto('https://gummy.page/search/', { waitUntil: 'load' });
+  await page.locator(SEARCH.input).fill(SEARCH.query);
+  try {
+    await page.locator(SEARCH.result).first().waitFor({ timeout: 15_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const noResults = (mode) => ({ page: '/search/', mode, width: 0, rule: 'search-no-results', impact: 'n/a', target: 'pagefind-results' });
 
 export async function run(dist) {
   const require = createRequire(import.meta.url);
@@ -119,45 +219,93 @@ export async function run(dist) {
       console.error(`a11y: no HTML pages in ${dist}; run the build first`);
       return 1;
     }
-    const context = await browser.newContext();
-    await context.route('**/*', async (route) => {
-      const url = new URL(route.request().url());
-      if (url.hostname !== 'gummy.page') return route.abort();
-      const rel = mapPath(url.pathname);
-      if (rel === null) return route.fulfill({ status: 404, body: 'not found' });
-      try {
-        const body = await readFile(join(dist, rel));
-        return await route.fulfill({ status: 200, body, contentType: contentType(rel) });
-      } catch {
-        return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
-      }
-    });
+    let headers = {};
+    try {
+      headers = globalHeaders(parseHeaders(await readFile(join(dist, '_headers'), 'utf8')));
+    } catch {
+      console.error('a11y: dist/_headers is missing; the CSP is not applied');
+      return 1;
+    }
+    if (!headers['content-security-policy']) {
+      console.error('a11y: dist/_headers has no Content-Security-Policy for /*');
+      return 1;
+    }
 
     const rows = [];
+    const warnings = [];
     let views = 0;
-    const page = await context.newPage();
+
+    // (a) axe: CSP bypassed, no headers.
+    const axeContext = await browser.newContext({ bypassCSP: true });
+    await serveDist(axeContext, dist, {});
+    const axePage = await axeContext.newPage();
+    const scan = async (path, mode, width) => {
+      await axePage.addScriptTag({ content: axeSource });
+      const result = await axePage.evaluate(
+        (tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations', 'incomplete'] }),
+        TAGS,
+      );
+      rows.push(...violationRows(path, mode, width, result.violations));
+      warnings.push(...incompleteRows(path, mode, width, result.incomplete ?? []));
+      views++;
+    };
     for (const file of files) {
       const path = pageUrl(file);
       for (const mode of MODES) {
-        await page.emulateMedia({ colorScheme: mode });
+        await axePage.emulateMedia({ colorScheme: mode });
         for (const vp of VIEWPORTS) {
-          await page.setViewportSize(vp);
-          await page.goto(`https://gummy.page${path}`, { waitUntil: 'load' });
-          await page.addScriptTag({ content: axeSource });
-          const result = await page.evaluate(
-            (tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }),
-            TAGS,
-          );
-          rows.push(...violationRows(path, mode, vp.width, result.violations));
+          await axePage.setViewportSize(vp);
+          await axePage.goto(`https://gummy.page${path}`, { waitUntil: 'load' });
+          await scan(path, mode, vp.width);
           if (vp.width === 320) {
-            const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+            const overflow = await axePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
             if (overflow) rows.push(overflowRow(path, mode, vp.width));
           }
-          views++;
         }
       }
     }
+    // /search/ with results rendered.
+    await axePage.setViewportSize(VIEWPORTS[1]);
+    for (const mode of MODES) {
+      await axePage.emulateMedia({ colorScheme: mode });
+      if (await search(axePage)) await scan('/search/', mode, VIEWPORTS[1].width);
+      else rows.push(noResults(mode));
+    }
+    await axeContext.close();
+
+    // (b) csp: the site's headers, nothing injected.
+    const cspContext = await browser.newContext();
+    await cspContext.addInitScript(() => {
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', (e) => {
+        window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`);
+      });
+    });
+    await serveDist(cspContext, dist, headers);
+    const cspPage = await cspContext.newPage();
+    await cspPage.setViewportSize(VIEWPORTS[1]);
+    let consoleCsp = [];
+    cspPage.on('console', (m) => {
+      if (isCspConsole(m.text())) consoleCsp.push(m.text());
+    });
+    const cspFound = async (path) => {
+      const events = await cspPage.evaluate(() => window.__csp ?? []).catch(() => []);
+      for (const d of [...events, ...consoleCsp]) rows.push(cspRow(path, 'light', VIEWPORTS[1].width, d));
+      consoleCsp = [];
+    };
+    for (const file of files) {
+      const path = pageUrl(file);
+      await cspPage.goto(`https://gummy.page${path}`, { waitUntil: 'load' });
+      await cspFound(path);
+    }
+    // Search needs the worker and WebAssembly; one query proves the policy allows them.
+    if (!(await search(cspPage))) rows.push(noResults('light'));
+    await cspFound('/search/');
+    await cspContext.close();
+
     console.log(formatReport(rows, views));
+    const w = formatWarnings(warnings);
+    if (w) console.log(w);
     return rows.length ? 1 : 0;
   } finally {
     await browser.close();

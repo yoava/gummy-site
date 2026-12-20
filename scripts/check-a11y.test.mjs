@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { contentType, formatReport, mapPath, overflowRow, pageUrl, violationRows } from './check-a11y.mjs';
+import { readFile } from 'node:fs/promises';
+import { contentType, cspRow, formatReport, formatWarnings, incompleteRows, isCspConsole, globalHeaders, mapPath, overflowRow, pageUrl, parseHeaders, violationRows } from './check-a11y.mjs';
 
 test('mapPath maps directories to index.html and files to themselves', () => {
   assert.equal(mapPath('/'), 'index.html');
@@ -48,4 +49,54 @@ test('formatReport lists violations and counts views', () => {
   assert.match(out, /\/ \[light, 1280px\] label \(critical\) input/);
   assert.match(out, /\/about\/ \[dark, 320px\] horizontal-overflow/);
   assert.match(formatReport([overflowRow('/', 'light', 320)], 1), /1 violation in/);
+});
+
+test('parseHeaders reads rules, indented headers, comments and detach lines', () => {
+  const rules = parseHeaders('# c\n/*\n  A: 1\n  B: x: y\n  ! C\n\n/a/*\n\tD: 2\r\n');
+  assert.deepEqual(rules, [
+    { pattern: '/*', headers: [['A', '1'], ['B', 'x: y']] },
+    { pattern: '/a/*', headers: [['D', '2']] },
+  ]);
+});
+
+test('parseHeaders ignores indented lines before any rule and lines without a colon', () => {
+  assert.deepEqual(parseHeaders('  A: 1\n/*\n  nocolon\n'), [{ pattern: '/*', headers: [] }]);
+});
+
+test('globalHeaders keeps only /* rules, lowercases names and joins repeats', () => {
+  const h = globalHeaders(parseHeaders('/*\n  X-A: 1\n  x-a: 2\n/other\n  X-B: 3\n'));
+  assert.deepEqual(h, { 'x-a': '1, 2' });
+});
+
+test('the shipped public/_headers carries a CSP that allows only self scripts and the beacon', async () => {
+  const text = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
+  const csp = globalHeaders(parseHeaders(text))['content-security-policy'];
+  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval(?!')/);
+});
+
+test('cspRow names the violation', () => {
+  assert.deepEqual(cspRow('/', 'dark', 320, 'style-src inline'), {
+    page: '/', mode: 'dark', width: 320, rule: 'csp-violation', impact: 'n/a', target: 'style-src inline',
+  });
+});
+
+test('incompleteRows maps axe incomplete results like violations', () => {
+  const rows = incompleteRows('/', 'light', 1280, [{ id: 'color-contrast', impact: 'serious', nodes: [{ target: ['a.x'] }] }]);
+  assert.deepEqual(rows, [{ page: '/', mode: 'light', width: 1280, rule: 'color-contrast', impact: 'serious', target: 'a.x' }]);
+});
+
+test('formatWarnings is empty without rows, collapses duplicates and counts the rest', () => {
+  assert.equal(formatWarnings([]), '');
+  const r = { page: '/', mode: 'light', width: 1280, rule: 'color-contrast', impact: 'serious', target: 'a.x' };
+  const out = formatWarnings([r, { ...r }, { ...r, mode: 'dark' }]);
+  assert.match(out, /^a11y warnings: 2 axe incomplete results to review/);
+  assert.equal(out.split('\n').length, 3);
+  assert.match(formatWarnings([r]), /1 axe incomplete result to review/);
+});
+
+test('isCspConsole recognizes Chrome policy messages only', () => {
+  assert.ok(isCspConsole("Refused to execute inline script because it violates the following Content Security Policy directive: ..."));
+  assert.ok(isCspConsole('Refused to load the image'));
+  assert.ok(!isCspConsole('Failed to load resource: net::ERR_FAILED'));
 });
