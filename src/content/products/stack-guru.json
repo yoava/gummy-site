@@ -1,0 +1,8 @@
+{
+  "name": "Gummy Stack Guru",
+  "slug": "stack-guru",
+  "flavor": "lemon",
+  "status": "Release 2, preview",
+  "runsOn": ["macos", "linux", "windows"],
+  "repo": "https://github.com/yoava/gummy-stack-guru"
+}

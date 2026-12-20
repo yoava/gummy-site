@@ -1,0 +1,36 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+
+interface Props {
+  title?: string;
+  noindex?: boolean;
+}
+const { title = 'Gummy', noindex = false } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  body {
+    font-family: 'Geist Variable', sans-serif;
+  }
+  h1 {
+    font-family: 'Fraunces Variable', serif;
+  }
+  code,
+  pre {
+    font-family: 'Geist Mono Variable', monospace;
+  }
+</style>
