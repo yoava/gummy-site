@@ -2,11 +2,13 @@
   "$schema": "tools/wrangler/node_modules/wrangler/config-schema.json",
   "name": "gummy-site",
   "compatibility_date": "2026-12-20",
-  // Static assets only, no Worker script. No routes or custom domain until the DNS step (W7).
+  // Static assets only, no Worker script. The custom domain makes the Worker the origin for gummy.page:
+  // Cloudflare creates the DNS record and certificate on deploy (fails if the hostname has a CNAME).
+  "routes": [{ "pattern": "gummy.page", "custom_domain": true }],
   // `wrangler preview` needs a `previews` block; empty inherits the top level.
   "previews": {},
-  // Nothing on workers.dev before the first deploy. Preview URLs live on workers.dev and follow `workers_dev`
-  // unless set, so they stay on (ADR-015).
+  // Production only on gummy.page, never workers.dev. Preview URLs live on workers.dev and follow `workers_dev`
+  // unless set, so they stay on (ADR-015); they need the account's workers.dev subdomain.
   "workers_dev": false,
   "preview_urls": true,
   "assets": {
