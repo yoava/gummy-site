@@ -1,6 +1,6 @@
 # ADR-007 — Stack
 
-Status: proposed (2026-12-19)
+Status: accepted (owner, 2026-12-20)
 Tier: Standard. The owner set the tier; the tier table lists a framework as Full. Undoing it is costly but bounded: the site is small, and its content is Markdown and JSON.
 Review: 2027-03-19, or when the quick launch is live, whichever comes first
 
@@ -28,6 +28,10 @@ Decision: Astro 7 (7.5.2), static output, Node 22 LTS or later in an even-number
 - **Output control:** exact markup and scoped CSS; fonts imported from npm.
 
 Fallback: Eleventy 3.
+
+Fits Gummy's own stack guidance: gummy-stack-guru's Web UI research picks Astro as its Public site default (7.4.4, firm, gap 12), and its docs pick, Starlight, runs on Astro 7. Stack guru needs no change.
+
+TypeScript: pin 6.x. `@astrojs/check` 0.9.12 supports TypeScript `^5.0.0 || ^6.0.0`; TypeScript 7 (7.1.2) is not supported yet, matching stack guru's open caveat. Move to 7 only once `astro check` supports it.
 
 Board (medians of two blind scorers, 1 to 5; weights sum to 100):
 
