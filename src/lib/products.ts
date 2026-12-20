@@ -9,4 +9,6 @@ export async function getProducts() {
 
 export type Product = Awaited<ReturnType<typeof getProducts>>[number];
 
+export const REPO_PENDING = 'The repository opens with its release.';
+
 export const issuesUrl = (p: Product) => `${p.repo}/issues`;

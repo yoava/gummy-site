@@ -21,8 +21,14 @@ const shortName = product.name.replace(/^Gummy /, '');
       <ul>
         <li><a href={base} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a></li>
         <li><a href={`${base}install/`} aria-current={current === 'install' ? 'page' : undefined}>Install</a></li>
-        <li><a href={product.repo}>Docs</a></li>
-        <li><a href={product.changelog}>Changelog</a></li>
+        {
+          product.repoPublic && (
+            <>
+              <li><a href={product.repo}>Docs</a></li>
+              <li><a href={product.changelog}>Changelog</a></li>
+            </>
+          )
+        }
       </ul>
     </nav>
   </div>

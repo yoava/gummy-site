@@ -21,6 +21,8 @@ const products = defineCollection({
     /** Where the tool runs today, as one line. */
     where: z.string(),
     repo: z.url(),
+    /** False while the repository is private: no link to it may be rendered. */
+    repoPublic: z.boolean(),
     changelog: z.url(),
     headline: z.string(),
     lead: z.string(),

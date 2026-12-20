@@ -9,6 +9,7 @@
   "where": "Obsidian desktop 1.8.7 or later. Mobile is not supported.",
   "repo": "https://github.com/yoava/obsidian-gummy-agent-panel",
   "changelog": "https://github.com/yoava/obsidian-gummy-agent-panel/blob/main/RELEASE_NOTES.md",
+  "repoPublic": true,
   "headline": "Claude Code in a side panel in Obsidian.",
   "lead": "It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to Auto-approve; reading does not ask. Codex support is next.",
   "facts": [

@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDir, classify, extract, resolveRef } from './check-links.mjs';
+import { checkDir, classify, extract, fetchStatus, privateRepoOf, privateRepos, resolveRef } from './check-links.mjs';
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), 'check-links.mjs');
 
@@ -123,4 +123,53 @@ test('CLI exits 0 when clean, 1 on a broken link and 1 with no HTML', async () =
   await site({ 'x.txt': 'x' }, async (dir) => {
     assert.equal(spawnSync(process.execPath, [CLI, dir], { encoding: 'utf8' }).status, 1);
   });
+});
+
+const PRIVATE = ['https://github.com/yoava/gummy-asdlc'];
+
+test('privateRepoOf matches the repo and anything below it, only on github.com', () => {
+  assert.equal(privateRepoOf('https://github.com/yoava/gummy-asdlc', PRIVATE), PRIVATE[0]);
+  assert.equal(privateRepoOf('https://github.com/yoava/gummy-asdlc/', PRIVATE), PRIVATE[0]);
+  assert.equal(privateRepoOf('https://github.com/Yoava/Gummy-ASDLC/issues', PRIVATE), PRIVATE[0]);
+  assert.equal(privateRepoOf('https://github.com/yoava/gummy-asdlc.git', PRIVATE), PRIVATE[0]);
+  assert.equal(privateRepoOf('https://github.com/yoava/gummy-asdlc-x', PRIVATE), null);
+  assert.equal(privateRepoOf('https://github.com/yoava', PRIVATE), null);
+  assert.equal(privateRepoOf('https://example.com/yoava/gummy-asdlc', PRIVATE), null);
+});
+
+test('privateRepos reads repoPublic from the product JSON files', async () => {
+  const repos = await privateRepos();
+  assert.ok(repos.includes('https://github.com/yoava/gummy-asdlc'));
+  assert.ok(!repos.includes('https://github.com/yoava/gummy-vault-mcp'));
+});
+
+test('a link to a repo whose repoPublic is false fails; a public repo link passes', async () => {
+  await site(
+    { 'index.html': '<a href="https://github.com/yoava/gummy-asdlc">a</a><a href="https://github.com/yoava/gummy-asdlc/issues">b</a><a href="https://github.com/yoava/gummy-vault-mcp">c</a>' },
+    async (dir) => {
+      const { failures } = await checkDir(dir, { privateRepos: PRIVATE });
+      assert.equal(failures.length, 2);
+      assert.ok(failures.every((f) => f.includes('not public')));
+      assert.deepEqual((await checkDir(dir)).failures, []);
+    },
+  );
+});
+
+test('fetchStatus uses HEAD, falls back to GET and reports non-2xx and errors', async () => {
+  const calls = [];
+  const mk = (map) => async (url, { method }) => {
+    calls.push(method);
+    const r = map[method];
+    if (r instanceof Error) throw r;
+    return { ok: r >= 200 && r < 300, status: r };
+  };
+  assert.equal(await fetchStatus('u', { fetchFn: mk({ HEAD: 200 }) }), null);
+  assert.deepEqual(calls, ['HEAD']);
+  calls.length = 0;
+  assert.equal(await fetchStatus('u', { fetchFn: mk({ HEAD: 405, GET: 200 }) }), null);
+  assert.deepEqual(calls, ['HEAD', 'GET']);
+  assert.equal(await fetchStatus('u', { fetchFn: mk({ HEAD: 404, GET: 404 }) }), 'HTTP 404');
+  assert.equal(await fetchStatus('u', { fetchFn: mk({ HEAD: new Error('boom') }) }), 'boom');
+  const slow = (url, { signal }) => new Promise((_, rej) => signal.addEventListener('abort', () => rej(signal.reason)));
+  assert.match(await fetchStatus('u', { timeoutMs: 20, fetchFn: slow }), /timeout/);
 });

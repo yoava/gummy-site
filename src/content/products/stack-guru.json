@@ -9,6 +9,7 @@
   "where": "macOS, Linux, Windows",
   "repo": "https://github.com/yoava/gummy-stack-guru",
   "changelog": "https://github.com/yoava/gummy-stack-guru/releases",
+  "repoPublic": false,
   "headline": "Picks a technology stack for your use case and shows the reason for every package.",
   "lead": "A local web app: one Go binary serving a React UI at `http://127.0.0.1:8484`. Explanations need `claude` on PATH.",
   "facts": [

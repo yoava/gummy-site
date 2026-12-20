@@ -9,6 +9,7 @@
   "where": "Nothing to run yet.",
   "repo": "https://github.com/yoava/gummy-asdlc",
   "changelog": "https://github.com/yoava/gummy-asdlc/releases",
+  "repoPublic": false,
   "headline": "A calm, step-by-step way to build software with AI agents.",
   "lead": "The agentic SDLC scaffold, orchestrator and worker-node CLI. Its skill, CLI and paths keep the name agentic-sdlc.",
   "facts": [
@@ -25,6 +26,6 @@
   "install": {
     "lead": "ASDLC is in Phase 0: the repository foundation is in progress.",
     "steps": [],
-    "empty": "There is nothing to install yet. The scaffold is not complete. Watch the repository for the first release."
+    "empty": "There is nothing to install yet. The scaffold is not complete. The repository opens with its release."
   }
 }

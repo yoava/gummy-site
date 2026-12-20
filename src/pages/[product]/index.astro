@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductBar from '../../components/ProductBar.astro';
 import ProductTag from '../../components/ProductTag.astro';
-import { getProducts, issuesUrl } from '../../lib/products';
+import { getProducts, issuesUrl, REPO_PENDING } from '../../lib/products';
 import { inline } from '../../lib/inline';
 
 export async function getStaticPaths() {
@@ -28,12 +28,12 @@ const released = p.stage === 'released';
                 released ? (
                   <>
                     <a class="button" href={`/${p.slug}/install/`}>Install</a>
-                    <a class="text-link" href={p.repo}>Source on GitHub</a>
+                    {p.repoPublic ? <a class="text-link" href={p.repo}>Source on GitHub</a> : <span>{REPO_PENDING}</span>}
                   </>
                 ) : (
                   <>
-                    <a class="button" href={p.repo}>Source on GitHub</a>
-                    <a class="text-link" href={`/${p.slug}/install/`}>Install status</a>
+                    {p.repoPublic ? <a class="button" href={p.repo}>Source on GitHub</a> : <a class="button" href={`/${p.slug}/install/`}>Install status</a>}
+                    {p.repoPublic ? <a class="text-link" href={`/${p.slug}/install/`}>Install status</a> : <span>{REPO_PENDING}</span>}
                   </>
                 )
               }
@@ -110,11 +110,17 @@ const released = p.stage === 'released';
 
       <div class="gap"></div>
       <h2>Docs, changes and questions</h2>
-      <ul class="list">
-        <li><a href={p.repo}>Docs: {p.name} on GitHub</a></li>
-        <li><a href={p.changelog}>Changelog</a></li>
-        <li><a href={issuesUrl(p)}>Questions and bugs: GitHub issues</a></li>
-      </ul>
+      {
+        p.repoPublic ? (
+          <ul class="list">
+            <li><a href={p.repo}>Docs: {p.name} on GitHub</a></li>
+            <li><a href={p.changelog}>Changelog</a></li>
+            <li><a href={issuesUrl(p)}>Questions and bugs: GitHub issues</a></li>
+          </ul>
+        ) : (
+          <p>{REPO_PENDING}</p>
+        )
+      }
     </section>
   </div>
 </Base>

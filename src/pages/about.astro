@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getProducts, issuesUrl } from '../lib/products';
+import { getProducts, issuesUrl, REPO_PENDING } from '../lib/products';
 
 const products = await getProducts();
 ---
@@ -29,7 +29,7 @@ const products = await getProducts();
     <h2 id="contact">Contact</h2>
     <p>Questions and bugs go to the tool's GitHub issues.</p>
     <ul class="list">
-      {products.map((p) => <li><a href={issuesUrl(p)}>{p.name} issues</a></li>)}
+      {products.map((p) => <li>{p.repoPublic ? <a href={issuesUrl(p)}>{p.name} issues</a> : `${p.name}: ${REPO_PENDING}`}</li>)}
     </ul>
 
     <h2 id="licenses">Licenses</h2>

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductBar from '../../components/ProductBar.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
-import { getProducts, issuesUrl } from '../../lib/products';
+import { getProducts, issuesUrl, REPO_PENDING } from '../../lib/products';
 import { inline } from '../../lib/inline';
 
 export async function getStaticPaths() {
@@ -65,8 +65,15 @@ const facts = p.facts.filter((f) => ['Status', 'Version', 'Runs on', 'Planned fo
       <div class="gap"></div>
       <p>
         <a href={`/${p.slug}/`}>Back to the {shortName} overview</a> ·
-        <a href={p.repo}>Source on GitHub</a> ·
-        <a href={issuesUrl(p)}>Questions and bugs</a>
+        {
+          p.repoPublic ? (
+            <>
+              <a href={p.repo}>Source on GitHub</a> · <a href={issuesUrl(p)}>Questions and bugs</a>
+            </>
+          ) : (
+            REPO_PENDING
+          )
+        }
       </p>
     </section>
   </div>

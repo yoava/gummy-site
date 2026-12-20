@@ -9,6 +9,7 @@
   "where": "Linux, with Node 26.15.0. The path resolver refuses other platforms.",
   "repo": "https://github.com/yoava/gummy-vault-mcp",
   "changelog": "https://github.com/yoava/gummy-vault-mcp/tags",
+  "repoPublic": true,
   "headline": "Lets your AI agents read and use your Obsidian notes.",
   "lead": "A secure MCP server for a folder of Markdown notes. It lists, searches, reads, creates, edits, moves and deletes (to a trash folder) over HTTP behind Cloudflare Access. Works with Claude and ChatGPT.",
   "facts": [

@@ -1,9 +1,11 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { parse } from 'parse5';
 
 // Every internal href/src in the built site must resolve to a file in the output, and every
-// #fragment must name an id (or a[name]) on its target page. External links are listed, not fetched.
+// #fragment must name an id (or a[name]) on its target page. No href may point at the GitHub repo of a
+// product whose repoPublic is false. External links are listed, not fetched, unless --external is given.
 
 const LINK_ATTRS = new Set(['href', 'src', 'action', 'poster', 'data']);
 const NON_LINK_SCHEME_RE = /^(?:mailto|tel|sms|data|javascript|blob|about):/i;
@@ -94,8 +96,46 @@ async function* walk(dir) {
 }
 
 const HTML_RE = /\.html?$/i;
+const PRODUCTS_DIR = fileURLToPath(new URL('../src/content/products/', import.meta.url));
 
-export async function checkDir(dir) {
+/** Repo URLs (https://github.com/<owner>/<repo>) of products with repoPublic false. */
+export async function privateRepos(dir = PRODUCTS_DIR) {
+  const urls = [];
+  for (const name of (await readdir(dir)).filter((n) => n.endsWith('.json'))) {
+    const product = JSON.parse(await readFile(join(dir, name), 'utf8'));
+    if (product.repoPublic === false) urls.push(product.repo);
+  }
+  return urls;
+}
+
+/** The private repo an external URL points into (the repo itself or any path below it), or null. */
+export function privateRepoOf(url, repos) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.hostname.toLowerCase() !== 'github.com') return null;
+  const [owner, repo] = u.pathname.split('/').filter(Boolean);
+  if (!owner || !repo) return null;
+  const key = `${owner}/${repo.replace(/\.git$/i, '')}`.toLowerCase();
+  return repos.find((r) => new URL(r).pathname.slice(1).toLowerCase() === key) ?? null;
+}
+
+/** HEAD, falling back to GET; follows redirects. Returns null when the link is fine, else a reason. */
+export async function fetchStatus(url, { timeoutMs = 10_000, fetchFn = fetch } = {}) {
+  const attempt = (method) => fetchFn(url, { method, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
+  try {
+    let res = await attempt('HEAD');
+    if (!res.ok) res = await attempt('GET');
+    return res.ok ? null : `HTTP ${res.status}`;
+  } catch (err) {
+    return err.name === 'TimeoutError' ? `timeout after ${timeoutMs} ms` : String(err.cause?.code ?? err.message);
+  }
+}
+
+export async function checkDir(dir, { privateRepos: repos = [] } = {}) {
   const root = resolve(dir);
   const pages = new Map(); // abs file -> { url, ids, refs }
   for await (const file of walk(root)) {
@@ -116,6 +156,8 @@ export async function checkDir(dir) {
       if (c.kind === 'skip') continue;
       if (c.kind === 'external') {
         externals.set(c.url, (externals.get(c.url) ?? 0) + 1);
+        const repo = privateRepoOf(c.url, repos);
+        if (repo) failures.push(`${page.rel}: <${ref.tag} ${ref.attr}="${ref.value}"> links to ${repo}, a repository that is not public`);
         continue;
       }
       checked++;
@@ -143,14 +185,24 @@ export async function checkDir(dir) {
 }
 
 if (import.meta.main) {
-  const dir = resolve(process.argv[2] ?? 'dist');
-  const { files, checked, failures, externals } = await checkDir(dir);
+  const args = process.argv.slice(2);
+  const external = args.includes('--external');
+  const dir = resolve(args.find((a) => !a.startsWith('--')) ?? 'dist');
+  const { files, checked, failures, externals } = await checkDir(dir, { privateRepos: await privateRepos() });
   if (files === 0) {
     console.error('check-links: no HTML files found; build first');
     process.exit(1);
   }
   for (const f of failures) console.error(`check-links: ${f}`);
-  if (externals.size) {
+  if (external) {
+    const urls = [...externals.keys()].sort();
+    const results = await Promise.all(urls.map(async (url) => [url, await fetchStatus(url)]));
+    for (const [url, problem] of results) {
+      console.log(`  ${problem ? 'FAIL' : 'ok  '} ${url}${problem ? ` (${problem})` : ''}`);
+      if (problem) failures.push(`${url}: ${problem}`);
+    }
+    console.log(`check-links: ${urls.length} external link(s) fetched`);
+  } else if (externals.size) {
     console.log(`check-links: ${externals.size} external link(s), not fetched:`);
     for (const url of [...externals.keys()].sort()) console.log(`  ${url}`);
   }

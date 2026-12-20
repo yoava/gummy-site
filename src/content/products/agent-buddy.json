@@ -9,6 +9,7 @@
   "where": "Nothing runs yet. Planned for Linux, Windows and macOS.",
   "repo": "https://github.com/yoava/gummy-agent-buddy",
   "changelog": "https://github.com/yoava/gummy-agent-buddy/blob/main/CHANGELOG.md",
+  "repoPublic": false,
   "headline": "A little character on your screen that watches your AI agents and lets you answer them on the spot.",
   "lead": "A small always-on-top desktop helper that watches your AI coding-agent sessions and lets you answer them without switching windows.",
   "facts": [
@@ -34,6 +35,6 @@
   "install": {
     "lead": "Agent Buddy is in Phase 0 and building 0.1.0-alpha.1.",
     "steps": [],
-    "empty": "There is nothing to install yet. Nothing usable runs. Watch the repository for the first release."
+    "empty": "There is nothing to install yet. Nothing usable runs. The repository opens with its release."
   }
 }
