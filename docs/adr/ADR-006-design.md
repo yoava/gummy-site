@@ -1,6 +1,6 @@
 # ADR-006 — Visual design
 
-**Status:** accepted (brand 2026-12-18, layout 2026-12-20)
+**Status:** accepted (brand 2026-12-18, layout 2026-12-20, Quiet Index 2026-12-22)
 
 ## Context
 
@@ -44,6 +44,17 @@ Page layout: Site A, "Calm editorial" (owner, 2026-12-20). Big Fraunces headline
 Where the board and the rules above differ, the board wins for layout: the built-in claims sit in the argument column on the page background, not on a licorice band.
 
 Rejected: Site B, candy shop.
+
+### Quiet Index replaces Site A (owner, 2026-12-21, gummy-brand W7; rebuild before launch, site W13)
+
+The page look follows gummy-brand's round 4 "Quiet Index" mock, 15 pages in light and dark (gummy-brand hand-off; a copy of its board goes in `docs/design/`). It sets layout, hierarchy and markup patterns. These rules change:
+
+- **Color on accents only, never large backgrounds.** No flavor bands: product pages carry a 4 px flavor edge under the nav and a 3 px edge on the facts list. Flavor also marks statuses, step numbers and the hover edge of tool rows.
+- **Why Gummy** gets its own page, `/why-gummy/` (copy A plus a fit map of product chips per pair), and stands in for `/together/` until the full scope.
+- **ASDLC icon:** option F from the kit, once it is on gummy-brand `main`.
+- **The mock's script is not used** (theme toggle, copy buttons, its own search) until the owner answers W14. Mode follows the OS, and search stays Pagefind.
+
+Kit values win over the mock's values. Copy comes from `docs/design/copy-and-facts.md`, which is newer than the mock's copy file (statuses rechecked 2026-12-20). Everything above that the mock does not change still holds.
 
 ## Consequences
 
