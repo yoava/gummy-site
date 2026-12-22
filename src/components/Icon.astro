@@ -1,8 +1,8 @@
 ---
-// Renders a kit icon inline. The SVG files in src/icons are from gummy-brand, unchanged
-// (79641fd; the ASDLC icon 23517f8);
-// the current variants take their color from CSS currentColor.
-const files = import.meta.glob<string>('../icons/*-current.svg', {
+// Renders a kit icon inline. The SVG files in src/icons are from gummy-brand 23517f8, unchanged.
+// Icons are in color, with the kit's small artwork up to 24 px (its USAGE.md);
+// the wordmark takes its color from CSS currentColor.
+const files = import.meta.glob<string>('../icons/*.svg', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -21,8 +21,9 @@ interface Props {
 }
 const { name, label, size, class: className } = Astro.props;
 
-const file = name === 'wordmark' ? 'gummy' : name;
-const source = files[`../icons/${file}-current.svg`];
+const file =
+  name === 'wordmark' ? 'gummy-current' : `${name}-color${size !== undefined && size <= 24 ? '-small' : ''}`;
+const source = files[`../icons/${file}.svg`];
 if (!source) throw new Error(`Icon: no kit icon named "${name}"`);
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

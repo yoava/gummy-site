@@ -38,6 +38,8 @@ const {
     <script is:inline src={SITE_SCRIPT} integrity={siteJsIntegrity}></script>
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
     <slot name="head" />
   </head>
   <body>
