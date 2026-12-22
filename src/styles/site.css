@@ -57,9 +57,44 @@ main {
   box-shadow: inset 0 0 0 1.5px var(--control);
 }
 .links a.ib:hover,
-.links a.ib[aria-current] {
+.links a.ib[aria-current],
+button.ib:hover {
   text-decoration: none;
   box-shadow: inset 0 0 0 1.5px var(--text);
+}
+
+/* Theme switch: takes its space once the head script has run (data-js), so the nav never
+   shifts, and shows once it works (data-ready). The icon shows the mode in use. */
+:root:not([data-js]) [data-theme-toggle] {
+  display: none;
+}
+[data-theme-toggle]:not([data-ready]) {
+  visibility: hidden;
+}
+button.ib {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.ib .moon {
+  display: none;
+}
+:root[data-theme='dark'] .ib .sun {
+  display: none;
+}
+:root[data-theme='dark'] .ib .moon {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ib .sun {
+    display: none;
+  }
+  :root:not([data-theme='light']) .ib .moon {
+    display: block;
+  }
 }
 
 /* Product bar: a 4 px flavor edge under the nav, then lockup and tabs */
@@ -1082,7 +1117,7 @@ h2 + .sub {
   }
 }
 
-/* Install steps: a flavor-colored number, a plain code block, no copy buttons */
+/* Install steps: a flavor-colored number and a code block with a copy button */
 .steps {
   display: grid;
   gap: clamp(2.5rem, 6vw, 4rem);
@@ -1114,8 +1149,8 @@ h2 + .sub {
   line-height: 1.65;
 }
 .step p + p,
-.step p + .code,
-.step .code + p {
+.step p + .code-wrap,
+.step .code-wrap + p {
   margin-top: 1rem;
 }
 .step .wn {
@@ -1123,6 +1158,48 @@ h2 + .sub {
   line-height: 1.7;
   color: var(--muted);
 }
+/* Copy button on code blocks (ADR-009). */
+.code-wrap {
+  position: relative;
+}
+.code-wrap .code {
+  padding-right: 3.5rem;
+}
+.cp {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  cursor: pointer;
+}
+.cp:hover {
+  box-shadow: inset 0 0 0 1px var(--code-text);
+}
+.cp:focus-visible {
+  outline: 2px solid var(--code-text);
+  outline-offset: 2px;
+}
+.cp-failed {
+  margin-top: 0.5rem;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.cp .cp-done,
+.cp[data-copied] .cp-copy {
+  display: none;
+}
+.cp[data-copied] .cp-done {
+  display: block;
+}
+
 .code {
   margin: 0;
   padding: 1.125rem 1.375rem;

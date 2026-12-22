@@ -1,8 +1,25 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { parse } from 'parse5';
+import { SITE_SCRIPT, sriHash } from './sri.mjs';
 
 export const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
+
+// The site's own script is allowed only at the output root, and only from a tag whose
+// integrity is exactly the SHA-384 of the built file.
+export { SITE_SCRIPT, sriHash };
+
+// What /site.js may never do (ADR-009): reach the network, write HTML or run strings as code.
+// Matched on the built file with comments left in, so a comment must not name these either.
+const SITE_SCRIPT_BANNED_RE =
+  /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|RTCPeerConnection|importScripts|Worker|SharedWorker|eval|Function|innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|DOMParser|write|writeln|cookie|open|postMessage|setAttributeNS|createElement|appendChild|append|prepend|replaceWith|insertBefore|src|href|action|location)\b|\bimport\s*\(/;
+
+export function findSiteScriptViolations(text) {
+  const m = SITE_SCRIPT_BANNED_RE.exec(text);
+  return m ? [`site.js uses "${m[0]}"`] : [];
+}
+
+const HTML_NS = 'http://www.w3.org/1999/xhtml';
 
 // JavaScript files Pagefind 1.6.0 emits in dist/pagefind/ (a page may load these).
 export const PAGEFIND_SCRIPTS = new Set([
@@ -50,12 +67,22 @@ function describe(node, detail) {
   return `<${node.nodeName}> ${detail}`.replace(/\s+/g, ' ').slice(0, 120);
 }
 
-function checkScript(node, found) {
+function checkScript(node, found, siteIntegrity) {
   const attr = (n) => node.attrs.find((a) => a.name === n)?.value;
   const src = attr('src');
   const type = attr('type')?.trim().toLowerCase();
   const body = node.childNodes.map((c) => c.value ?? '').join('');
-  if (src !== undefined) {
+  if (node.namespaceURI !== HTML_NS) {
+    found.push(describe(node, 'outside HTML (SVG or MathML script)'));
+  } else if (node.attrs.some((a) => a.name === 'href')) {
+    found.push(describe(node, 'has an href'));
+  } else if (src === SITE_SCRIPT) {
+    const extra = node.attrs.map((a) => attrName(a)).filter((n) => n !== 'src' && n !== 'integrity');
+    if (!siteIntegrity || attr('integrity') !== siteIntegrity) {
+      found.push(describe(node, `src="${src}" without the built file's integrity`));
+    } else if (extra.length) found.push(describe(node, `src="${src}" with ${extra.join(', ')}`));
+    else if (body.trim()) found.push(describe(node, 'has both src and inline code'));
+  } else if (src !== undefined) {
     if (src !== BEACON && !isPagefindScript(src)) found.push(describe(node, `src="${src}"`));
     else if (body.trim()) found.push(describe(node, 'has both src and inline code'));
   } else if (type !== 'application/ld+json') {
@@ -63,7 +90,7 @@ function checkScript(node, found) {
   }
 }
 
-export function findViolations(html) {
+export function findViolations(html, { siteIntegrity } = {}) {
   const found = [];
   const stack = [parse(html, { scriptingEnabled: false })];
   while (stack.length) {
@@ -75,7 +102,7 @@ export function findViolations(html) {
         if (hasJsUrl(a.value)) found.push(describe(node, `${name}="${a.value}"`));
       }
     }
-    if (node.nodeName === 'script') checkScript(node, found);
+    if (node.nodeName === 'script') checkScript(node, found, siteIntegrity);
     else if (FORBIDDEN_TAGS.has(node.nodeName)) found.push(describe(node, 'is forbidden'));
     if (node.content) stack.push(node.content);
     if (node.childNodes) stack.push(...node.childNodes);
@@ -115,6 +142,12 @@ export async function checkDir(dir) {
   const root = resolve(dir);
   const failures = [];
   let files = 0;
+  let siteIntegrity;
+  try {
+    siteIntegrity = sriHash(await readFile(join(root, SITE_SCRIPT.slice(1))));
+  } catch {
+    siteIntegrity = undefined;
+  }
   for await (const { path: file, symlink } of walk(root)) {
     const rel = relative(root, file).split(sep).join('/');
     if (symlink) {
@@ -126,13 +159,15 @@ export async function checkDir(dir) {
       const { text, error } = decode(await readFile(file));
       if (error) failures.push({ file: rel, snippet: error });
       else {
-        const all = XML_FILE_RE.test(file) ? [...findXmlViolations(text), ...findViolations(text)] : findViolations(text);
+        const all = XML_FILE_RE.test(file) ? [...findXmlViolations(text), ...findViolations(text, { siteIntegrity })] : findViolations(text, { siteIntegrity });
         for (const s of all) failures.push({ file: rel, snippet: s });
       }
     } else if (JS_FILE_RE.test(file)) {
       const m = /^pagefind\/([^/]+)$/.exec(rel);
-      if (!m || !PAGEFIND_SCRIPTS.has(m[1])) {
-        failures.push({ file: rel, snippet: 'JavaScript file outside the Pagefind allowlist' });
+      if (rel === SITE_SCRIPT.slice(1)) {
+        for (const s of findSiteScriptViolations(await readFile(file, 'utf8'))) failures.push({ file: rel, snippet: s });
+      } else if (!m || !PAGEFIND_SCRIPTS.has(m[1])) {
+        failures.push({ file: rel, snippet: 'JavaScript file outside the allowlist' });
       }
     }
   }

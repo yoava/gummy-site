@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDir, findViolations, runtimeSupported } from './check-no-js.mjs';
+import { checkDir, findSiteScriptViolations, findViolations, runtimeSupported, sriHash } from './check-no-js.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CLI = join(here, 'check-no-js.mjs');
@@ -54,6 +54,11 @@ const bad = {
   'svg animate values': '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text y=20>x</text></a></svg>',
   'svg set to': '<svg><a><set attributeName="xlink:href" to="javascript:alert(1)"/></a></svg>',
   'meta refresh': '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+  'svg script with href': '<svg><script href="https://evil.example/x.js"></script></svg>',
+  'svg script with xlink:href': '<svg><script xlink:href="https://evil.example/x.js"></script></svg>',
+  'svg script with allowed src': '<svg><script src="/pagefind/pagefind.js"></script></svg>',
+  'math script': '<math><script src="/pagefind/pagefind.js"></script></math>',
+  'html script with href': '<script src="/pagefind/pagefind.js" href="https://evil.example/x.js"></script>',
   'entity-encoded javascript:': '<div data-x="java&#x09;script&colon;alert(1)"></div>',
 };
 
@@ -249,5 +254,90 @@ test('checkDir passes an svg with an XML declaration and a sitemap-style xml', a
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://gummy.page/</loc></url></urlset>',
     );
     assert.deepEqual((await checkDir(dir)).failures, []);
+  });
+});
+
+test('the site script passes only with the built file\'s integrity', () => {
+  const good = sriHash(Buffer.from('//site'));
+  const tag = (attrs, body = '') => `<script src="/site.js"${attrs}>${body}</script>`;
+  assert.deepEqual(findViolations(tag(` integrity="${good}"`), { siteIntegrity: good }), []);
+  for (const html of [
+    tag(''),
+    tag(' integrity="sha384-AAAA"'),
+    tag(` integrity="${good} sha512-AAAA"`),
+    tag(` integrity="${good}"`, 'alert(1)'),
+    `<script src="/site.js?x" integrity="${good}"></script>`,
+    `<script src="/sub/site.js" integrity="${good}"></script>`,
+  ]) {
+    assert.equal(findViolations(html, { siteIntegrity: good }).length, 1, html);
+  }
+  assert.equal(findViolations(tag(` integrity="${good}"`)).length, 1, 'no built file');
+});
+
+test('checkDir allows site.js at the root with a matching integrity', async () => {
+  await withTempDir(async (dir) => {
+    await writeFile(join(dir, 'site.js'), '//site');
+    const good = sriHash(Buffer.from('//site'));
+    await writeFile(join(dir, 'index.html'), `<script src="/site.js" integrity="${good}"></script>`);
+    assert.deepEqual(await checkDir(dir), { files: 1, failures: [] });
+    await writeFile(join(dir, 'site.js'), '//changed');
+    const { failures } = await checkDir(dir);
+    assert.deepEqual(failures.map((f) => f.file), ['index.html']);
+  });
+});
+
+test('checkDir fails on site.js outside the root and on a tag with no built file', async () => {
+  await withTempDir(async (dir) => {
+    await mkdir(join(dir, 'sub'));
+    await writeFile(join(dir, 'sub', 'site.js'), '//');
+    await writeFile(join(dir, 'index.html'), `<script src="/site.js" integrity="${sriHash(Buffer.from('//'))}"></script>`);
+    const { failures } = await checkDir(dir);
+    assert.deepEqual(failures.map((f) => f.file).sort(), ['index.html', 'sub/site.js']);
+  });
+});
+
+test('the site script tag fails with any attribute besides src and integrity', () => {
+  const good = sriHash(Buffer.from('//site'));
+  for (const extra of [' async', ' defer', ' type="module"', ' nomodule', ' crossorigin', ` integrity="${good}"`]) {
+    const html = `<script src="/site.js" integrity="${good}"${extra}></script>`;
+    const expected = extra.startsWith(' integrity') ? 0 : 1;
+    assert.equal(findViolations(html, { siteIntegrity: good }).length, expected, html);
+  }
+  assert.equal(findViolations(`<svg><script src="/site.js" integrity="${good}" href="https://evil.example/x.js"></script></svg>`, { siteIntegrity: good }).length, 1);
+});
+
+test('site.js may not use network, HTML-writing or eval APIs', async () => {
+  const { readFile } = await import('node:fs/promises');
+  assert.deepEqual(findSiteScriptViolations(await readFile(join(here, '..', 'public', 'site.js'), 'utf8')), []);
+  for (const code of [
+    'fetch("/x")',
+    'new XMLHttpRequest()',
+    'navigator.sendBeacon("/x")',
+    'new WebSocket("wss://x")',
+    'import("/x.js")',
+    'import ("/x.js")',
+    'el.innerHTML = s',
+    'el.insertAdjacentHTML("beforeend", s)',
+    'eval(s)',
+    'new Function(s)',
+    'document.write(s)',
+    'document.cookie',
+    'new Worker("/w.js")',
+    'window.open(u)',
+    'location.href = u',
+    'document.createElement("script")',
+    'el.src = u',
+  ]) {
+    assert.equal(findSiteScriptViolations(code).length, 1, code);
+  }
+  assert.deepEqual(findSiteScriptViolations('navigator.clipboard.writeText(t)'), []);
+});
+
+test('checkDir fails when the built site.js uses a banned API', async () => {
+  await withTempDir(async (dir) => {
+    await writeFile(join(dir, 'site.js'), 'fetch("/x")');
+    await writeFile(join(dir, 'index.html'), '<p>hi</p>');
+    const { failures } = await checkDir(dir);
+    assert.deepEqual(failures, [{ file: 'site.js', snippet: 'site.js uses "fetch"' }]);
   });
 });

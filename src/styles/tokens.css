@@ -91,7 +91,7 @@
   --stack-guru-text: var(--gummy-stack-guru-deep);
 }
 
-/* Dark follows the OS; there is no toggle (ADR-006). */
+/* Dark follows the OS; the header switch overrides it through theme.css, generated from this block (ADR-009). */
 @media (prefers-color-scheme: dark) {
   :root {
     --page: var(--gummy-dark-page);

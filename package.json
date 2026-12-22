@@ -13,6 +13,7 @@
     "test": "node --test \"scripts/**/*.test.mjs\"",
     "check:js": "node scripts/check-no-js.mjs && node scripts/check-no-js.mjs --expect-fail scripts/fixtures/planted-script",
     "check:contrast": "node scripts/check-contrast.mjs",
+    "theme-css": "node scripts/theme-css.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:external": "node scripts/check-links.mjs --external",

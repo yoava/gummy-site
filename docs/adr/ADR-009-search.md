@@ -4,7 +4,7 @@
 
 ## Decision
 
-Pagefind from launch. It runs after the build over the static HTML and writes its index and search UI into the output folder (`npx pagefind --site <out>`). The browser searches that static index, so no server is needed. This is the only client JavaScript the site ships (ADR-006).
+Pagefind from launch. It runs after the build over the static HTML and writes its index and search UI into the output folder (`npx pagefind --site <out>`). The browser searches that static index, so no server is needed. Besides `/site.js` (amendment below), this is the only client JavaScript the site ships.
 
 - Owner's pick over the recommendation to wait. Search is in place before docs pages arrive, and adding pages later needs no new setup.
 - The Pagefind version is pinned in `package.json`. CI runs the index step on Windows, macOS and Linux.
@@ -20,7 +20,7 @@ Rules:
 
 - Same-origin, so the CSP's `script-src 'self'` covers it with no change. The tag carries a SHA-384 `integrity` hash computed from the file at build, and `npm run check:js` fails if the hash and the file differ.
 - No network requests, no data besides the one `localStorage` key, no `innerHTML`, no third-party code.
-- Without JavaScript nothing breaks: the buttons ship `hidden`, the theme follows the OS, and commands stay selectable text.
+- Without JavaScript nothing breaks: the copy buttons ship `hidden`, CSS hides the theme switch until the script has run, the theme follows the OS, and commands stay selectable text.
 - Search stays Pagefind. The mock's own search is not used.
 
 Rejected: an inline `<head>` script pinned by a CSP hash. It needs the CSP in `public/_headers` to change with every edit of the script, and a file with SRI gives the same pinning.

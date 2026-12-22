@@ -105,6 +105,11 @@ code {
   padding-inline: var(--gutter);
 }
 
+/* .ib and .cp set display; the site script unhides them (ADR-009). */
+[hidden] {
+  display: none !important;
+}
+
 .vh {
   position: absolute;
   width: 1px;
