@@ -120,8 +120,8 @@ async function checkEngine(name, browser, origin, paths, shots) {
   const result = page.locator(SEARCH.result).first();
   if (await result.waitFor({ timeout: 15_000 }).then(() => true, () => false)) {
     await result.click();
-    await page.waitForLoadState();
-    if (new URL(page.url()).pathname === '/search/') bad('a search result does not open its page');
+    const left = await page.waitForURL((u) => u.pathname !== '/search/', { timeout: 10_000 }).then(() => true, () => false);
+    if (!left) bad('a search result does not open its page');
   } else bad('search shows no results');
 
   // Copy: says so, whether it worked or not.
@@ -178,7 +178,8 @@ async function checkEngine(name, browser, origin, paths, shots) {
     await page.goto(origin + HOME);
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    if (new URL(page.url()).hash !== '#main') bad('the skip link does not go to #main');
+    const skipped = await page.waitForFunction(() => location.hash === '#main', null, { timeout: 3000 }).then(() => true, () => false);
+    if (!skipped) bad('the skip link does not go to #main');
   }
 
   // Reduced motion, forced colors, print.
@@ -259,19 +260,23 @@ export async function run(dist, { shots } = {}) {
   const paths = (await htmlFiles(dist)).map(pageUrl);
   const site = await serve(dist);
   const problems = [];
+  let missing = 0;
   try {
     for (const name of ['chromium', 'firefox', 'webkit']) {
       let browser;
       try {
         browser = await playwright[name].launch();
       } catch (err) {
-        console.error(`browsers: cannot start ${name}: ${String(err.message).split('\n')[0]}`);
-        return 2;
+        // The other browsers still run, so one report covers everything.
+        console.error(`browsers: cannot start ${name}: ${err.message}`);
+        missing++;
+        continue;
       }
       try {
         const found = await checkEngine(name, browser, site.origin, paths, shots);
         if (name === 'chromium') found.push(...(await checkSpeed(browser, site.origin)));
         console.log(`browsers: ${name} ${browser.version()}: ${paths.length} pages, ${found.length} problem(s)`);
+        for (const p of new Set(found)) console.error(`  ${p}`);
         problems.push(...found);
       } finally {
         await browser.close();
@@ -280,7 +285,7 @@ export async function run(dist, { shots } = {}) {
   } finally {
     site.close();
   }
-  for (const p of new Set(problems)) console.error(`  ${p}`);
+  if (missing) return 2;
   return problems.length ? 1 : 0;
 }
 
