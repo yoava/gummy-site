@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { getProducts } from '../lib/products';
+
+const products = await getProducts();
+---
+
+<ul class="idx">
+  {
+    products.map((p) => (
+      <li class={`row flavor-${p.slug}`}>
+        <Icon name={p.slug} size={52} />
+        <div>
+          <h3 class="nm"><a href={`/${p.slug}/`}>{p.name}</a></h3>
+          <p>{p.line}</p>
+        </div>
+        <p class={`stt ${p.stage === 'released' ? 'rel' : ''}`}>
+          <i aria-hidden="true"></i><span>{p.status}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>
