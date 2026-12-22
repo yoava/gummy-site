@@ -25,8 +25,14 @@ try {
     for (const [form, config] of [['mobile', undefined], ['desktop', desktopConfig]]) {
       const runs = [];
       for (let i = 0; i < Number(o.runs); i++) {
-        const r = await lighthouse(origin + path, { port: chrome.port, logLevel: 'error', output: 'html' }, config);
-        if (r.lhr.runtimeError) throw new Error(`${path}: ${r.lhr.runtimeError.message}`);
+        const load = () => lighthouse(origin + path, { port: chrome.port, logLevel: 'error', output: 'html' }, config);
+        let r = await load();
+        // Chrome sometimes fails to record a trace (NO_NAVSTART). One retry; a missed bar is never retried.
+        if (r.lhr.runtimeError) {
+          console.log(`retry ${form} ${path}: ${r.lhr.runtimeError.code}`);
+          r = await load();
+        }
+        if (r.lhr.runtimeError) throw new Error(`${form} ${path}: ${r.lhr.runtimeError.message}`);
         runs.push(r);
       }
       runs.sort((a, b) => a.lhr.categories.performance.score - b.lhr.categories.performance.score);
