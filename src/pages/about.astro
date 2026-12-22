@@ -6,41 +6,56 @@ const products = await getProducts();
 ---
 
 <Base title="About Gummy" description="Who makes the Gummy tools, how to reach them, and what they work with." current="about">
-  <div class="sec wrap prose">
+  <section class="wrap page">
     <h1>About</h1>
     <p class="lead">
       Gummy is a set of small AI tools with a friendly UI. Each does one job. See what your agents do. Answer them in
       a click. Enjoy the work.
     </p>
+  </section>
 
-    <h2>Who makes it</h2>
-    <p>
-      The tools are made and published on GitHub by <a href="https://github.com/yoava">yoava</a>. Each tool's page
-      says what it does today and where it runs.
-    </p>
+  <section class="wrap sec prose">
+    <div class="slots">
+      <div>
+        <h2>Who makes it</h2>
+        <p>
+          The tools are made and published on GitHub by <a href="https://github.com/yoava">yoava</a>. Each tool's
+          page says what it does today and where it runs.
+        </p>
+      </div>
+      <div>
+        <h2>Works with</h2>
+        <p>
+          Gummy tools work with Claude Code, Codex and Obsidian. Unofficial: not affiliated with, endorsed by, or
+          sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC;
+          "Codex" and "ChatGPT" of OpenAI; "Obsidian" of Dynalist Inc.
+        </p>
+      </div>
+    </div>
+  </section>
 
-    <h2>Works with</h2>
-    <p>
-      Gummy tools work with Claude Code, Codex and Obsidian. Unofficial: not affiliated with, endorsed by, or
-      sponsored by Anthropic, OpenAI or Obsidian. "Claude" and "Claude Code" are trademarks of Anthropic, PBC;
-      "Codex" and "ChatGPT" of OpenAI; "Obsidian" of Dynalist Inc.
-    </p>
-
-    <h2 id="contact">Contact</h2>
-    <p>Questions and bugs go to the tool's GitHub issues.</p>
-    <ul class="list">
-      {products.map((p) => <li>{p.repoPublic ? <a href={issuesUrl(p)}>{p.name} issues</a> : `${p.name}: ${REPO_PENDING}`}</li>)}
-    </ul>
-
-    <h2 id="licenses">Licenses</h2>
-    <p>
-      The site's code is under the MIT License. Its text, the Gummy names, logos and icons, and product screenshots
-      are all rights reserved. The fonts Fraunces, Geist and Geist Mono are used under the SIL Open Font License 1.1,
-      and the search runs on Pagefind under the MIT License. Each tool's license is in its repository.
-    </p>
-    <p>
-      <a href="https://github.com/yoava/gummy-site/blob/main/NOTICE">What each license covers</a> and
-      <a href="https://github.com/yoava/gummy-site/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.
-    </p>
-  </div>
+  <section class="wrap sec prose">
+    <div class="slots">
+      <div id="contact">
+        <h2>Contact</h2>
+        <p>Questions and bugs go to the tool's GitHub issues.</p>
+        <ul class="list">
+          {products.map((p) => <li>{p.repoPublic ? <a href={issuesUrl(p)}>{p.name} issues</a> : `${p.name}: ${REPO_PENDING}`}</li>)}
+        </ul>
+      </div>
+      <div id="licenses">
+        <h2>Licenses</h2>
+        <p>
+          The site's code is under the MIT License. Its text, the Gummy names, logos and icons, and product
+          screenshots are all rights reserved. The fonts Fraunces, Geist and Geist Mono are used under the SIL Open
+          Font License 1.1, and the search runs on Pagefind under the MIT License. Each tool's license is in its
+          repository.
+        </p>
+        <p>
+          <a href="https://github.com/yoava/gummy-site/blob/main/NOTICE">What each license covers</a> and
+          <a href="https://github.com/yoava/gummy-site/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>.
+        </p>
+      </div>
+    </div>
+  </section>
 </Base>

@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Search · Gummy" description="Search the Gummy site." current="search" indexed={false}>
   <link slot="head" rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
   <script is:inline slot="head" type="module" src="/pagefind/pagefind-component-ui.js"></script>
-  <div class="sec wrap prose search">
+  <section class="wrap page search">
     <h1>Search</h1>
     <pagefind-config base-url="/" bundle-path="/pagefind/"></pagefind-config>
     <pagefind-input placeholder="Search the site"></pagefind-input>
@@ -14,7 +14,7 @@ import Base from '../layouts/Base.astro';
     <p class="fallback">
       Search needs JavaScript. Without it, start from the <a href="/#tools">tool list</a>.
     </p>
-  </div>
+  </section>
 </Base>
 
 <style is:global>
@@ -32,6 +32,13 @@ import Base from '../layouts/Base.astro';
     --pf-outline-focus: var(--text);
     --pf-font: var(--font-body);
     --pf-icon-search: none;
+    --pf-border-radius: 14px;
+    --pf-input-height: 3.5rem;
+    --pf-input-font-size: 1.125rem;
+    --pf-summary-font-size: 0.94rem;
+    --pf-result-title-font-size: 1.1875rem;
+    --pf-result-excerpt-font-size: 0.97rem;
+    --pf-results-gap: 0;
     --pf-shadow-sm: none;
     --pf-shadow-md: none;
     --pf-shadow-lg: none;
