@@ -1081,3 +1081,97 @@ h2 + .sub {
     padding-right: 0;
   }
 }
+
+/* Install steps: a flavor-colored number, a plain code block, no copy buttons */
+.steps {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 4rem);
+  max-width: 55rem;
+  margin-top: 0.5rem;
+}
+.sh {
+  display: flex;
+  align-items: baseline;
+  gap: 1.125rem;
+  margin-bottom: 1.125rem;
+}
+.num {
+  flex: none;
+  width: 2.5rem;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(2.75rem, 2.4rem + 1.4vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ftext);
+}
+.sh h3 {
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 1.875rem);
+}
+.step p {
+  max-width: 45rem;
+  line-height: 1.65;
+}
+.step p + p,
+.step p + .code,
+.step .code + p {
+  margin-top: 1rem;
+}
+.step .wn {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.code {
+  margin: 0;
+  padding: 1.125rem 1.375rem;
+  border-radius: 14px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  box-shadow: 0 0 0 1px var(--rule);
+  font-size: 0.875rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code code {
+  font-size: inherit;
+}
+.code:focus-visible {
+  outline-color: var(--code-text);
+}
+.callout {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  max-width: none;
+  margin-top: 3.5rem;
+}
+.callout::before {
+  content: '';
+}
+.none {
+  max-width: 42rem;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.stt.now {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-top: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.slots.one {
+  grid-template-columns: minmax(0, 45rem);
+  margin-top: 3rem;
+}

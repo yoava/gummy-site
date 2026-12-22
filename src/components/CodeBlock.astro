@@ -7,23 +7,3 @@ const { code, label } = Astro.props;
 ---
 
 <pre class="code" tabindex="0" role="region" aria-label={label}><code>{code}</code></pre>
-
-<style>
-  .code {
-    margin: 0 0 1rem;
-    padding: 1rem 1.125rem;
-    border-radius: 0.75rem;
-    background: var(--code-bg);
-    color: var(--code-text);
-    box-shadow: 0 0 0 1px var(--rule);
-    overflow-x: auto;
-    font-size: var(--step--1);
-    line-height: 1.8;
-  }
-  .code code {
-    font-size: inherit;
-  }
-  .code:focus-visible {
-    outline-color: var(--code-text);
-  }
-</style>

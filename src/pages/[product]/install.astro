@@ -2,7 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import ProductBar from '../../components/ProductBar.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
-import { getProducts, issuesUrl, REPO_PENDING } from '../../lib/products';
+import Facts from '../../components/Facts.astro';
+import Slot from '../../components/Slot.astro';
+import { getProducts } from '../../lib/products';
 import { inline } from '../../lib/inline';
 
 export async function getStaticPaths() {
@@ -12,69 +14,54 @@ export async function getStaticPaths() {
 
 const { product: p } = Astro.props;
 const shortName = p.name.replace(/^Gummy /, '');
-const facts = p.facts.filter((f) => ['Status', 'Version', 'Runs on', 'Planned for'].includes(f.label));
 ---
 
 <Base title={`Install ${p.name} · Gummy`} description={`How to install ${p.name}.`}>
   <ProductBar slot="top" product={p} current="install" />
   <div class={`flavor-${p.slug}`}>
-    <section class="band" aria-labelledby="install-title">
-      <div class="inner wrap">
-        <h1 id="install-title" class="short">Install</h1>
-        <div class="cols">
-          <p class="lead" set:html={inline(p.install.lead)} />
-          <dl class="facts">
-            {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
-          </dl>
-        </div>
+    <section class="wrap phero sm">
+      <div>
+        <h1>Install</h1>
+        <p class="lead" set:html={inline(p.install.lead)} />
       </div>
+      <Facts facts={p.facts} />
     </section>
 
-    <section class="sec wrap" aria-labelledby="steps-title">
-      <h2 id="steps-title" class="visually-hidden">Steps for {shortName}</h2>
+    <section class="wrap sec" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="vh">Steps for {shortName}</h2>
       {
         p.install.steps.length > 0 ? (
           <ol class="steps">
             {
-              p.install.steps.map((s) => (
+              p.install.steps.map((s, i) => (
                 <li class="step">
-                  <div>
+                  <div class="sh">
+                    <span class="num" aria-hidden="true">{i + 1}</span>
                     <h3>{s.title}</h3>
-                    {s.text && <p set:html={inline(s.text)} />}
-                    {s.code && <CodeBlock code={s.code} label={`${s.title}: commands`} />}
-                    {s.note && <p class="note-small" set:html={inline(s.note)} />}
                   </div>
+                  {s.text && <p set:html={inline(s.text)} />}
+                  {s.code && <CodeBlock code={s.code} label={`${s.title}: commands`} />}
+                  {s.note && <p class="wn" set:html={inline(s.note)} />}
                 </li>
               ))
             }
           </ol>
         ) : (
-          <p class="callout">{p.install.empty}</p>
+          <>
+            <p class="none">{p.install.empty}</p>
+            <p class="stt now">
+              <i aria-hidden="true" /><span>{p.status}</span>
+            </p>
+            <div class="slots one"><Slot title="Steps" level="h3" /></div>
+          </>
         )
       }
 
       {
         p.callout && (
-          <>
-            <div class="gap" />
-            <p class="callout">{p.callout}</p>
-          </>
+          <p class="callout">{p.callout}</p>
         )
       }
-
-      <div class="gap"></div>
-      <p>
-        <a href={`/${p.slug}/`}>Back to the {shortName} overview</a> ·
-        {
-          p.repoPublic ? (
-            <>
-              <a href={p.repo}>Source on GitHub</a> · <a href={issuesUrl(p)}>Questions and bugs</a>
-            </>
-          ) : (
-            REPO_PENDING
-          )
-        }
-      </p>
     </section>
   </div>
 </Base>
