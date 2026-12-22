@@ -9,7 +9,7 @@ const { facts } = Astro.props;
   {
     facts.map((f, i) => (
       <div>
-        <dt>{f.label}</dt>
+        <dt>{f.label}</dt>{' '}
         <dd class:list={[i === 0 && ['Status', 'Version'].includes(f.label) && 'st']}>{f.value}</dd>
       </div>
     ))

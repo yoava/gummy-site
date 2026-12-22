@@ -45,7 +45,7 @@ const bySlug = new Map(products.map((p) => [p.slug, p]));
                     <a class={`chip flavor-${t}`} href={`/${t}/`}>
                       <Icon name={t} size={40} />
                       <span>
-                        <b>{p.name}</b>
+                        <b>{p.name}</b>{' '}
                         <span>{p.status}</span>
                       </span>
                     </a>
