@@ -1,23 +1,12 @@
 @import './tokens.css';
 
-/* Type scale (ADR-006): Fraunces soft for headlines and card titles, Geist for
-   body, navigation and buttons, Geist Mono for facts and code. */
+/* Quiet Index (ADR-006): Fraunces soft for headlines and the wordmark, Geist for body, navigation and
+   buttons, Geist Mono for facts and code. Colors come from tokens.css only. */
 :root {
   --font-display: 'Fraunces Variable', Georgia, serif;
   --font-body: 'Geist Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
-
-  --step--2: 0.6875rem;
-  --step--1: 0.8125rem;
-  --step-0: 0.9375rem;
-  --step-1: 1.0625rem;
-  --step-2: 1.625rem;
-  --step-3: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
-  --step-4: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
-  --step-5: clamp(2.75rem, 1.7rem + 4.2vw, 4.25rem);
-
-  --measure: 42rem;
-  --focus-width: 2px;
+  --gutter: clamp(1.25rem, 0.2rem + 4.4vw, 3.5rem);
 }
 
 *,
@@ -29,6 +18,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--page);
 }
 
 body {
@@ -36,111 +26,131 @@ body {
   background: var(--page);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: var(--step-0);
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 h1,
 h2,
 h3,
-.card-title,
-.display {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin: 0 0 0.5em;
-  font-optical-sizing: none;
-  font-variation-settings:
-    'SOFT' 100,
-    'opsz' 72;
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
 }
 
-h1 {
-  font-size: var(--step-5);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  font-variation-settings:
-    'SOFT' 100,
-    'opsz' 144;
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 h2 {
-  font-size: var(--step-4);
+  font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3rem);
+  line-height: 1.05;
   letter-spacing: -0.03em;
 }
 
-h3,
-.card-title {
-  font-size: var(--step-2);
-  font-variation-settings:
-    'SOFT' 100,
-    'opsz' 36;
-}
-
-p {
-  margin: 0 0 1em;
-  max-width: var(--measure);
+h3 {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 1.75rem);
+  line-height: 1.15;
 }
 
 a {
   color: inherit;
   text-underline-offset: 0.25em;
-  text-decoration-thickness: 1.5px;
 }
 
-nav,
-button,
-.button {
-  font-family: var(--font-body);
+svg {
+  display: block;
+  flex: none;
 }
 
 code,
 pre,
-kbd,
-samp,
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.92em;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+code {
+  font-size: 0.88em;
 }
 
-.button {
-  display: inline-block;
-  padding: 0.7rem 1.25rem;
-  border-radius: 999px;
-  background: var(--button-bg);
-  color: var(--button-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* Focus ring: --text on --page or --surface, at least 3:1 (pairs.json). */
+/* Focus ring: --text on --page, --surface or --card, at least 3:1 (pairs.json). */
 :focus-visible {
-  outline: var(--focus-width) solid var(--text);
+  outline: 2px solid var(--text);
   outline-offset: 3px;
+  border-radius: 4px;
 }
 
-.button:focus-visible {
-  outline-offset: 3px;
+.wrap {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
-.visually-hidden {
+.vh {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-size: 0.97rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn:hover {
+  opacity: 0.88;
+}
+
+.tl {
+  font-size: 0.97rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  text-decoration-thickness: 1.5px;
 }
 
 @media (prefers-reduced-motion: reduce) {

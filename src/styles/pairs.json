@@ -70,20 +70,6 @@
     "use": "text"
   },
   {
-    "id": "light: text on family-band",
-    "mode": "light",
-    "fg": "--text",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
-    "id": "light: band-muted on family-band",
-    "mode": "light",
-    "fg": "--band-muted",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
     "id": "light: family-text on page",
     "mode": "light",
     "fg": "--family-text",
@@ -98,13 +84,6 @@
     "use": "text"
   },
   {
-    "id": "light: family-text on family-band",
-    "mode": "light",
-    "fg": "--family-text",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
     "id": "light: on-fill on agent-buddy-fill",
     "mode": "light",
     "fg": "--on-fill",
@@ -115,13 +94,6 @@
     "id": "light: text on agent-buddy-band",
     "mode": "light",
     "fg": "--text",
-    "bg": "--agent-buddy-band",
-    "use": "text"
-  },
-  {
-    "id": "light: band-muted on agent-buddy-band",
-    "mode": "light",
-    "fg": "--band-muted",
     "bg": "--agent-buddy-band",
     "use": "text"
   },
@@ -161,13 +133,6 @@
     "use": "text"
   },
   {
-    "id": "light: band-muted on agent-panel-band",
-    "mode": "light",
-    "fg": "--band-muted",
-    "bg": "--agent-panel-band",
-    "use": "text"
-  },
-  {
     "id": "light: agent-panel-text on page",
     "mode": "light",
     "fg": "--agent-panel-text",
@@ -196,20 +161,6 @@
     "use": "text"
   },
   {
-    "id": "light: text on vault-mcp-band",
-    "mode": "light",
-    "fg": "--text",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
-    "id": "light: band-muted on vault-mcp-band",
-    "mode": "light",
-    "fg": "--band-muted",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
     "id": "light: vault-mcp-text on page",
     "mode": "light",
     "fg": "--vault-mcp-text",
@@ -224,31 +175,10 @@
     "use": "text"
   },
   {
-    "id": "light: vault-mcp-text on vault-mcp-band",
-    "mode": "light",
-    "fg": "--vault-mcp-text",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
     "id": "light: on-fill on asdlc-fill",
     "mode": "light",
     "fg": "--on-fill",
     "bg": "--asdlc-fill",
-    "use": "text"
-  },
-  {
-    "id": "light: text on asdlc-band",
-    "mode": "light",
-    "fg": "--text",
-    "bg": "--asdlc-band",
-    "use": "text"
-  },
-  {
-    "id": "light: band-muted on asdlc-band",
-    "mode": "light",
-    "fg": "--band-muted",
-    "bg": "--asdlc-band",
     "use": "text"
   },
   {
@@ -266,13 +196,6 @@
     "use": "text"
   },
   {
-    "id": "light: asdlc-text on asdlc-band",
-    "mode": "light",
-    "fg": "--asdlc-text",
-    "bg": "--asdlc-band",
-    "use": "text"
-  },
-  {
     "id": "light: on-fill on stack-guru-fill",
     "mode": "light",
     "fg": "--on-fill",
@@ -283,13 +206,6 @@
     "id": "light: text on stack-guru-band",
     "mode": "light",
     "fg": "--text",
-    "bg": "--stack-guru-band",
-    "use": "text"
-  },
-  {
-    "id": "light: band-muted on stack-guru-band",
-    "mode": "light",
-    "fg": "--band-muted",
     "bg": "--stack-guru-band",
     "use": "text"
   },
@@ -385,20 +301,6 @@
     "use": "text"
   },
   {
-    "id": "dark: text on family-band",
-    "mode": "dark",
-    "fg": "--text",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: band-muted on family-band",
-    "mode": "dark",
-    "fg": "--band-muted",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
     "id": "dark: family-text on page",
     "mode": "dark",
     "fg": "--family-text",
@@ -413,13 +315,6 @@
     "use": "text"
   },
   {
-    "id": "dark: family-text on family-band",
-    "mode": "dark",
-    "fg": "--family-text",
-    "bg": "--family-band",
-    "use": "text"
-  },
-  {
     "id": "dark: on-fill on agent-buddy-fill",
     "mode": "dark",
     "fg": "--on-fill",
@@ -430,13 +325,6 @@
     "id": "dark: text on agent-buddy-band",
     "mode": "dark",
     "fg": "--text",
-    "bg": "--agent-buddy-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: band-muted on agent-buddy-band",
-    "mode": "dark",
-    "fg": "--band-muted",
     "bg": "--agent-buddy-band",
     "use": "text"
   },
@@ -476,13 +364,6 @@
     "use": "text"
   },
   {
-    "id": "dark: band-muted on agent-panel-band",
-    "mode": "dark",
-    "fg": "--band-muted",
-    "bg": "--agent-panel-band",
-    "use": "text"
-  },
-  {
     "id": "dark: agent-panel-text on page",
     "mode": "dark",
     "fg": "--agent-panel-text",
@@ -511,20 +392,6 @@
     "use": "text"
   },
   {
-    "id": "dark: text on vault-mcp-band",
-    "mode": "dark",
-    "fg": "--text",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: band-muted on vault-mcp-band",
-    "mode": "dark",
-    "fg": "--band-muted",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
     "id": "dark: vault-mcp-text on page",
     "mode": "dark",
     "fg": "--vault-mcp-text",
@@ -539,31 +406,10 @@
     "use": "text"
   },
   {
-    "id": "dark: vault-mcp-text on vault-mcp-band",
-    "mode": "dark",
-    "fg": "--vault-mcp-text",
-    "bg": "--vault-mcp-band",
-    "use": "text"
-  },
-  {
     "id": "dark: on-fill on asdlc-fill",
     "mode": "dark",
     "fg": "--on-fill",
     "bg": "--asdlc-fill",
-    "use": "text"
-  },
-  {
-    "id": "dark: text on asdlc-band",
-    "mode": "dark",
-    "fg": "--text",
-    "bg": "--asdlc-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: band-muted on asdlc-band",
-    "mode": "dark",
-    "fg": "--band-muted",
-    "bg": "--asdlc-band",
     "use": "text"
   },
   {
@@ -581,13 +427,6 @@
     "use": "text"
   },
   {
-    "id": "dark: asdlc-text on asdlc-band",
-    "mode": "dark",
-    "fg": "--asdlc-text",
-    "bg": "--asdlc-band",
-    "use": "text"
-  },
-  {
     "id": "dark: on-fill on stack-guru-fill",
     "mode": "dark",
     "fg": "--on-fill",
@@ -598,13 +437,6 @@
     "id": "dark: text on stack-guru-band",
     "mode": "dark",
     "fg": "--text",
-    "bg": "--stack-guru-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: band-muted on stack-guru-band",
-    "mode": "dark",
-    "fg": "--band-muted",
     "bg": "--stack-guru-band",
     "use": "text"
   },
@@ -656,5 +488,75 @@
     "fg": "--code-text",
     "bg": "--code-bg",
     "use": "ui"
+  },
+  {
+    "id": "light: text on card",
+    "mode": "light",
+    "fg": "--text",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "light: muted on card",
+    "mode": "light",
+    "fg": "--muted",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "light: control edge on card",
+    "mode": "light",
+    "fg": "--control",
+    "bg": "--card",
+    "use": "ui"
+  },
+  {
+    "id": "light: agent-panel-text on card",
+    "mode": "light",
+    "fg": "--agent-panel-text",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "light: agent-buddy-text on card",
+    "mode": "light",
+    "fg": "--agent-buddy-text",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "dark: text on card",
+    "mode": "dark",
+    "fg": "--text",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "dark: muted on card",
+    "mode": "dark",
+    "fg": "--muted",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "dark: control edge on card",
+    "mode": "dark",
+    "fg": "--control",
+    "bg": "--card",
+    "use": "ui"
+  },
+  {
+    "id": "dark: agent-panel-text on card",
+    "mode": "dark",
+    "fg": "--agent-panel-text",
+    "bg": "--card",
+    "use": "text"
+  },
+  {
+    "id": "dark: agent-buddy-text on card",
+    "mode": "dark",
+    "fg": "--agent-buddy-text",
+    "bg": "--card",
+    "use": "text"
   }
 ]
