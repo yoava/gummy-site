@@ -70,7 +70,7 @@ jobs:
           if tools/wrangler/node_modules/.bin/wrangler deploy >"$RUNNER_TEMP/wrangler.out" 2>"$RUNNER_TEMP/wrangler.err"; then
             echo "deploy succeeded"
           else
-            echo "deploy failed; Wrangler said (stderr; subdomain and account lines removed):"
-            sed -E 's/[A-Za-z0-9-]+\.workers\.dev/<redacted>.workers.dev/g' "$RUNNER_TEMP/wrangler.err" | grep -viE 'logged in|account (name|id)|@|│|┌|└|├' | tail -40 || true
+            echo "deploy failed. Cloudflare error codes, if any (Wrangler's own text can name the account; run it locally to read it):"
+            grep -oE '\[code: [0-9]+\]' "$RUNNER_TEMP/wrangler.err" | sort -u || true
             exit 1
           fi
