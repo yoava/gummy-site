@@ -10,7 +10,7 @@ Cloudflare Web Analytics on every page, with the owner's explicit approval of th
 - **Production only:** only the production build includes the snippet. Worker Previews and local builds leave it out, so test traffic is not counted.
 - **Token:** the site token is public by design, since it appears in every page. It sits in the build config, not in a secret.
 - **Privacy:** the beacon uses no cookies or `localStorage` and does not fingerprint visitors (Cloudflare Web Analytics docs). The site needs no cookie banner for it.
-- **Allowed scripts:** client JavaScript is now Pagefind (ADR-009) plus this beacon, nothing else. A Content-Security-Policy, if set, must allow `static.cloudflareinsights.com`.
+- **Allowed scripts:** client JavaScript is now Pagefind and `/site.js` (ADR-009) plus this beacon, nothing else. A Content-Security-Policy, if set, must allow `static.cloudflareinsights.com`.
 
 ## Planned follow-up: Umami, after launch
 

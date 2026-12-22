@@ -4,7 +4,7 @@ The website for the Gummy tools at gummy.page. Decisions live in `docs/adr/`; re
 
 ## Rules
 
-- **Output:** static only. Client JavaScript is Pagefind search and the Cloudflare Web Analytics beacon, nothing else (ADR-008, ADR-009).
+- **Output:** static only. Client JavaScript is Pagefind search, `/site.js` (theme switch and copy buttons) and the Cloudflare Web Analytics beacon, nothing else (ADR-008, ADR-009).
 - **Astro:** this is Astro 7. Query Context7 (`/withastro/docs`) before writing Astro code or config; older idioms break under the v7 compiler.
 - **Builds:** run on macOS, Linux and Windows. Use Node scripts, never shell-only steps.
 - **Copy:** product claims say what a tool does today and where it runs, with no guarantees. Copy statuses from the product's README at a named commit.

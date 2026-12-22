@@ -29,7 +29,7 @@ Synthesis, existing icons, the owner's pick of 2026-12-18. The source is Brand's
 Rules:
 
 - **Light mode:** white page; tinted bands carry flavor.
-- **Dark mode:** licorice `#16111C` page. Mode follows the OS (`prefers-color-scheme`), with no toggle: a persistent toggle needs a script, which ADR-008 forbids (amended 2026-12-20).
+- **Dark mode:** licorice `#16111C` page. Mode follows the OS (`prefers-color-scheme`); a header switch overrides it (ADR-009 amended 2026-12-22).
 - **Type:** Fraunces (soft) for headlines, section heads, card titles and the wordmark. Geist for body text, navigation, buttons and the disclaimer. Geist Mono for checked facts: versions, statuses, paths, commands and URLs. Facts never use Fraunces. All three fonts are self-hosted under SIL OFL 1.1.
 - **Colors:** each flavor has fill, deep, glow, pale and dark shades from the kit. Ink text goes on a fill and is never colored. Deep text goes on white, glow text on licorice. Product pages wear their flavor as a band. Every text and background pair comes from the kit's contrast table, at AA or better.
 - **Claims:** the home page's built-in claims sit on a licorice band.
@@ -52,7 +52,7 @@ The page look follows gummy-brand's round 4 "Quiet Index" mock, 15 pages in ligh
 - **Color on accents only, never large backgrounds.** No flavor bands: product pages carry a 4 px flavor edge under the nav and a 3 px edge on the facts list. Flavor also marks statuses, step numbers and the hover edge of tool rows.
 - **Why Gummy** gets its own page, `/why-gummy/` (copy A plus a fit map of product chips per pair), and stands in for `/together/` until the full scope.
 - **ASDLC icon:** option F from the kit, once it is on gummy-brand `main`.
-- **The mock's script is not used** (theme toggle, copy buttons, its own search) until the owner answers W14. Mode follows the OS, and search stays Pagefind.
+- **The mock's script** is replaced by `/site.js` for the theme switch and copy buttons (W14 B, ADR-009 amended). Its own search is not used; search stays Pagefind.
 
 Kit values win over the mock's values. Copy comes from `docs/design/copy-and-facts.md`, which is newer than the mock's copy file (statuses rechecked 2026-12-20). Everything above that the mock does not change still holds.
 
