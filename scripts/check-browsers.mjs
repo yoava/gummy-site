@@ -15,6 +15,7 @@ import { serve } from './serve-dist.mjs';
 // Exit: 0 clean, 1 problems, 2 a browser could not start.
 
 export const VIEWPORTS = [
+  [320, 256], // a 1280x1024 window at 400% zoom (WCAG 1.4.10)
   [320, 640],
   [375, 667],
   [390, 844],
@@ -155,7 +156,7 @@ async function checkEngine(name, browser, origin, paths, shots) {
 
   // Keyboard. WebKit skips links on Tab by default, as Safari does.
   if (name !== 'webkit') {
-    for (const path of [HOME, PRODUCT, INSTALL]) {
+    for (const path of paths) {
       await page.goto(origin + path);
       // Each control's look before focus, to compare with its look when focused.
       const total = await page.evaluate(() => {
