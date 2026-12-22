@@ -12,7 +12,7 @@ Two channels (owner, 2026-12-19):
 Rules:
 
 - **Encoding:** the alias appears on `/about/` and in the footer, encoded as HTML character entities in both the `mailto:` link and its text. No JavaScript is used (ADR-008, ADR-009). This stops naive scrapers only; the alias is meant to be public.
-- **Rules in Cloudflare:** one routing rule, `hello` → the verified destination. The catch-all is set to Drop, so mail to other local parts is discarded.
+- **Rules in Cloudflare:** `hello`, `security` and `postmaster` each forward to the verified destination (live 2026-12-22). The catch-all is set to Drop, so mail to other local parts is discarded.
 - **Owner setup:** the owner sets up the routing in his Cloudflare account; no agent does. Inbound Email Routing is free and unlimited on the Workers Free plan (Cloudflare Email Service pricing).
 
 ## Options considered

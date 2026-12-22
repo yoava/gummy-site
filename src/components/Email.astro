@@ -1,0 +1,8 @@
+---
+// The contact alias, as character entities in the link and the text (ADR-013).
+const entities = (s: string) => [...s].map((c) => `&#${c.codePointAt(0)};`).join('');
+const address = ['hello', 'gummy.page'].join('@');
+const link = `<a href="${entities(`mailto:${address}`)}">${entities(address)}</a>`;
+---
+
+<Fragment set:html={link} />
