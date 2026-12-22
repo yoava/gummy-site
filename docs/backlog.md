@@ -8,3 +8,4 @@ Highest first.
 4. After launch: the full scope (ADR-011). Docs, use and changelog pages come through reviewed sync PRs (ADR-005), plus `/together/`.
 5. After launch: self-hosted Umami for events (ADR-008's planned follow-up). Done when install clicks, copied commands, outbound GitHub links and UTM tags show in its dashboard, behind Cloudflare Access.
 6. After public: screenshot comparison in CI, with baselines from the CI image. `check:browsers --shots` already takes the pictures.
+7. When Astro or svgo ships a fix: update past the 4 moderate `npm audit` advisories in astro → svgo → css-select → css-what (build only; no fix on 2026-12-22).
