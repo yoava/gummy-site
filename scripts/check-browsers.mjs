@@ -1,5 +1,6 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -77,15 +78,27 @@ async function checkEngine(name, browser, origin, paths, shots) {
       });
       if (covered.length) bad(`${path} header controls are covered at ${width}: ${covered.join(', ')}`);
       if (await overflows(page)) bad(`${path} scrolls sideways at ${width}x${height}`);
-      if (shots && [390, 1440].includes(width)) {
-        const file = `${path.replace(/^\/|\/$|\.html$/g, '').replaceAll('/', '-') || 'home'}-${width}-${name}.png`;
-        await page.screenshot({ path: join(shots, file), fullPage: true });
-      }
     }
     // Text at 200%, at a desktop width (WCAG 1.4.4).
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
     if (await overflows(page)) bad(`${path} scrolls sideways with 200% text at 1280`);
+  }
+  if (shots) {
+    // On a page of their own, not watched: in WebKit, Playwright adds a style
+    // tag for each screenshot, and the CSP rightly refuses it with an error.
+    const album = await browser.newContext();
+    const shot = await album.newPage();
+    for (const path of paths) {
+      await shot.goto(origin + path);
+      await shot.evaluate(() => document.fonts.ready.then(() => 0));
+      for (const [width, height] of VIEWPORTS.filter(([w]) => [390, 1440].includes(w))) {
+        await shot.setViewportSize({ width, height });
+        const file = `${path.replace(/^\/|\/$|\.html$/g, '').replaceAll('/', '-') || 'home'}-${width}-${name}.png`;
+        await shot.screenshot({ path: join(shots, file), fullPage: true });
+      }
+    }
+    await album.close();
   }
   await page.goto(origin + HOME);
   const loaded = await page.evaluate(async () => {
@@ -185,8 +198,11 @@ async function checkEngine(name, browser, origin, paths, shots) {
   // Reduced motion, forced colors, print.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(origin + HOME);
-  const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
-  if (moving) bad(`${moving} animation(s) run with reduced motion`);
+  const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
+    const el = a.effect.target;
+    return `${a.transitionProperty ?? a.animationName} on ${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} for ${a.effect.getComputedTiming().duration} ms`;
+  }));
+  for (const m of moving) bad(`moves with reduced motion: ${m}`);
   if (name === 'chromium') {
     await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
     const edge = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ib')).borderTopWidth));
@@ -261,11 +277,16 @@ export async function run(dist, { shots } = {}) {
   const site = await serve(dist);
   const problems = [];
   let missing = 0;
+  // macOS 27 keeps terminals out of Firefox's shared data folder, and Firefox
+  // then quits even with its own profile (Mozilla bug 2060476). One of these
+  // two settings alone was not enough on Firefox 162.
+  const appData = await mkdtemp(join(tmpdir(), 'gummy-firefox-'));
+  const env = { ...process.env, MOZ_APP_DATA: appData, MOZ_LOCAL_APP_DATA: appData };
   try {
     for (const name of ['chromium', 'firefox', 'webkit']) {
       let browser;
       try {
-        browser = await playwright[name].launch();
+        browser = await playwright[name].launch(name === 'firefox' ? { env } : {});
       } catch (err) {
         // The other browsers still run, so one report covers everything.
         console.error(`browsers: cannot start ${name}: ${err.message}`);
@@ -284,6 +305,7 @@ export async function run(dist, { shots } = {}) {
     }
   } finally {
     site.close();
+    await rm(appData, { recursive: true, force: true, maxRetries: 3 });
   }
   if (missing) return 2;
   return problems.length ? 1 : 0;
