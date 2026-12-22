@@ -2,11 +2,13 @@
 import '../styles/global.css';
 import '../styles/site.css';
 import '../styles/theme.css';
-import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import frauncesUrl from '../fonts/fraunces-gummy.woff2?url';
+import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import { SITE_NAME, siteGraph } from '../lib/meta';
 import { SITE_SCRIPT, siteScriptIntegrity } from '../../scripts/sri.mjs';
 
 // Subresource Integrity for the site script (ADR-009).
@@ -21,6 +23,10 @@ interface Props {
   /** Title in search results; without it Pagefind uses the h1. */
   searchTitle?: string;
   current?: 'why-gummy' | 'about' | 'search';
+  /** Share image in public/og/, without the extension. */
+  card?: string;
+  /** Structured data nodes for this page, added to the site's own. */
+  graph?: object[];
 }
 const {
   title = 'Gummy',
@@ -29,7 +35,14 @@ const {
   indexed = true,
   searchTitle,
   current,
+  card = 'gummy',
+  graph = [],
 } = Astro.props;
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(`/og/${card}.png`, Astro.site).href;
+// `<` is escaped so no text can end the script element.
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...siteGraph(Astro.site!), ...graph] }).replace(/</g, '\\u003c');
 ---
 
 <html lang="en">
@@ -39,10 +52,33 @@ const {
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <script is:inline src={SITE_SCRIPT} integrity={siteJsIntegrity}></script>
-    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={url} />
+          <meta property="og:site_name" content={SITE_NAME} />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content={url} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:image" content={image} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={title} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <script is:inline type="application/ld+json" set:html={jsonLd} />
+        </>
+      )
+    }
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <slot name="head" />
   </head>
   <body>

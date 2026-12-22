@@ -4,7 +4,7 @@ Software and fonts from other projects that gummy.page serves to visitors. Build
 
 ## Fonts: Fraunces, Geist, Geist Mono
 
-Served as WOFF2 files from the pinned `@fontsource-variable` packages (`fraunces` 5.3.2, `geist` 5.3.1, `geist-mono` 5.3.1), under the SIL Open Font License 1.1.
+Served as WOFF2 files from the pinned `@fontsource-variable` packages (`fraunces` 5.3.2, `geist` 5.3.1, `geist-mono` 5.3.1), under the SIL Open Font License 1.1. Fraunces is a modified version: `tools/fonts/fraunces.py` keeps Latin text characters, fixes the SOFT and WONK axes and narrows the weight range.
 
 - Fraunces: Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
 - Geist: Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)

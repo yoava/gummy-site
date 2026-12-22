@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 ---
 
-<Base title="Search · Gummy" description="Search the Gummy site." current="search" indexed={false}>
+<Base title="Search · Gummy" description="Search the Gummy site." current="search" noindex indexed={false}>
   <link slot="head" rel="stylesheet" href="/pagefind/pagefind-component-ui.css" />
   <script is:inline slot="head" type="module" src="/pagefind/pagefind-component-ui.js"></script>
   <section class="wrap page search">

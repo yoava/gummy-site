@@ -9,6 +9,7 @@ import Facts from '../../components/Facts.astro';
 import Slot from '../../components/Slot.astro';
 import { getProducts, REPO_PENDING } from '../../lib/products';
 import { inline } from '../../lib/inline';
+import { breadcrumbs, productNode } from '../../lib/meta';
 
 export async function getStaticPaths() {
   const products = await getProducts();
@@ -26,7 +27,7 @@ if (slug === 'agent-panel' && !cardClaim) throw new Error(`agent-panel: no claim
 const claims = p.why.filter((a) => a !== cardClaim);
 ---
 
-<Base title={`${p.name}: overview · Gummy`} description={p.lead.replace(/`/g, '')} searchTitle={p.name}>
+<Base title={`${p.name}: overview · Gummy`} description={p.summary} searchTitle={p.name} card={slug} graph={[productNode(Astro.site!, p), breadcrumbs(Astro.site!, [p.name, `/${slug}/`])]}>
   <ProductBar slot="top" product={p} current="overview" />
   <div class={`flavor-${slug}`}>
     <section class="wrap phero">

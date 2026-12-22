@@ -12,6 +12,7 @@
   "repoPublic": false,
   "headline": "A little character on your screen that watches your AI agents and lets you answer them on the spot.",
   "lead": "A small always-on-top desktop helper that watches your AI coding-agent sessions and lets you answer them without switching windows.",
+  "summary": "A small always-on-top desktop helper that watches your AI coding-agent sessions. In development: nothing usable runs yet.",
   "facts": [
     { "label": "Status", "value": "In development (Phase 0; nothing usable runs yet)" },
     { "label": "Planned for", "value": "Linux, Windows, macOS" },

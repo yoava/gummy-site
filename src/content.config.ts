@@ -26,6 +26,8 @@ const products = defineCollection({
     changelog: z.url(),
     headline: z.string(),
     lead: z.string(),
+    /** Search-result and share text, and the llms.txt line. */
+    summary: z.string().min(70).max(160),
     /** Fact list in the band: label and value. */
     facts: z.array(z.object({ label: z.string(), value: z.string() })),
     /** Opening line of "Why this one", when the copy file has one. */

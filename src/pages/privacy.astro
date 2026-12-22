@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Privacy · Gummy" searchTitle="Privacy" description="What gummy.page records about a visit: cookieless page statistics, and nothing you type. No accounts, forms or ads.">
+  <section class="wrap page">
+    <h1>Privacy</h1>
+    <p class="lead">This page covers the website gummy.page. It has no accounts, no forms and no ads, and it sets no cookies.</p>
+  </section>
+
+  <section class="wrap sec prose">
+    <div class="slots">
+      <div>
+        <h2>Page statistics</h2>
+        <p>
+          The site uses <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to count
+          visits and measure loading speed. It uses no cookies or browser storage and does not fingerprint visitors.
+        </p>
+      </div>
+      <div>
+        <h2>Hosting</h2>
+        <p>
+          Cloudflare serves the site, so it processes each request, including your IP address, under{' '}
+          <a href="https://www.cloudflare.com/privacypolicy/">its own privacy policy</a>.
+        </p>
+      </div>
+      <div>
+        <h2>In your browser</h2>
+        <p>
+          If you pick a theme that differs from your system's, the choice is kept in this browser's local storage and
+          sent nowhere. Search runs in your browser; what you type is not sent to a server.
+        </p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <p>
+          The site is run by <a href="https://github.com/yoava">yoava</a>. Ask about privacy in{' '}
+          <a href="https://github.com/yoava/gummy-site/issues">the site's GitHub issues</a>, which are public. The
+          tools themselves are separate; each has its own documentation.
+        </p>
+        <p>Last updated 22 December 2026.</p>
+      </div>
+    </div>
+  </section>
+</Base>

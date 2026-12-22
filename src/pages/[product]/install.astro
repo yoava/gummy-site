@@ -6,6 +6,7 @@ import Facts from '../../components/Facts.astro';
 import Slot from '../../components/Slot.astro';
 import { getProducts } from '../../lib/products';
 import { inline } from '../../lib/inline';
+import { breadcrumbs, installSummary } from '../../lib/meta';
 
 export async function getStaticPaths() {
   const products = await getProducts();
@@ -16,7 +17,7 @@ const { product: p } = Astro.props;
 const shortName = p.name.replace(/^Gummy /, '');
 ---
 
-<Base title={`Install ${p.name} · Gummy`} description={`How to install ${p.name}.`} searchTitle={`${p.name} · Install`}>
+<Base title={`Install ${p.name} · Gummy`} description={installSummary(p)} searchTitle={`${p.name} · Install`} card={p.slug} graph={[breadcrumbs(Astro.site!, [p.name, `/${p.slug}/`], ['Install', `/${p.slug}/install/`])]}>
   <ProductBar slot="top" product={p} current="install" />
   <div class={`flavor-${p.slug}`}>
     <section class="wrap phero sm">

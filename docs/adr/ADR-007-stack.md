@@ -34,7 +34,7 @@ Fits Gummy's own stack guidance: gummy-stack-guru's Web UI research picks Astro 
 TypeScript: pin 6.x. `@astrojs/check` 0.9.12 supports TypeScript `^5.0.0 || ^6.0.0`; TypeScript 7 (7.1.2) is not supported yet, matching stack guru's open caveat. Move to 7 only once `astro check` supports it.
 
 Other settings:
-- **Fonts:** the `@fontsource-variable` packages for Fraunces (`full.css`, for the SOFT and opsz axes), Geist and Geist Mono, pinned exactly. Astro's Fonts API is not used, so the build fetches nothing. The gummy-brand kit supplies tokens, icons and lockups.
+- **Fonts:** the `@fontsource-variable` packages for Geist and Geist Mono, pinned exactly. Fraunces is `src/fonts/fraunces-gummy.woff2`, built from the pinned package by `tools/fonts/fraunces.py` (amended 2026-12-22: Latin only, SOFT and WONK fixed, weights 400-650, optical size kept; 55 KB in place of 121 KB). Rebuild it when the package is updated. Astro's Fonts API is not used, so the build fetches nothing. The gummy-brand kit supplies tokens, icons and lockups.
 - **Images:** `passthroughImageService()`, so `sharp` is installed (an optional dependency of Astro) but never loaded.
 - **Telemetry:** off in CI (`ASTRO_TELEMETRY_DISABLED=1`).
 - **Line endings:** `.gitattributes` sets `* text=auto eol=lf`, so Windows checkouts build the same output.

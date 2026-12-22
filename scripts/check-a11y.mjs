@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 // Two browser contexts over the same Chrome, with gummy.page requests answered from dist/ and every other
 // request aborted:
 //  - axe: CSP bypassed and no CSP header (axe is injected as an inline script, which the site's policy blocks).
-//    Runs axe-core (WCAG 2.0/2.1/2.2 A and AA) on every built page, in light and dark mode, at 320 and 1280 px,
-//    and on /search/ after a search has rendered results. A file missing from dist/ fails. A violation, or horizontal overflow at 320 px, fails
-//    (ADR-014). Axe "incomplete" results are printed as warnings and do not fail.
-//  - csp: the `/*` headers of dist/_headers applied, nothing injected. Loads every page once and runs one search
+//    Runs axe-core (WCAG 2.0/2.1/2.2 A and AA, with target-size, which axe leaves off) on every built page, in
+//    light and dark mode, at 320 and 1280 px, and on /search/ after a search has rendered results. A file missing
+//    from dist/ fails. A violation, or horizontal overflow at 320 px, fails (ADR-014). Axe "incomplete" results are printed as warnings and do not fail.
+//  - csp: the headers of dist/_headers applied, nothing injected. Loads every page once and runs one search
 //    (Pagefind must run it in its worker); any securitypolicyviolation event or CSP console error fails (ADR-015).
 // Exit: 0 clean, 1 violations, 2 Chrome could not start.
 
@@ -67,20 +67,24 @@ export function pageUrl(file) {
   return '/' + f;
 }
 
-// Cloudflare `_headers` text -> [{ pattern, headers: [[name, value]] }]. A line at column 0 starts a rule,
-// indented `Name: value` lines belong to it, `! Name` lines (detach) and `#` comments are skipped.
+// Cloudflare `_headers` text -> [{ pattern, headers: [[name, value]], detach: [name] }]. A line at column 0
+// starts a rule; indented `Name: value` lines add a header and `! Name` lines remove one set by an earlier rule.
 export function parseHeaders(text) {
   const rules = [];
   let cur = null;
   for (const raw of text.split(/\r?\n/)) {
-    if (!raw.trim() || raw.trim().startsWith('#')) continue;
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
     if (!/^\s/.test(raw)) {
-      cur = { pattern: raw.trim(), headers: [] };
+      cur = { pattern: line, headers: [], detach: [] };
       rules.push(cur);
       continue;
     }
-    const line = raw.trim();
-    if (line.startsWith('!') || !cur) continue;
+    if (!cur) continue;
+    if (line.startsWith('!')) {
+      cur.detach.push(line.slice(1).trim());
+      continue;
+    }
     const i = line.indexOf(':');
     if (i <= 0) continue;
     cur.headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
@@ -88,21 +92,19 @@ export function parseHeaders(text) {
   return rules;
 }
 
-// What this check cannot reproduce: a rule for some paths only, and header removal. run() fails on these, so
-// dist/_headers never behaves differently in production than here.
-export function unsupportedHeaderLines(text) {
-  return text.split(/\r?\n/).filter((raw) => {
-    const line = raw.trim();
-    if (!line || line.startsWith('#')) return false;
-    return /^\s/.test(raw) ? line.startsWith('!') : line !== '/*';
-  }).map((l) => l.trim());
+// Rules this check cannot reproduce: anything but an exact path or a path ending in one `*`. run() fails on
+// these, so dist/_headers never behaves differently in production than here.
+export function unsupportedPatterns(rules) {
+  return rules.map((r) => r.pattern).filter((p) => !/^\/[^*:]*\*?$/.test(p));
 }
 
-// Response headers of the `/*` rules; a name given twice is joined with ", " as Cloudflare does.
-export function globalHeaders(rules) {
+// Response headers for one path; a name given twice is joined with ", " as Cloudflare does.
+export function headersFor(rules, path) {
   const out = {};
   for (const r of rules) {
-    if (r.pattern !== '/*') continue;
+    const hit = r.pattern.endsWith('*') ? path.startsWith(r.pattern.slice(0, -1)) : path === r.pattern;
+    if (!hit) continue;
+    for (const name of r.detach) delete out[name.toLowerCase()];
     for (const [name, value] of r.headers) {
       const key = name.toLowerCase();
       out[key] = key in out ? `${out[key]}, ${value}` : value;
@@ -166,7 +168,7 @@ export function isCspConsole(text) {
 // Pagefind's search box and result links, and the query used by the search checks.
 export const SEARCH = { input: 'pagefind-input input', result: 'pagefind-results a', query: 'gummy' };
 
-async function htmlFiles(dir, rel = '') {
+export async function htmlFiles(dir, rel = '') {
   const out = [];
   for (const e of await readdir(join(dir, rel), { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
@@ -180,9 +182,9 @@ export function requestRow(path, detail) {
   return { page: path, mode: 'any', width: 0, rule: 'request-failed', impact: 'n/a', target: detail };
 }
 
-// Answers gummy.page from dist/ (with `headers`, or none), aborts everything else. A file the site asks for and
+// Answers gummy.page from dist/ (with the `rules` of _headers, or none), aborts everything else. A file the site asks for and
 // dist/ lacks is reported; /favicon.ico is the browser's own request.
-async function serveDist(context, dist, headers, onProblem) {
+export async function serveDist(context, dist, rules, onProblem) {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'gummy.page') return route.abort();
@@ -198,12 +200,12 @@ async function serveDist(context, dist, headers, onProblem) {
       if (url.pathname !== '/favicon.ico') onProblem(requestRow(url.pathname, err.code ?? 'read error'));
       return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
     }
-    return route.fulfill({ status: 200, body, headers: { ...headers, 'content-type': contentType(rel) } });
+    return route.fulfill({ status: 200, body, headers: { ...headersFor(rules, url.pathname), 'content-type': contentType(rel) } });
   });
 }
 
 // Fills the search box and waits for a result; false when none appears.
-async function search(page) {
+export async function search(page) {
   await page.goto('https://gummy.page/search/', { waitUntil: 'load' });
   await page.locator(SEARCH.input).fill(SEARCH.query);
   try {
@@ -246,13 +248,13 @@ export async function run(dist) {
       console.error('a11y: dist/_headers is missing; the CSP is not applied');
       return 1;
     }
-    const unsupported = unsupportedHeaderLines(headerText);
+    const rules = parseHeaders(headerText);
+    const unsupported = unsupportedPatterns(rules);
     if (unsupported.length) {
       console.error(`a11y: dist/_headers uses what this check cannot apply: ${unsupported.join('; ')}`);
       return 1;
     }
-    const headers = globalHeaders(parseHeaders(headerText));
-    if (!headers['content-security-policy']) {
+    if (!headersFor(rules, '/')['content-security-policy']) {
       console.error('a11y: dist/_headers has no Content-Security-Policy for /*');
       return 1;
     }
@@ -264,13 +266,13 @@ export async function run(dist) {
     // (a) axe: CSP bypassed, no headers.
     const axeContext = await browser.newContext({ bypassCSP: true });
     const onProblem = (row) => rows.push(row);
-    await serveDist(axeContext, dist, {}, onProblem);
+    await serveDist(axeContext, dist, [], onProblem);
     const axePage = await axeContext.newPage();
     const scan = async (path, mode, width) => {
       await axePage.addScriptTag({ content: axeSource });
       const result = await axePage.evaluate(
         // debug: a rule that throws rejects the run instead of passing as an incomplete result.
-        (tags) => window.axe.run(document, { debug: true, runOnly: { type: 'tag', values: tags }, resultTypes: ['violations', 'incomplete'] }),
+        (tags) => window.axe.run(document, { debug: true, runOnly: { type: 'tag', values: tags }, rules: { 'target-size': { enabled: true } }, resultTypes: ['violations', 'incomplete'] }),
         TAGS,
       );
       rows.push(...violationRows(path, mode, width, result.violations));
@@ -311,7 +313,7 @@ export async function run(dist) {
         window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`);
       });
     });
-    await serveDist(cspContext, dist, headers, onProblem);
+    await serveDist(cspContext, dist, rules, onProblem);
     const cspPage = await cspContext.newPage();
     await cspPage.setViewportSize(VIEWPORTS[1]);
     let consoleCsp = [];

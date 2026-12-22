@@ -8,6 +8,8 @@ CI runs axe-core 4.14.1 (MPL-2.0) through playwright-core 1.66.1 (Apache-2.0) on
 
 axe-core finds roughly half of WCAG issues. The launch checks (ADR-004) add a manual pass: keyboard path through every page, 200% zoom, and a screen reader read of home and one install page.
 
+Amended 2026-12-22: axe's `target-size` rule (off by default) is on. `npm run check:browsers` adds keyboard, forced colors, 200% text, print and no-JavaScript checks in three browsers (ADR-017).
+
 ## Why
 
 - Two packages, no transitive dependencies beyond axe-core, no install scripts (npm registry, 2026-12-20).

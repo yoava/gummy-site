@@ -12,6 +12,7 @@
   "repoPublic": true,
   "headline": "Claude Code in a side panel in Obsidian.",
   "lead": "It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to Auto-approve; reading does not ask. Codex support is next.",
+  "summary": "Claude Code in a side panel in Obsidian. It reads, edits and reorganizes your notes; edits ask first unless you have allowed them.",
   "facts": [
     { "label": "Version", "value": "1.0.2" },
     { "label": "Runs on", "value": "Obsidian desktop 1.8.7 or later" },

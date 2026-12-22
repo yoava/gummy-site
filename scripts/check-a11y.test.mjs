@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { contentType, cspRow, formatReport, formatWarnings, incompleteRows, isCspConsole, globalHeaders, mapPath, overflowRow, pageUrl, parseHeaders, unsupportedHeaderLines, violationRows } from './check-a11y.mjs';
+import { contentType, cspRow, formatReport, formatWarnings, incompleteRows, isCspConsole, headersFor, mapPath, overflowRow, pageUrl, parseHeaders, unsupportedPatterns, violationRows } from './check-a11y.mjs';
 
 test('mapPath maps directories to index.html and files to themselves', () => {
   assert.equal(mapPath('/'), 'index.html');
@@ -54,23 +54,27 @@ test('formatReport lists violations and counts views', () => {
 test('parseHeaders reads rules, indented headers, comments and detach lines', () => {
   const rules = parseHeaders('# c\n/*\n  A: 1\n  B: x: y\n  ! C\n\n/a/*\n\tD: 2\r\n');
   assert.deepEqual(rules, [
-    { pattern: '/*', headers: [['A', '1'], ['B', 'x: y']] },
-    { pattern: '/a/*', headers: [['D', '2']] },
+    { pattern: '/*', headers: [['A', '1'], ['B', 'x: y']], detach: ['C'] },
+    { pattern: '/a/*', headers: [['D', '2']], detach: [] },
   ]);
 });
 
 test('parseHeaders ignores indented lines before any rule and lines without a colon', () => {
-  assert.deepEqual(parseHeaders('  A: 1\n/*\n  nocolon\n'), [{ pattern: '/*', headers: [] }]);
+  assert.deepEqual(parseHeaders('  A: 1\n/*\n  nocolon\n'), [{ pattern: '/*', headers: [], detach: [] }]);
 });
 
-test('globalHeaders keeps only /* rules, lowercases names and joins repeats', () => {
-  const h = globalHeaders(parseHeaders('/*\n  X-A: 1\n  x-a: 2\n/other\n  X-B: 3\n'));
-  assert.deepEqual(h, { 'x-a': '1, 2' });
+test('headersFor applies every matching rule in order, joins repeats and removes detached headers', () => {
+  const rules = parseHeaders('/*\n  X-A: 1\n  x-a: 2\n/b/*\n  ! X-A\n  X-B: 3\n/exact\n  X-C: 4\n');
+  assert.deepEqual(headersFor(rules, '/'), { 'x-a': '1, 2' });
+  assert.deepEqual(headersFor(rules, '/b/c'), { 'x-b': '3' });
+  assert.deepEqual(headersFor(rules, '/exact'), { 'x-a': '1, 2', 'x-c': '4' });
+  assert.deepEqual(headersFor(rules, '/exact/more'), { 'x-a': '1, 2' });
 });
 
 test('the shipped public/_headers carries a CSP that allows only self scripts and the beacon', async () => {
   const text = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
-  const csp = globalHeaders(parseHeaders(text))['content-security-policy'];
+  const rules = parseHeaders(text);
+  const csp = headersFor(rules, '/')['content-security-policy'];
   const directives = csp.split(';').map((d) => d.trim().split(/\s+/));
   const names = directives.map(([name]) => name);
   assert.equal(new Set(names).size, names.length, 'a repeated directive is ignored by browsers');
@@ -87,11 +91,16 @@ test('the shipped public/_headers carries a CSP that allows only self scripts an
     'form-action': ["'self'"],
     'frame-ancestors': ["'none'"],
   });
-  assert.deepEqual(unsupportedHeaderLines(text), []);
+  assert.deepEqual(unsupportedPatterns(rules), []);
+  assert.equal(headersFor(rules, '/_astro/x.css')['content-security-policy'], csp);
+  assert.match(headersFor(rules, '/_astro/x.css')['cache-control'], /immutable/);
+  assert.equal(headersFor(rules, '/')['cache-control'], undefined);
+  assert.equal(headersFor(rules, '/')['cross-origin-resource-policy'], 'same-origin');
+  assert.equal(headersFor(rules, '/og/gummy.png')['cross-origin-resource-policy'], undefined);
 });
 
-test('unsupportedHeaderLines reports path rules and removals, not comments or /* headers', () => {
-  assert.deepEqual(unsupportedHeaderLines('# note\n/*\n  X-A: 1\n  ! X-B\n/search/*\n  X-C: 2\n'), ['! X-B', '/search/*']);
+test('unsupportedPatterns reports placeholders and inner wildcards', () => {
+  assert.deepEqual(unsupportedPatterns(parseHeaders('/*\n/a/*\n/a\n/:x\n/*/b\nhttps://x.dev/*\n')), ['/:x', '/*/b', 'https://x.dev/*']);
 });
 
 test('cspRow names the violation', () => {

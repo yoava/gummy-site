@@ -1,10 +1,36 @@
 @import './tokens.css';
 
 /* Quiet Index (ADR-006): Fraunces soft for headlines and the wordmark, Geist for body, navigation and
-   buttons, Geist Mono for facts and code. Colors come from tokens.css only. */
+   buttons, Geist Mono for facts and code. Colors come from tokens.css only.
+   Fraunces is cut down from the pinned package by tools/fonts/fraunces.py (ADR-007). The fallback
+   faces match the web fonts' width and line box, so the swap does not move text. */
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-weight: 400 650;
+  font-display: swap;
+  src: url('../fonts/fraunces-gummy.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  size-adjust: 88.5%;
+  ascent-override: 110.5%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 103.2%;
+  ascent-override: 97.4%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --font-display: 'Fraunces Variable', Georgia, serif;
-  --font-body: 'Geist Variable', system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif;
+  --font-body: 'Geist Variable', 'Geist Fallback', system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
   --gutter: clamp(1.25rem, 0.2rem + 4.4vw, 3.5rem);
 }
@@ -55,7 +81,6 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-variation-settings: 'SOFT' 100;
   font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -156,6 +181,34 @@ code {
   text-decoration: underline;
   text-underline-offset: 0.4em;
   text-decoration-thickness: 1.5px;
+}
+
+/* Forced colors drop shadows and backgrounds, which draw these controls' edges. */
+@media (forced-colors: active) {
+  .btn,
+  .ib,
+  .cp,
+  .code {
+    border: 1px solid !important;
+  }
+}
+
+@media print {
+  .nav .links,
+  .tabs,
+  .btns,
+  .cp,
+  .skip-link,
+  .foot nav {
+    display: none !important;
+  }
+  .code {
+    border: 1px solid;
+  }
+  main a[href^='https://']::after {
+    content: ' (' attr(href) ')';
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

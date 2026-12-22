@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Accessibility · Gummy" searchTitle="Accessibility" description="The accessibility standard gummy.page aims for, how it is checked, what is not checked yet, and how to report a problem.">
+  <section class="wrap page">
+    <h1>Accessibility</h1>
+    <p class="lead">This site aims to meet WCAG 2.2 at level AA, in light and dark mode, from a small phone to a wide screen.</p>
+  </section>
+
+  <section class="wrap sec prose">
+    <div class="slots">
+      <div>
+        <h2>How it is checked</h2>
+        <p>
+          Every page is tested automatically with axe-core against the WCAG 2.2 A and AA rules, in both color modes.
+          Text and background colors come from a table of pairs with at least 4.5:1 contrast.
+        </p>
+      </div>
+      <div>
+        <h2>What to know</h2>
+        <p>
+          Automated tests find only part of the possible problems, and a full review with screen readers has not been
+          done yet. Search and the theme switch need JavaScript; every page can be read and reached without it.
+        </p>
+      </div>
+      <div>
+        <h2>Report a problem</h2>
+        <p>
+          Tell us in <a href="https://github.com/yoava/gummy-site/issues">the site's GitHub issues</a> which page and
+          what went wrong.
+        </p>
+        <p>Last updated 22 December 2026.</p>
+      </div>
+    </div>
+  </section>
+</Base>
