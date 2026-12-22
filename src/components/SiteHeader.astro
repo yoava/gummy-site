@@ -2,80 +2,29 @@
 import Icon from './Icon.astro';
 
 interface Props {
-  current?: 'about' | 'search';
+  current?: 'why-gummy' | 'about' | 'search';
 }
 const { current } = Astro.props;
 const links = [
   { href: '/#tools', label: 'Tools' },
-  { href: '/#why-gummy', label: 'Why Gummy' },
+  { href: '/#why-gummy', label: 'Why Gummy', key: 'why-gummy' },
   { href: '/about/', label: 'About', key: 'about' },
-  { href: '/search/', label: 'Search', key: 'search' },
-  { href: 'https://github.com/yoava', label: 'GitHub', external: true },
+  { href: 'https://github.com/yoava', label: 'GitHub' },
 ];
 ---
 
-<header class="site-header wrap">
+<header class="wrap nav">
   <a class="brand" href="/">
-    <Icon name="family" size={26} />
-    <Icon name="wordmark" label="Gummy" size={20} />
+    <Icon name="family" size={28} />
+    <Icon name="wordmark" label="Gummy" size={22} />
   </a>
-  <nav aria-label="Main">
-    <ul>
-      {
-        links.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              class={l.external ? 'gh' : undefined}
-              aria-current={l.key && l.key === current ? 'page' : undefined}
-            >
-              {l.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  <nav class="links" aria-label="Main">
+    {links.map((l) => <a href={l.href} aria-current={l.key === current ? 'page' : undefined}>{l.label}</a>)}
+    <a class="ib" href="/search/" aria-label="Search" aria-current={current === 'search' ? 'page' : undefined}>
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+        <circle cx="7.8" cy="7.8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M11.7 11.7l4.3 4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </a>
   </nav>
 </header>
-
-<style>
-  .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 1rem;
-    min-height: 4.75rem;
-  }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-  }
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--step-0);
-    font-weight: 500;
-  }
-  a {
-    text-decoration: none;
-  }
-  a:hover,
-  a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
-  }
-  .gh {
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-    text-decoration-thickness: 1.5px;
-  }
-</style>
