@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 // request aborted:
 //  - axe: CSP bypassed and no CSP header (axe is injected as an inline script, which the site's policy blocks).
 //    Runs axe-core (WCAG 2.0/2.1/2.2 A and AA) on every built page, in light and dark mode, at 320 and 1280 px,
-//    and on /search/ after a search has rendered results. A violation, or horizontal overflow at 320 px, fails
+//    and on /search/ after a search has rendered results. A file missing from dist/ fails. A violation, or horizontal overflow at 320 px, fails
 //    (ADR-014). Axe "incomplete" results are printed as warnings and do not fail.
 //  - csp: the `/*` headers of dist/_headers applied, nothing injected. Loads every page once and runs one search
-//    (Pagefind's worker and WebAssembly); any securitypolicyviolation event or CSP console error fails (ADR-015).
+//    (Pagefind must run it in its worker); any securitypolicyviolation event or CSP console error fails (ADR-015).
 // Exit: 0 clean, 1 violations, 2 Chrome could not start.
 
 export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -86,6 +86,16 @@ export function parseHeaders(text) {
     cur.headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]);
   }
   return rules;
+}
+
+// What this check cannot reproduce: a rule for some paths only, and header removal. run() fails on these, so
+// dist/_headers never behaves differently in production than here.
+export function unsupportedHeaderLines(text) {
+  return text.split(/\r?\n/).filter((raw) => {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) return false;
+    return /^\s/.test(raw) ? line.startsWith('!') : line !== '/*';
+  }).map((l) => l.trim());
 }
 
 // Response headers of the `/*` rules; a name given twice is joined with ", " as Cloudflare does.
@@ -166,19 +176,29 @@ async function htmlFiles(dir, rel = '') {
   return out.sort();
 }
 
-// Answers gummy.page from dist/ (with `headers`, or none), aborts everything else.
-async function serveDist(context, dist, headers) {
+export function requestRow(path, detail) {
+  return { page: path, mode: 'any', width: 0, rule: 'request-failed', impact: 'n/a', target: detail };
+}
+
+// Answers gummy.page from dist/ (with `headers`, or none), aborts everything else. A file the site asks for and
+// dist/ lacks is reported; /favicon.ico is the browser's own request.
+async function serveDist(context, dist, headers, onProblem) {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'gummy.page') return route.abort();
     const rel = mapPath(url.pathname);
-    if (rel === null) return route.fulfill({ status: 404, body: 'not found' });
+    if (rel === null) {
+      onProblem(requestRow(url.pathname, 'not a path in dist'));
+      return route.fulfill({ status: 404, body: 'not found' });
+    }
+    let body;
     try {
-      const body = await readFile(join(dist, rel));
-      return await route.fulfill({ status: 200, body, headers: { ...headers, 'content-type': contentType(rel) } });
-    } catch {
+      body = await readFile(join(dist, rel));
+    } catch (err) {
+      if (url.pathname !== '/favicon.ico') onProblem(requestRow(url.pathname, err.code ?? 'read error'));
       return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
     }
+    return route.fulfill({ status: 200, body, headers: { ...headers, 'content-type': contentType(rel) } });
   });
 }
 
@@ -219,13 +239,19 @@ export async function run(dist) {
       console.error(`a11y: no HTML pages in ${dist}; run the build first`);
       return 1;
     }
-    let headers = {};
+    let headerText;
     try {
-      headers = globalHeaders(parseHeaders(await readFile(join(dist, '_headers'), 'utf8')));
+      headerText = await readFile(join(dist, '_headers'), 'utf8');
     } catch {
       console.error('a11y: dist/_headers is missing; the CSP is not applied');
       return 1;
     }
+    const unsupported = unsupportedHeaderLines(headerText);
+    if (unsupported.length) {
+      console.error(`a11y: dist/_headers uses what this check cannot apply: ${unsupported.join('; ')}`);
+      return 1;
+    }
+    const headers = globalHeaders(parseHeaders(headerText));
     if (!headers['content-security-policy']) {
       console.error('a11y: dist/_headers has no Content-Security-Policy for /*');
       return 1;
@@ -237,16 +263,22 @@ export async function run(dist) {
 
     // (a) axe: CSP bypassed, no headers.
     const axeContext = await browser.newContext({ bypassCSP: true });
-    await serveDist(axeContext, dist, {});
+    const onProblem = (row) => rows.push(row);
+    await serveDist(axeContext, dist, {}, onProblem);
     const axePage = await axeContext.newPage();
     const scan = async (path, mode, width) => {
       await axePage.addScriptTag({ content: axeSource });
       const result = await axePage.evaluate(
-        (tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations', 'incomplete'] }),
+        // debug: a rule that throws rejects the run instead of passing as an incomplete result.
+        (tags) => window.axe.run(document, { debug: true, runOnly: { type: 'tag', values: tags }, resultTypes: ['violations', 'incomplete'] }),
         TAGS,
       );
       rows.push(...violationRows(path, mode, width, result.violations));
       warnings.push(...incompleteRows(path, mode, width, result.incomplete ?? []));
+      if (width === 320) {
+        const overflow = await axePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        if (overflow) rows.push(overflowRow(path, mode, width));
+      }
       views++;
     };
     for (const file of files) {
@@ -257,19 +289,17 @@ export async function run(dist) {
           await axePage.setViewportSize(vp);
           await axePage.goto(`https://gummy.page${path}`, { waitUntil: 'load' });
           await scan(path, mode, vp.width);
-          if (vp.width === 320) {
-            const overflow = await axePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-            if (overflow) rows.push(overflowRow(path, mode, vp.width));
-          }
         }
       }
     }
     // /search/ with results rendered.
-    await axePage.setViewportSize(VIEWPORTS[1]);
     for (const mode of MODES) {
       await axePage.emulateMedia({ colorScheme: mode });
-      if (await search(axePage)) await scan('/search/', mode, VIEWPORTS[1].width);
-      else rows.push(noResults(mode));
+      for (const vp of VIEWPORTS) {
+        await axePage.setViewportSize(vp);
+        if (await search(axePage)) await scan('/search/', mode, vp.width);
+        else rows.push(noResults(mode));
+      }
     }
     await axeContext.close();
 
@@ -281,7 +311,7 @@ export async function run(dist) {
         window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`);
       });
     });
-    await serveDist(cspContext, dist, headers);
+    await serveDist(cspContext, dist, headers, onProblem);
     const cspPage = await cspContext.newPage();
     await cspPage.setViewportSize(VIEWPORTS[1]);
     let consoleCsp = [];
@@ -289,7 +319,8 @@ export async function run(dist) {
       if (isCspConsole(m.text())) consoleCsp.push(m.text());
     });
     const cspFound = async (path) => {
-      const events = await cspPage.evaluate(() => window.__csp ?? []).catch(() => []);
+      const events = await cspPage.evaluate(() => window.__csp);
+      if (!Array.isArray(events)) throw new Error(`the CSP listener is missing on ${path}`);
       for (const d of [...events, ...consoleCsp]) rows.push(cspRow(path, 'light', VIEWPORTS[1].width, d));
       consoleCsp = [];
     };
@@ -298,8 +329,14 @@ export async function run(dist) {
       await cspPage.goto(`https://gummy.page${path}`, { waitUntil: 'load' });
       await cspFound(path);
     }
-    // Search needs the worker and WebAssembly; one query proves the policy allows them.
+    // Search needs the worker and WebAssembly. Pagefind falls back to the main thread without a word when the
+    // worker fails, so ask it where the query ran.
     if (!(await search(cspPage))) rows.push(noResults('light'));
+    const where = await cspPage.evaluate(async (q) => {
+      const pagefind = await import('/pagefind/pagefind.js');
+      return (await pagefind.search(q, { verbose: true })).search_environment;
+    }, SEARCH.query);
+    if (where !== 'webworker') rows.push({ ...noResults('light'), rule: 'search-worker', target: `search ran in ${where}` });
     await cspFound('/search/');
     await cspContext.close();
 

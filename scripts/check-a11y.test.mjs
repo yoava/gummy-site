@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { contentType, cspRow, formatReport, formatWarnings, incompleteRows, isCspConsole, globalHeaders, mapPath, overflowRow, pageUrl, parseHeaders, violationRows } from './check-a11y.mjs';
+import { contentType, cspRow, formatReport, formatWarnings, incompleteRows, isCspConsole, globalHeaders, mapPath, overflowRow, pageUrl, parseHeaders, unsupportedHeaderLines, violationRows } from './check-a11y.mjs';
 
 test('mapPath maps directories to index.html and files to themselves', () => {
   assert.equal(mapPath('/'), 'index.html');
@@ -71,8 +71,27 @@ test('globalHeaders keeps only /* rules, lowercases names and joins repeats', ()
 test('the shipped public/_headers carries a CSP that allows only self scripts and the beacon', async () => {
   const text = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
   const csp = globalHeaders(parseHeaders(text))['content-security-policy'];
-  assert.match(csp, /script-src 'self' 'wasm-unsafe-eval' https:\/\/static\.cloudflareinsights\.com;/);
-  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval(?!')/);
+  const directives = csp.split(';').map((d) => d.trim().split(/\s+/));
+  const names = directives.map(([name]) => name);
+  assert.equal(new Set(names).size, names.length, 'a repeated directive is ignored by browsers');
+  assert.deepEqual(Object.fromEntries(directives.map(([name, ...sources]) => [name, sources])), {
+    'default-src': ["'self'"],
+    'script-src': ["'self'", "'wasm-unsafe-eval'", 'https://static.cloudflareinsights.com'],
+    'connect-src': ["'self'", 'https://cloudflareinsights.com'],
+    'worker-src': ["'self'"],
+    'img-src': ["'self'", 'data:'],
+    'style-src': ["'self'"],
+    'font-src': ["'self'"],
+    'object-src': ["'none'"],
+    'base-uri': ["'none'"],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+  });
+  assert.deepEqual(unsupportedHeaderLines(text), []);
+});
+
+test('unsupportedHeaderLines reports path rules and removals, not comments or /* headers', () => {
+  assert.deepEqual(unsupportedHeaderLines('# note\n/*\n  X-A: 1\n  ! X-B\n/search/*\n  X-C: 2\n'), ['! X-B', '/search/*']);
 });
 
 test('cspRow names the violation', () => {
