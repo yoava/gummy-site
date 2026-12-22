@@ -18,6 +18,8 @@ interface Props {
   noindex?: boolean;
   /** Include the page in the Pagefind index. */
   indexed?: boolean;
+  /** Title in search results; without it Pagefind uses the h1. */
+  searchTitle?: string;
   current?: 'why-gummy' | 'about' | 'search';
 }
 const {
@@ -25,6 +27,7 @@ const {
   description = 'Five small tools for working with AI coding agents.',
   noindex = false,
   indexed = true,
+  searchTitle,
   current,
 } = Astro.props;
 ---
@@ -46,7 +49,11 @@ const {
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader current={current} />
     <slot name="top" />
-    <main id="main" data-pagefind-body={indexed ? '' : undefined}>
+    <main
+      id="main"
+      data-pagefind-body={indexed ? '' : undefined}
+      data-pagefind-meta={indexed && searchTitle ? `title:${searchTitle}` : undefined}
+    >
       <slot />
     </main>
     <SiteFooter />

@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
     <pagefind-config base-url="/" bundle-path="/pagefind/"></pagefind-config>
     <pagefind-input placeholder="Search the site"></pagefind-input>
     <pagefind-summary></pagefind-summary>
-    <pagefind-results></pagefind-results>
+    <pagefind-results hide-sub-results></pagefind-results>
     <p class="fallback">
       Search needs JavaScript. Without it, start from the <a href="/#tools">tool list</a>.
     </p>
@@ -31,7 +31,6 @@ import Base from '../layouts/Base.astro';
     --pf-mark: var(--text);
     --pf-outline-focus: var(--text);
     --pf-font: var(--font-body);
-    --pf-icon-search: none;
     --pf-border-radius: 14px;
     --pf-input-height: 3.5rem;
     --pf-input-font-size: 1.125rem;
@@ -43,6 +42,30 @@ import Base from '../layouts/Base.astro';
     --pf-shadow-md: none;
     --pf-shadow-lg: none;
     --pf-scroll-shadow: transparent;
+  }
+  /* Ruled rows without a lens, as in the design. Pagefind's own selectors carry several ids,
+     so only !important overrides them. */
+  .pf-input-wrapper::before {
+    display: none !important;
+  }
+  .pf-input {
+    padding-inline: 1.25rem 4rem !important;
+  }
+  .pf-results {
+    border-top: 1px solid var(--rule) !important;
+  }
+  .pf-result-card {
+    padding: 1.375rem 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--rule) !important;
+    border-radius: 0 !important;
+  }
+  .pf-result-title,
+  .pf-result-excerpt mark {
+    font-weight: 600 !important;
+  }
+  .pf-result-excerpt {
+    white-space: normal !important;
   }
   pagefind-input:defined ~ .fallback {
     display: none;

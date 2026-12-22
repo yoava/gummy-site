@@ -19,7 +19,7 @@ const released = p.stage === 'released';
 const slug = p.slug;
 ---
 
-<Base title={`${p.name}: overview · Gummy`} description={p.lead.replace(/`/g, '')}>
+<Base title={`${p.name}: overview · Gummy`} description={p.lead.replace(/`/g, '')} searchTitle={p.name}>
   <ProductBar slot="top" product={p} current="overview" />
   <div class={`flavor-${slug}`}>
     <section class="wrap phero">

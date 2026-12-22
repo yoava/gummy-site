@@ -16,7 +16,7 @@ const { product: p } = Astro.props;
 const shortName = p.name.replace(/^Gummy /, '');
 ---
 
-<Base title={`Install ${p.name} · Gummy`} description={`How to install ${p.name}.`}>
+<Base title={`Install ${p.name} · Gummy`} description={`How to install ${p.name}.`} searchTitle={`${p.name} · Install`}>
   <ProductBar slot="top" product={p} current="install" />
   <div class={`flavor-${p.slug}`}>
     <section class="wrap phero sm">
