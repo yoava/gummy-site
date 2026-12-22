@@ -10,6 +10,7 @@
 
 main {
   display: block;
+  container-type: inline-size;
 }
 
 /* Site header */
@@ -330,7 +331,7 @@ h2 + .sub {
 }
 .fit {
   display: grid;
-  grid-template-columns: minmax(0, 37.5rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 37.5rem) minmax(18rem, 1fr);
   gap: 1.5rem 3.5rem;
   align-items: center;
   padding-block: 2.5rem;
@@ -528,7 +529,7 @@ h2 + .sub {
 /* Home: together, and the built-in claims */
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 25rem) minmax(20rem, 1fr);
   gap: 3rem clamp(2rem, 6vw, 5rem);
   align-items: start;
 }
@@ -906,7 +907,8 @@ h2 + .sub {
 
 /* Stack Guru window: static sample, bleeds to the right edge of the screen */
 .bleed {
-  --edge: calc(max(0px, (100vw - 75rem) / 2) + var(--gutter));
+  /* 100cqw is main's width; 100vw would count the scrollbar and overflow. */
+  --edge: calc(max(0px, (100cqw - 75rem) / 2) + var(--gutter));
   margin-top: 4.5rem;
   margin-right: calc(var(--edge) * -1);
 }
