@@ -39,6 +39,12 @@ const products = defineCollection({
       })
       .optional(),
     callout: z.string().optional(),
+    /** Label of the main button on the overview, when it is more specific than "Install". */
+    cta: z.string().optional(),
+    /** Where it runs, one row per platform or requirement; the overview shows these rows. */
+    runs: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
+    /** Trademark line, for a product that works with another company's product. */
+    trademark: z.string().optional(),
     install: z.object({
       lead: z.string(),
       /** Empty when there is nothing to install yet; `empty` then says so. */

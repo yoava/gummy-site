@@ -45,13 +45,29 @@
       "tags": ["agent-panel", "vault-mcp"]
     }
   ],
+  "cta": "Install from Community plugins",
+  "runs": [
+    {
+      "title": "Requirements",
+      "text": "Obsidian desktop 1.8.7 or later, and Claude Code installed and logged in: `claude` must work in your terminal. The vault tools need Claude Code 2.1.210 or later. The vault must be on the local file system."
+    },
+    {
+      "title": "Windows",
+      "text": "A native `claude.exe` or `claude.cmd` works as is (a `claude.cmd` path containing `&`, `^`, `%`, `!` or a quote is refused: use the native build). For Claude Code inside WSL, Detect in settings turns on Run via WSL."
+    },
+    {
+      "title": "Mobile",
+      "text": "not supported. No plugin that drives a local command-line agent can run there."
+    }
+  ],
+  "trademark": "Unofficial: not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI or Obsidian. \"Claude\" and \"Claude Code\" are trademarks of Anthropic, PBC; \"Codex\" and \"ChatGPT\" of OpenAI; \"Obsidian\" of Dynalist Inc.",
   "alternatives": {
     "intro": "It is one of a dozen such plugins. Install another if one of these is you.",
     "rows": [
-      { "ifYou": "want the most-supported choice", "pick": "Claudian or Copilot: millions of downloads, more agents and features." },
-      { "ifYou": "use Gemini CLI, Kiro or OpenCode", "pick": "Agent Client: any agent that speaks ACP works without a plugin update." },
-      { "ifYou": "only use Codex", "pick": "Codex Panel is built around it, with good rate-limit and spend meters." },
-      { "ifYou": "want semantic search over the vault", "pick": "Smart Connections, Copilot or Companion for Claude. This plugin has none." }
+      { "ifYou": "want the most-supported choice", "pick": "**Claudian** or **Copilot**: millions of downloads, more agents and features." },
+      { "ifYou": "use Gemini CLI, Kiro or OpenCode", "pick": "**Agent Client**: any agent that speaks ACP works without a plugin update." },
+      { "ifYou": "only use Codex", "pick": "**Codex Panel** is built around it, with good rate-limit and spend meters." },
+      { "ifYou": "want semantic search over the vault", "pick": "**Smart Connections**, **Copilot** or **Companion for Claude**. This plugin has none." }
     ],
     "note": "The comparison is dated, with download counts, in COMPARISON.md in the repository."
   },

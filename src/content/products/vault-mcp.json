@@ -29,6 +29,16 @@
       "tags": ["vault-mcp"]
     }
   ],
+  "runs": [
+    {
+      "title": "Linux",
+      "text": "Needs Node 26.15.0 on Linux; the path resolver refuses other platforms."
+    },
+    {
+      "title": "Cloudflare Tunnel and Access",
+      "text": "It has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT."
+    }
+  ],
   "install": {
     "lead": "Vault MCP is a server you build and run yourself, then put behind Cloudflare Tunnel and Access.",
     "steps": [

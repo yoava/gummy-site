@@ -1,0 +1,81 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+
+// Fictional sample data from the product's own sample (Note app, Sync engine).
+const categories = ['UI kit', 'Router', 'Icons', 'Database', 'Sync engine', 'Email delivery', 'Search', 'Job queue', 'Charts'];
+const rows = [
+  ['Capability', 25, 5, 3],
+  ['Fluency', 20, 4, 3],
+  ['Maintenance', 15, 4, 3],
+  ['Review', 15, 4, 4],
+  ['Fit', 10, 5, 4],
+  ['Ecosystem', 5, 4, 3],
+  ['Footprint', 5, 4, 4],
+  ['UX', 5, 4, 3],
+] as const;
+---
+
+<figure class="bleed">
+  <div
+    class="app"
+    role="img"
+    aria-label="Stack Guru window with fictional sample data: the Sync engine pick for the sample Note app, Tamarack, scored 87 against Upas at 66 on eight weighted criteria"
+  >
+    <div class="atop">
+      <Icon name="stack-guru" size={18} />
+      <span class="crumb">Use cases / Note app / <b>Recommendation</b></span>
+      <span class="smp">Fictional sample data</span>
+    </div>
+    <div class="abody">
+      <div class="cats">
+        {categories.map((c) => <span class:list={[c === 'Sync engine' && 'on']}>{c}</span>)}
+      </div>
+      <div class="det">
+        <div class="dh"><b>Sync engine: Tamarack</b><span>Runner-up: Upas</span></div>
+        <div class="pk">tamarack 1.4.0 · sample-runtime 3.1.0</div>
+        <table class="sc">
+          <thead>
+            <tr><th>Criterion</th><th class="n">Weight</th><th class="n t">Tamarack</th><th class="n">Upas</th></tr>
+          </thead>
+          <tbody>
+            {
+              rows.map(([name, weight, a, b]) => (
+                <tr>
+                  <td>{name}</td>
+                  <td class="n w">{weight}</td>
+                  <td class="n t">
+                    <span class="pips">{[1, 2, 3, 4, 5].map((i) => <i class:list={[i <= a && 'f']} />)}</span>
+                    {a}
+                  </td>
+                  <td class="n">{b}</td>
+                </tr>
+              ))
+            }
+            <tr class="tot"><td>Total</td><td class="n w">100</td><td class="n t">87</td><td class="n">66</td></tr>
+          </tbody>
+        </table>
+        <span class="ex">Explain this recommendation</span>
+      </div>
+      <div class="side">
+        <span class="sl">Result</span>
+        <span class="badge">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+            <circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
+            <path d="M4.6 7.1l1.8 1.8 3-3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Firm
+        </span>
+        <p>Tamarack leads Upas by 21.0.</p>
+        <p>Never: no 10-point weight shift changes the pick.</p>
+        <span class="sl">Evidence</span>
+        <p class="mono ev">example.com/evidence/notes/sync</p>
+      </div>
+    </div>
+  </div>
+  {caption && <figcaption class="figcap"><i aria-hidden="true"></i>{caption}</figcaption>}
+</figure>
