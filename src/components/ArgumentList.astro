@@ -1,0 +1,23 @@
+---
+import ProductTag from './ProductTag.astro';
+import type { Slug } from '../lib/products';
+
+interface Props {
+  items: { title: string; text: string; tags: readonly Slug[] }[];
+  /** Heading level of each title. */
+  level?: 'h3' | 'h4';
+}
+const { items, level: Level = 'h3' } = Astro.props;
+---
+
+<ul class="args">
+  {
+    items.map((a) => (
+      <li class="arg">
+        <Level class="at">{a.title}</Level>
+        <p>{a.text}</p>
+        <div class="tags">{a.tags.map((t) => <ProductTag slug={t} />)}</div>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ArgumentList from '../components/ArgumentList.astro';
+import { getProducts } from '../lib/products';
+import { lead, suite, suiteHeading, suiteLine, safety, safetyHeading, safetyLine, closing } from '../lib/why';
+
+const products = await getProducts();
+const bySlug = new Map(products.map((p) => [p.slug, p]));
+---
+
+<Base
+  title="Why Gummy: yummier together"
+  description="Each Gummy tool does one job well. Put them together and they cover more of your day with agents."
+  current="why-gummy"
+>
+  <section class="wrap hero hero-why">
+    <div>
+      <h1>Yummier together</h1>
+      <p class="lead">{lead}</p>
+    </div>
+    <div class="groups" aria-hidden="true">
+      <Icon name="stack-guru" size={112} />
+      <Icon name="asdlc" size={104} />
+      <Icon name="agent-panel" size={104} />
+      <Icon name="vault-mcp" size={100} />
+      <Icon name="agent-buddy" size={108} />
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="suite-title">
+    <h2 id="suite-title">{suiteHeading}</h2>
+    <p class="sub">{suiteLine}</p>
+    <ul class="fits">
+      {
+        suite.map((a) => (
+          <li class="fit">
+            <div class="chain">
+              {a.tags.map((t, i) => {
+                const p = bySlug.get(t)!;
+                return (
+                  <>
+                    {i > 0 && <span class="link" aria-hidden="true" />}
+                    <a class={`chip flavor-${t}`} href={`/${t}/`}>
+                      <Icon name={t} size={40} />
+                      <span>
+                        <b>{p.name}</b>
+                        <span>{p.status}</span>
+                      </span>
+                    </a>
+                  </>
+                );
+              })}
+            </div>
+            <div>
+              <h3>{a.title}</h3>
+              <p>{a.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="safety-title">
+    <h2 id="safety-title">{safetyHeading}</h2>
+    <p class="sub">{safetyLine}</p>
+    <ArgumentList items={safety} />
+    <p class="closing">{closing}</p>
+  </section>
+</Base>

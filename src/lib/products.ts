@@ -7,6 +7,8 @@ export async function getProducts() {
   return entries.map((e) => e.data).sort((a, b) => a.order - b.order);
 }
 
+export type Slug = 'agent-buddy' | 'agent-panel' | 'vault-mcp' | 'asdlc' | 'stack-guru';
+
 export type Product = Awaited<ReturnType<typeof getProducts>>[number];
 
 export const REPO_PENDING = 'The repository opens with its release.';
