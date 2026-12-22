@@ -69,18 +69,19 @@ Risks for Astro, scored as impact × probability:
 
 | Risk | Inherent | Mitigation | Residual |
 | --- | --- | --- | --- |
-| Dependency weight: 370 packages with the tooling (283 for Astro alone) bring update noise, a compromised transitive package, or a breaking major (two Astro majors in 2026) | 3×3=9 | Lockfile; `npm ci`; Dependabot groups minor and patch updates, and each major opens its own PR; majors only by ADR | 3×2=6 |
+| Dependency weight: 370 packages with the tooling (283 for Astro alone) bring update noise or a breaking major (two Astro majors in 2026) | 3×3=9 | Lockfile; `npm ci`; Dependabot groups minor and patch updates, and each major opens its own PR; majors only by ADR | 3×2=6 |
+| A compromised package: a build one can alter the published pages, a deploy one (Wrangler's 136) can take the Cloudflare token | 5×2=10 | Lockfiles; `npm ci --ignore-scripts`; the build job holds no secrets; Wrangler has its own lockfile and gets the token in one step, scoped to Workers on this account; `check-no-js` and the CSP limit what altered pages can run | 4×1=4 |
 | Windows CI breaks: six native binary families (Astro's Rust compiler, rolldown, satteri, sharp, lightningcss), path separators, line endings | 4×2=8 | Windows, macOS and Linux CI matrix from the first commit; Node pinned; `.gitattributes`; the kill rule bounds the impact | 4×2=8, impact capped at one day |
 | Agents write pre-v7 Astro: v7 made the Rust compiler the only one (invalid HTML now errors), Satteri the default Markdown processor and `astro/zod` the Zod import | 3×4=12 | AGENTS.md rule: query Context7 before writing Astro code; `astro check` in CI | 3×2=6 |
 | Synced docs written for GitHub render wrong: relative `.md` links, raw HTML | 3×3=9 | A link check in CI; ADR-005 sync PRs are reviewed; fallback `@astrojs/markdown-remark` | 3×2=6 |
 | Zero-JS drifts: an agent adds a script, an integration, a client directive or an inline handler | 2×3=6 | CI check on the built HTML: only the allowed script sources, no inline scripts or `on*` handlers, no `javascript:` URLs, no `.js` outside `/pagefind/`; a planted fixture must fail it | 2×1=2 |
 
-Overall: highest score 12 inherent, 8 residual. Chance of an impact-4+ event (Windows CI) is about 20–40% inherent and residual. The kill rule limits its cost to one working day. Avoiding Astro means giving up build-time checks on product facts and typed components, the two criteria weighted 20.
+Overall: highest score 12 inherent, 8 residual. Chance of an impact-4+ event is about 20–40% inherent and residual, nearly all of it Windows CI, whose cost the kill rule limits to one working day. Avoiding Astro means giving up build-time checks on product facts and typed components, the two criteria weighted 20.
 
 Consequences:
 - **Good:** product facts are checked at build; one mainstream toolchain for agents; Pagefind and fonts integrate through npm.
 - **Bad:** the largest dependency tree of the four; Astro majors need migration work, likely an ADR a year.
-- **Theme toggle:** a toggle that persists across pages needs a script, which ADR-008 forbids. Mode follows the OS with no toggle (ADR-006).
+- **Theme toggle:** it needs a script, allowed as `/site.js` since 2026-12-22 (ADR-009). Without it the mode follows the OS.
 
 Kill rule: if within one working day of the scaffold, `astro check`, `astro build`, Pagefind and the zero-JS check are not green on all three operating systems, with one Zod-validated collection entry, one synced Markdown page and the three fonts, switch to Eleventy. Standing rule: two or more CI failures in 30 days whose fix lands in Astro or its native dependencies reopen this ADR.
 
