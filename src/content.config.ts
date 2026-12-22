@@ -28,6 +28,8 @@ const products = defineCollection({
     lead: z.string(),
     /** Fact list in the band: label and value. */
     facts: z.array(z.object({ label: z.string(), value: z.string() })),
+    /** Opening line of "Why this one", when the copy file has one. */
+    whyIntro: z.string().optional(),
     why: z.array(z.object({ title: z.string(), text: z.string(), tags: z.array(slug).default([]) })),
     /** Short list of planned features, for tools that are not released. */
     planned: z.array(z.string()).optional(),

@@ -18,10 +18,11 @@
     { "label": "Needs", "value": "Claude Code, installed and logged in" },
     { "label": "License", "value": "Free, MIT" }
   ],
+  "whyIntro": "Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain.",
   "why": [
     {
       "title": "Works on the vault, not a folder",
-      "text": "Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain. Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property, heading or folder, read and set properties, read the active note, open a note.",
+      "text": "Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property, heading or folder, read and set properties, read the active note, open a note.",
       "tags": ["agent-panel"]
     },
     {
@@ -31,7 +32,7 @@
     },
     {
       "title": "A conversation you can read later",
-      "text": "Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault's plugin folder.",
+      "text": "Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault.",
       "tags": ["agent-panel"]
     },
     {
@@ -69,7 +70,7 @@
       { "ifYou": "only use Codex", "pick": "**Codex Panel** is built around it, with good rate-limit and spend meters." },
       { "ifYou": "want semantic search over the vault", "pick": "**Smart Connections**, **Copilot** or **Companion for Claude**. This plugin has none." }
     ],
-    "note": "The comparison is dated, with download counts, in COMPARISON.md in the repository."
+    "note": "The comparison is dated, with download counts, in COMPARISON.md in the repo."
   },
   "install": {
     "lead": "Install it from Obsidian's Community plugins, with BRAT, or from source.",

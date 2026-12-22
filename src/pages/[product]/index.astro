@@ -44,6 +44,7 @@ const slug = p.slug;
 
     <section class="wrap sec" aria-labelledby="why-title">
       <h2 id="why-title">Why this one</h2>
+      {p.whyIntro && <p class="intro">{p.whyIntro}</p>}
       <ArgumentList items={p.why} />
       {slug === 'agent-panel' && <PermissionCard />}
     </section>
