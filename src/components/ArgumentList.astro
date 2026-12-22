@@ -10,7 +10,7 @@ interface Props {
 const { items, level: Level = 'h3' } = Astro.props;
 ---
 
-<ul class="args">
+<ul class="args" role="list">
   {
     items.map((a) => (
       <li class="arg">

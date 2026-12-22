@@ -5,7 +5,7 @@ import { getProducts } from '../lib/products';
 const products = await getProducts();
 ---
 
-<ul class="idx">
+<ul class="idx" role="list">
   {
     products.map((p) => (
       <li class={`row flavor-${p.slug}`}>

@@ -31,7 +31,7 @@ const shortName = p.name.replace(/^Gummy /, '');
       <h2 id="steps-title" class="vh">Steps for {shortName}</h2>
       {
         p.install.steps.length > 0 ? (
-          <ol class="steps">
+          <ol class="steps" role="list">
             {
               p.install.steps.map((s, i) => (
                 <li class="step">
