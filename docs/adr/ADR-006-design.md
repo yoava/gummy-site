@@ -39,7 +39,7 @@ Rules:
 - **Meaning:** product colors identify products and never mean success, warning or danger.
 - **Approval:** the home page, one product page and one install page are mocked up in light and dark, and approved before the rest is built.
 
-Page layout: Site A, "Calm editorial" (owner, 2026-12-20). Big Fraunces headlines, one argument column, tools as a quiet index, and UI sketches as figures beside the claims. The board, `docs/design/site-a-board.html`, mocks up home, the Stack Guru overview and install pages in light and dark, which meets the approval rule. It sets layout and hierarchy, not production markup. Copy comes word for word from `docs/design/copy-and-facts.md` (Why Gummy copy A). Slots with no checked copy show a dashed "no checked copy yet". Every page carries the footer disclaimer.
+Page layout: Site A, "Calm editorial" (owner, 2026-12-20). Big Fraunces headlines, one argument column, tools as a quiet index, and UI sketches as figures beside the claims. The board, `docs/design/site-a-board.html`, mocks up home, the Stack Guru overview and install pages in light and dark, which meets the approval rule. It sets layout and hierarchy, not production markup. Copy comes word for word from `docs/design/copy-and-facts.md` (Why Gummy copy A). Slots with no checked copy show a dashed "no checked copy yet" (changed 2026-12-22: page sections without checked copy are left out; the dashed tabs stay). Every page carries the footer disclaimer.
 
 Where the board and the rules above differ, the board wins for layout: the built-in claims sit in the argument column on the page background, not on a licorice band.
 

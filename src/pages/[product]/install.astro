@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro';
 import ProductBar from '../../components/ProductBar.astro';
 import CodeBlock from '../../components/CodeBlock.astro';
 import Facts from '../../components/Facts.astro';
-import Slot from '../../components/Slot.astro';
 import { getProducts } from '../../lib/products';
 import { inline } from '../../lib/inline';
 import { breadcrumbs, installSummary } from '../../lib/meta';
@@ -53,7 +52,6 @@ const shortName = p.name.replace(/^Gummy /, '');
             <p class="stt now">
               <i aria-hidden="true" /><span>{p.status}</span>
             </p>
-            <div class="slots one"><Slot title="Steps" level="h3" /></div>
           </>
         )
       }

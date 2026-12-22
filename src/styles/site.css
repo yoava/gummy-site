@@ -883,26 +883,11 @@ h2 + .sub {
   color: var(--muted);
 }
 
-/* Slots with no checked copy yet: dashed, unlinked */
+/* Two short sections side by side (About, Privacy, Accessibility) */
 .slots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem;
-}
-.slot h2,
-.slot h3 {
-  margin-bottom: 1rem;
-  font-size: clamp(1.75rem, 1.5rem + 1.1vw, 2.25rem);
-}
-.dash {
-  display: flex;
-  align-items: flex-end;
-  min-height: 8rem;
-  padding: 1.375rem 1.5rem;
-  border: 1.5px dashed var(--control);
-  border-radius: 14px;
-  font-size: 0.94rem;
-  color: var(--muted);
 }
 
 /* Stack Guru window: static sample, bleeds to the right edge of the screen */
@@ -1284,10 +1269,6 @@ h2 + .sub {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
-}
-.slots.one {
-  grid-template-columns: minmax(0, 45rem);
-  margin-top: 3rem;
 }
 
 /* Plain pages: About, Search, 404 */

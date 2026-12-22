@@ -6,7 +6,6 @@ import ProductTag from '../../components/ProductTag.astro';
 import PermissionCard from '../../components/PermissionCard.astro';
 import StackWindow from '../../components/StackWindow.astro';
 import Facts from '../../components/Facts.astro';
-import Slot from '../../components/Slot.astro';
 import { getProducts, REPO_PENDING } from '../../lib/products';
 import { inline } from '../../lib/inline';
 import { breadcrumbs, productNode } from '../../lib/meta';
@@ -109,7 +108,7 @@ const claims = p.why.filter((a) => a !== cardClaim);
     }
 
     {
-      p.runs ? (
+      p.runs && (
         <section class="wrap sec" aria-labelledby="runs-title">
           <h2 id="runs-title">Where it runs</h2>
           <ul class="args" role="list">
@@ -123,21 +122,8 @@ const claims = p.why.filter((a) => a !== cardClaim);
             }
           </ul>
         </section>
-      ) : (
-        !released && (
-          <section class="wrap sec">
-            <div class="slots"><Slot title="Where it runs" /></div>
-          </section>
-        )
       )
     }
-
-    <section class="wrap sec">
-      <div class="slots">
-        {!p.alternatives && <Slot title="Alternatives" />}
-        <Slot title="Vision" />
-      </div>
-    </section>
 
     {p.trademark && <section class="wrap"><p class="trade">{p.trademark}</p></section>}
   </div>
