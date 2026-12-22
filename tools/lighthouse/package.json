@@ -1,0 +1,10 @@
+{
+  "name": "gummy-site-lighthouse",
+  "private": true,
+  "type": "module",
+  "description": "Lighthouse for the pre-deploy and live score runs only; kept out of the root package.json (ADR-017).",
+  "dependencies": {
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1"
+  }
+}

@@ -16,8 +16,11 @@
     "theme-css": "node scripts/theme-css.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "check:html": "html-validate \"dist/**/*.html\"",
+    "check:browsers": "node scripts/check-browsers.mjs",
     "check:external": "node scripts/check-links.mjs --external",
-    "ci": "npm run check && npm run check:contrast && npm run build && npm run check:links && npm run check:js && npm run test"
+    "ci": "npm run check && npm run check:contrast && npm run build && npm run check:links && npm run check:site && npm run check:html && npm run check:js && npm run test"
   },
   "dependencies": {
     "@astrojs/check": "0.9.12",
@@ -30,6 +33,7 @@
   },
   "devDependencies": {
     "axe-core": "4.14.1",
+    "html-validate": "11.30.0",
     "parse5": "8.1.1",
     "playwright-core": "1.66.1"
   }

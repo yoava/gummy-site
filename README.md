@@ -11,7 +11,9 @@ npm ci --ignore-scripts
 npm run ci
 ```
 
-`npm run ci` type-checks, builds, indexes search, and runs the checks: no client JavaScript beyond Pagefind and the analytics beacon, every internal link resolves, every text and background pair meets WCAG AA from the brand kit's contrast table, and the unit tests. CI also runs an axe-core accessibility check on every page in light and dark mode (`npm run check:a11y`, needs Google Chrome) and checks commit messages on pull requests.
+`npm run ci` type-checks, builds, indexes search, and runs the checks: no client JavaScript beyond Pagefind and the analytics beacon, every internal link resolves, every text and background pair meets WCAG AA from the brand kit's contrast table, page metadata, crawler files and first-visit weight, valid HTML, and the unit tests. CI also runs an axe-core accessibility check on every page in light and dark mode (`npm run check:a11y`, needs Google Chrome) and checks commit messages on pull requests.
+
+`npm run check:browsers` runs the built site in Chromium, Firefox and WebKit (first `npx --no-install playwright-core install`). `node tools/lighthouse/run.mjs` scores key pages with Lighthouse (first `npm ci --ignore-scripts --prefix tools/lighthouse`); add `--origin https://gummy.page` for the live site.
 
 ## Deploy
 

@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { BUDGET, gluedWords, overBudget, ORIGIN, pageProblems, pngSize, privateRepos, readPage, sameSet } from './check-site.mjs';
+
+const d = 'A description that is long enough to be useful in a search result, and no longer.';
+const good = (over = {}) => {
+  const o = { title: 'T', desc: d, canonical: `${ORIGIN}/a/`, ld: '{"@graph":[{"@type":"Organization"},{"@type":"WebSite"}]}', h1: '<h1>x</h1>', ...over };
+  return readPage(`<!doctype html><html lang="en"><head><title>${o.title}</title><meta name="viewport" content="w">
+<meta name="description" content="${o.desc}"><link rel="canonical" href="${o.canonical}">
+<meta property="og:url" content="${ORIGIN}/a/"><meta property="og:title" content="${o.title}"><meta property="og:description" content="${o.desc}">
+<meta property="og:type" content="website"><meta property="og:image" content="${ORIGIN}/og/a.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${o.ld}</script></head><body>${o.h1}<svg><title>icon</title></svg></body></html>`);
+};
+
+test('a complete page passes, and an svg title is not the page title', () => assert.deepEqual(pageProblems('/a/', good()), []));
+
+test('each broken field is reported', () => {
+  const one = (over, re) => {
+    const p = pageProblems('/a/', good(over));
+    assert.equal(p.length, 1, p.join('\n'));
+    assert.match(p[0], re);
+  };
+  one({ title: 'x'.repeat(61) }, /title is 61/);
+  one({ desc: 'short' }, /description is 5/);
+  one({ canonical: `${ORIGIN}/b/` }, /canonical/);
+  one({ ld: '{' }, /does not parse/);
+  one({ ld: '{"@graph":[{"@type":"Organization"},{"@type":"WebSite","aggregateRating":1}]}' }, /ratings/);
+  one({ h1: '' }, /0 h1/);
+});
+
+test('an unlisted page must be noindex without a canonical', () => {
+  assert.deepEqual(pageProblems('/search/', good()), ['/search/ should be noindex', '/search/ is noindex but has a canonical link']);
+});
+
+test('gluedWords finds a lost space on either side of a tag', () => {
+  assert.deepEqual(gluedWords('<p>under<a href="/">its policy</a>.</p>'), ['underits policy']);
+  assert.deepEqual(gluedWords('<p>the <code>a</code>file, <a href="/">x</a>, <code>id</code>s (<a href="/">y</a>)</p>'), ['afile,']);
+});
+
+test('privateRepos names a private repository and not a public one', () => {
+  const products = [{ repo: 'https://github.com/o/a', repoPublic: false }, { repo: 'https://github.com/o/b', repoPublic: true }];
+  assert.deepEqual(privateRepos('see https://github.com/o/a and https://github.com/o/b', products), ['https://github.com/o/a']);
+});
+
+test('sameSet finds missing, extra and repeated entries', () => {
+  assert.equal(sameSet('s', ['a', 'c', 'c'], ['a', 'b']).length, 4);
+  assert.deepEqual(sameSet('s', ['b', 'a'], ['a', 'b']), []);
+});
+
+test('budgets and PNG size', () => {
+  assert.deepEqual(overBudget({ fonts: BUDGET.fonts, css: 0 }), []);
+  assert.match(overBudget({ fonts: BUDGET.fonts + 1 })[0], /fonts weigh/);
+  assert.equal(pngSize(Buffer.alloc(24)), null);
+});

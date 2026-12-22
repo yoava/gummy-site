@@ -35,6 +35,12 @@ jobs:
       - run: npm run ci
       - run: node scripts/check-a11y.mjs
         if: runner.os == 'Linux'
+      - run: npm audit --audit-level=high
+        if: runner.os == 'Linux'
+      - run: npx --no-install playwright-core install --with-deps chromium firefox webkit
+        if: runner.os == 'Linux'
+      - run: npm run check:browsers
+        if: runner.os == 'Linux'
 
   commits:
     name: commits
