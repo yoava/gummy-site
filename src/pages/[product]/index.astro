@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductBar from '../../components/ProductBar.astro';
 import ArgumentList from '../../components/ArgumentList.astro';
+import ProductTag from '../../components/ProductTag.astro';
 import PermissionCard from '../../components/PermissionCard.astro';
 import StackWindow from '../../components/StackWindow.astro';
 import Facts from '../../components/Facts.astro';
@@ -17,6 +18,12 @@ export async function getStaticPaths() {
 const { product: p } = Astro.props;
 const released = p.stage === 'released';
 const slug = p.slug;
+
+// Agent Panel shows its permission card beside the claim about it, the other claims below.
+const CARD_CLAIM = 'Edits are cards you answer';
+const cardClaim = slug === 'agent-panel' ? p.why.find((a) => a.title === CARD_CLAIM) : undefined;
+if (slug === 'agent-panel' && !cardClaim) throw new Error(`agent-panel: no claim titled "${CARD_CLAIM}"`);
+const claims = p.why.filter((a) => a !== cardClaim);
 ---
 
 <Base title={`${p.name}: overview · Gummy`} description={p.lead.replace(/`/g, '')} searchTitle={p.name}>
@@ -45,8 +52,30 @@ const slug = p.slug;
     <section class="wrap sec" aria-labelledby="why-title">
       <h2 id="why-title">Why this one</h2>
       {p.whyIntro && <p class="intro">{p.whyIntro}</p>}
-      <ArgumentList items={p.why} />
-      {slug === 'agent-panel' && <PermissionCard />}
+      {
+        cardClaim ? (
+          <>
+            <div class="focus">
+              <div>
+                <h3 class="at">{cardClaim.title}</h3>
+                <p>{cardClaim.text}</p>
+              </div>
+              <PermissionCard />
+            </div>
+            <ul class="claims two" role="list">
+              {claims.map((a) => (
+                <li>
+                  <h3 class="at">{a.title}</h3>
+                  <p>{a.text}</p>
+                  {a.tags.length > 1 && <div class="tags">{a.tags.map((t) => <ProductTag slug={t} />)}</div>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <ArgumentList items={p.why} />
+        )
+      }
     </section>
 
     {
@@ -56,6 +85,26 @@ const slug = p.slug;
           <ul class="list">{p.planned.map((t) => <li>{t}</li>)}</ul>
         </section>
       )
+    }
+
+    {
+      p.alternatives ? (
+        <section class="wrap sec" aria-labelledby="alt-title">
+          <h2 id="alt-title">When another plugin fits better</h2>
+          <p class="intro">{p.alternatives.intro}</p>
+          <div class="table-scroll">
+            <table class="alt">
+              <thead>
+                <tr><th scope="col">If you…</th><th scope="col">Pick</th></tr>
+              </thead>
+              <tbody>
+                {p.alternatives.rows.map((r) => <tr><th scope="row">{r.ifYou}</th><td set:html={inline(r.pick)} /></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="small">{p.alternatives.note}</p>
+        </section>
+      ) : null
     }
 
     {
@@ -80,26 +129,6 @@ const slug = p.slug;
           </section>
         )
       )
-    }
-
-    {
-      p.alternatives ? (
-        <section class="wrap sec" aria-labelledby="alt-title">
-          <h2 id="alt-title">When another plugin fits better</h2>
-          <p class="intro">{p.alternatives.intro}</p>
-          <div class="table-scroll">
-            <table class="alt">
-              <thead>
-                <tr><th scope="col">If you…</th><th scope="col">Pick</th></tr>
-              </thead>
-              <tbody>
-                {p.alternatives.rows.map((r) => <tr><th scope="row">{r.ifYou}</th><td set:html={inline(r.pick)} /></tr>)}
-              </tbody>
-            </table>
-          </div>
-          <p class="small">{p.alternatives.note}</p>
-        </section>
-      ) : null
     }
 
     <section class="wrap sec">
