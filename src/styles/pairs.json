@@ -63,34 +63,6 @@
     "use": "text"
   },
   {
-    "id": "light: on-fill on family-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--family-fill",
-    "use": "text"
-  },
-  {
-    "id": "light: family-text on page",
-    "mode": "light",
-    "fg": "--family-text",
-    "bg": "--page",
-    "use": "text"
-  },
-  {
-    "id": "light: family-text on surface",
-    "mode": "light",
-    "fg": "--family-text",
-    "bg": "--surface",
-    "use": "text"
-  },
-  {
-    "id": "light: on-fill on agent-buddy-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--agent-buddy-fill",
-    "use": "text"
-  },
-  {
     "id": "light: text on agent-buddy-band",
     "mode": "light",
     "fg": "--text",
@@ -116,13 +88,6 @@
     "mode": "light",
     "fg": "--agent-buddy-text",
     "bg": "--agent-buddy-band",
-    "use": "text"
-  },
-  {
-    "id": "light: on-fill on agent-panel-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--agent-panel-fill",
     "use": "text"
   },
   {
@@ -154,13 +119,6 @@
     "use": "text"
   },
   {
-    "id": "light: on-fill on vault-mcp-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--vault-mcp-fill",
-    "use": "text"
-  },
-  {
     "id": "light: vault-mcp-text on page",
     "mode": "light",
     "fg": "--vault-mcp-text",
@@ -175,13 +133,6 @@
     "use": "text"
   },
   {
-    "id": "light: on-fill on asdlc-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--asdlc-fill",
-    "use": "text"
-  },
-  {
     "id": "light: asdlc-text on page",
     "mode": "light",
     "fg": "--asdlc-text",
@@ -193,13 +144,6 @@
     "mode": "light",
     "fg": "--asdlc-text",
     "bg": "--surface",
-    "use": "text"
-  },
-  {
-    "id": "light: on-fill on stack-guru-fill",
-    "mode": "light",
-    "fg": "--on-fill",
-    "bg": "--stack-guru-fill",
     "use": "text"
   },
   {
@@ -294,34 +238,6 @@
     "use": "text"
   },
   {
-    "id": "dark: on-fill on family-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--family-fill",
-    "use": "text"
-  },
-  {
-    "id": "dark: family-text on page",
-    "mode": "dark",
-    "fg": "--family-text",
-    "bg": "--page",
-    "use": "text"
-  },
-  {
-    "id": "dark: family-text on surface",
-    "mode": "dark",
-    "fg": "--family-text",
-    "bg": "--surface",
-    "use": "text"
-  },
-  {
-    "id": "dark: on-fill on agent-buddy-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--agent-buddy-fill",
-    "use": "text"
-  },
-  {
     "id": "dark: text on agent-buddy-band",
     "mode": "dark",
     "fg": "--text",
@@ -347,13 +263,6 @@
     "mode": "dark",
     "fg": "--agent-buddy-text",
     "bg": "--agent-buddy-band",
-    "use": "text"
-  },
-  {
-    "id": "dark: on-fill on agent-panel-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--agent-panel-fill",
     "use": "text"
   },
   {
@@ -385,13 +294,6 @@
     "use": "text"
   },
   {
-    "id": "dark: on-fill on vault-mcp-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--vault-mcp-fill",
-    "use": "text"
-  },
-  {
     "id": "dark: vault-mcp-text on page",
     "mode": "dark",
     "fg": "--vault-mcp-text",
@@ -406,13 +308,6 @@
     "use": "text"
   },
   {
-    "id": "dark: on-fill on asdlc-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--asdlc-fill",
-    "use": "text"
-  },
-  {
     "id": "dark: asdlc-text on page",
     "mode": "dark",
     "fg": "--asdlc-text",
@@ -424,13 +319,6 @@
     "mode": "dark",
     "fg": "--asdlc-text",
     "bg": "--surface",
-    "use": "text"
-  },
-  {
-    "id": "dark: on-fill on stack-guru-fill",
-    "mode": "dark",
-    "fg": "--on-fill",
-    "bg": "--stack-guru-fill",
     "use": "text"
   },
   {

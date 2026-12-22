@@ -39,7 +39,7 @@ test('dark mode overrides light tokens', () => {
 });
 
 test('a pair missing from contrast.csv fails', () => {
-  const pairs = [{ id: 'x', mode: 'dark', fg: '--muted', bg: '--family-fill', use: 'text' }];
+  const pairs = [{ id: 'x', mode: 'dark', fg: '--muted', bg: '--agent-panel-fill', use: 'text' }];
   const failures = checkPairs({ ...real, pairs });
   assert.equal(failures.length, 1);
   assert.match(failures[0], /not in contrast\.csv/);
