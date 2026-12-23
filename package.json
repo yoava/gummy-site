@@ -20,6 +20,7 @@
     "check:html": "html-validate \"dist/**/*.html\"",
     "check:browsers": "node scripts/check-browsers.mjs",
     "check:external": "node scripts/check-links.mjs --external",
+    "check:releases": "node scripts/check-releases.mjs",
     "ci": "npm run check && npm run check:contrast && npm run build && npm run check:links && npm run check:site && npm run check:html && npm run check:js && npm run test"
   },
   "dependencies": {
