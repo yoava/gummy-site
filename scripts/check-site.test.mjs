@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BUDGET, gluedWords, overBudget, ORIGIN, pageProblems, pngSize, privateRepos, readPage, sameSet } from './check-site.mjs';
+import { BUDGET, gluedWords, overBudget, ORIGIN, pageProblems, placeholders, pngSize, privateRepos, readPage, sameSet, shown } from './check-site.mjs';
 
 const d = 'A description that is long enough to be useful in a search result, and no longer.';
 const good = (over = {}) => {
@@ -40,6 +40,15 @@ test('gluedWords finds a lost space on either side of a tag', () => {
 test('privateRepos names a private repository and not a public one', () => {
   const products = [{ repo: 'https://github.com/o/a', repoPublic: false }, { repo: 'https://github.com/o/b', repoPublic: true }];
   assert.deepEqual(privateRepos('see https://github.com/o/a and https://github.com/o/b', products), ['https://github.com/o/a']);
+});
+
+test('placeholders finds values to fill in, not the ones meant for the reader', () => {
+  const found = (html) => placeholders(shown(html));
+  assert.deepEqual(found('<p>Get it: &lt;STORE URL>.</p>'), ['<STORE URL>']);
+  assert.deepEqual(found('<meta name="description" content="At &lt;STORE_URL>">'), ['<STORE_URL>']);
+  assert.deepEqual(found('<a href="&lt;URL>">x</a>'), ['<URL>']);
+  assert.deepEqual(found('<script type="application/ld+json">{"url":"\\u003cURL>"}</script>'), ['<URL>']);
+  assert.deepEqual(found('<P>Run <code>x -- &lt;printed command></code> in <code>&lt;vault>/a</code></P>'), []);
 });
 
 test('sameSet finds missing, extra and repeated entries', () => {
