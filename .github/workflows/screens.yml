@@ -1,0 +1,46 @@
+name: Screens
+
+# What a pull request does to the look of the site (ADR-018): builds its base and its merge result, compares
+# screenshots, and keeps the pictures. News for the reviewer, not a gate. No secrets, so forks can run it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  screens:
+    name: screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: after
+          fetch-depth: 2
+          persist-credentials: false
+      # The merge commit's first parent, not base.sha: that can be older, and main's own changes would show.
+      - run: git -C after worktree add --detach ../before HEAD^1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: after/.node-version
+          cache: npm
+          cache-dependency-path: "*/package-lock.json"
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: before
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: after
+      - run: node after/scripts/compare-shots.mjs before/dist after/dist screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screens
+          path: screens
+          if-no-files-found: ignore
+          retention-days: 7
