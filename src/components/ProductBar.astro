@@ -4,13 +4,13 @@ import type { Product } from '../lib/products';
 
 interface Props {
   product: Product;
-  current: 'overview' | 'install';
+  current: 'overview' | 'install' | 'changelog';
 }
 const { product, current } = Astro.props;
 const base = `/${product.slug}/`;
 const shortName = product.name.replace(/^Gummy /, '');
-// Use, Docs and Changelog have no checked copy yet: dashed and not linked.
-const slots = ['Use', 'Docs', 'Changelog'];
+// Pages with no checked copy yet: dashed and not linked.
+const slots = ['Use', 'Docs', ...(product.changelogPage ? [] : ['Changelog'])];
 ---
 
 <div class={`flavor-${product.slug}`}>
@@ -25,6 +25,7 @@ const slots = ['Use', 'Docs', 'Changelog'];
         <a href={base} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a>
         <a href={`${base}install/`} aria-current={current === 'install' ? 'page' : undefined}>Install</a>
         {slots.map((s) => <span>{s}<span class="vh"> (no checked copy yet)</span></span>)}
+        {product.changelogPage && <a href={`${base}changelog/`} aria-current={current === 'changelog' ? 'page' : undefined}>Changelog</a>}
       </nav>
     </div>
   </div>

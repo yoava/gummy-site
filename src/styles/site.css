@@ -1327,3 +1327,52 @@ h2 + .sub {
   margin-top: 2rem;
   color: var(--muted);
 }
+
+/* Changelog: Markdown copied from the tool's repository */
+.page .lead a {
+  color: inherit;
+}
+.releases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+.releases a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+.changelog {
+  overflow-wrap: break-word;
+}
+.changelog > :is(p, ul, ol, pre) {
+  max-width: 45rem;
+  margin-top: 1rem;
+}
+.changelog h2 {
+  margin-top: clamp(3rem, 7vw, 4.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  font-size: clamp(1.75rem, 1.5rem + 1.1vw, 2.25rem);
+}
+.changelog h3 {
+  margin-top: 2rem;
+  font-size: 1.375rem;
+}
+.changelog :is(p, li) {
+  line-height: 1.65;
+}
+.changelog :is(ul, ol) {
+  padding-left: 1.25rem;
+}
+.changelog ul {
+  list-style: disc;
+}
+.changelog li {
+  margin-top: 0.75rem;
+}
+.changelog code {
+  overflow-wrap: anywhere;
+}
