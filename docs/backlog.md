@@ -10,6 +10,5 @@ Highest first.
    4. First run of `deploy.yml`. If only `verify` fails, re-run that job alone: it needs no approval. Until it has passed, the owner deploys with `wrangler deploy` from a clean clone. Then change the Deploys rule in `AGENTS.md`: the workflow has no fast path.
 3. After launch: the full scope (ADR-011). Docs, use and changelog pages come through reviewed sync PRs (ADR-005), plus `/together/`.
 4. After launch: self-hosted Umami for events (ADR-008's planned follow-up). Done when install clicks, copied commands, outbound GitHub links and UTM tags show in its dashboard, behind Cloudflare Access.
-5. After public: screenshot comparison in CI, with baselines from the CI image. `check:browsers --shots` already takes the pictures.
-6. When svgo asks for `css-select` 7 or later: drop the three `overrides` in `package.json`.
-7. When `astro check` accepts TypeScript 7, or `@astrojs/ts-content-mapper` is no longer experimental: move to TypeScript 7 and drop its `ignore` in `.github/dependabot.yml`.
+5. When svgo asks for `css-select` 7 or later: drop the three `overrides` in `package.json`.
+6. When `astro check` accepts TypeScript 7, or `@astrojs/ts-content-mapper` is no longer experimental: move to TypeScript 7 and drop its `ignore` in `.github/dependabot.yml`.
