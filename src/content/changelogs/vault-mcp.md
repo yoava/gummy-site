@@ -1,0 +1,183 @@
+---
+version: 0.4.0
+commit: 82679114be290e92c5a00e47983c0ab0fd8b8e61
+source: https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/CHANGELOG.md
+older: false
+---
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [SemVer](https://semver.org/). Releases 0.1.0 and 0.2.0 are
+described in their
+[GitHub releases](https://github.com/yoava/gummy-vault-mcp/releases).
+
+## 0.4.0
+
+General availability on Linux and on Windows through WSL 2. Breaking
+changes are marked, each with its migration.
+
+### Security
+
+- Writes under git-crypt (breaking for a vault under git-crypt without
+  the setting). `create`, `edit` and `move` refuse to put content at a
+  path a `filter=git-crypt` or `filter=git-crypt-<key>` attribute covers
+  unless the vault's repository sets that filter's `required` to true.
+  Without it, a failed git-crypt filter lets a later commit store the
+  note in clear text. A write is also refused while coverage is unknown:
+  a vault inside a repository where `git` is missing or fails, or a
+  vault outside any repository whose `.gitattributes` names git-crypt.
+  A vault with no `.git` entry from its root up is in no repository:
+  git is not run and writes need no `git`. Reads and uncovered paths
+  are unchanged. Migration: in the vault's repository run
+  `git config filter.git-crypt.required true` (for a named key,
+  `git config filter.git-crypt-<key>.required true`), and keep `git` on
+  the server's `PATH` when the vault is in a repository; no restart is
+  needed.
+- **Breaking.** Socket group. A socket whose mode gives its group access
+  (such as `0o660`) takes its folder's group under a setgid folder and the
+  server's group otherwise, and nothing checked which group that was: a
+  folder with a broad group (such as `users`) let every member connect. The
+  new key `http.socketGroup` (a group name, resolved with `getent group`, or
+  a numeric gid) names the group the socket must get. A start refuses a
+  socket mode with any group bit and no `http.socketGroup`; a name that does
+  not resolve; a socket that would get another group, before the bind; and a
+  socket that got another group, which it closes and removes. `dry-run`,
+  `explain` and `audit` refuse alike; `diff` and `migrate-config` warn only of
+  a mode that gives the group access with no `http.socketGroup`. The
+  key is optional with `0o600` (checked when set) and an error with `host`
+  and `port`.
+  Migration: add `socketGroup: <group>` (for the runbook's setup,
+  `socketGroup: cloudflared`) wherever `http.socketMode` gives the group a
+  bit, or set `socketMode: 0o600`. If the start then names another group,
+  make the socket folder `2750 <user> <group>` (setgid).
+- Moves and deletes out of git-crypt coverage (breaking for a vault
+  under git-crypt whose `.trash/` is neither covered nor ignored).
+  `move` refuses to take a file a git-crypt attribute covers to a path
+  none covers, and `delete` refuses to trash one unless its
+  `.trash/<UTC time>-<random>/<path>` destination is covered or ignored
+  by git; a later commit would store the note in clear text. Every file
+  of a moved or deleted folder is judged, and unknown coverage at either
+  end refuses. Uncovered notes, and vaults without git-crypt or outside
+  a repository, are unchanged. A covered trash path needs its filter's
+  `required` setting, like any covered path content lands at. A
+  covered note is also refused a destination, trash included, under a
+  different git-crypt key. Inside a repository a delete now needs
+  `git` to answer, and a delete in a nested repository is refused.
+  Migration: add
+  `.trash/** filter=git-crypt diff=git-crypt` to the `.gitattributes` at
+  the vault root, or `.trash/` to `.gitignore` (with more than one
+  git-crypt key, use `.gitignore` only); to take one note out of
+  coverage, change `.gitattributes` first or move it outside the server.
+
+### Changed (breaking)
+
+- Start refusals, each before any audit file, key or accepted state is
+  created. `serve`, `dry-run`, `explain` and `audit` exit 1 on a platform
+  other than Linux, macOS and Windows (FreeBSD, for example); an
+  `audit.file` folder or link on its path owned by another user (root
+  allowed) or writable by group or other without the sticky bit; the
+  configuration, `--prev-config`, `audit.file`, `audit.keyFile` or the
+  accepted state file coinciding; a path in the configuration that is not
+  absolute (the configuration filename on the command line may be relative); and `..`
+  after a folder that does not exist. `dry-run` with `writes: true` now
+  refuses without a GNU `mv`, as `serve` does, and `serve` checks `mv`
+  before it creates the audit log or key.
+  Files that exist are compared by device and inode too, so a hard link or
+  another spelling of one file on a case-insensitive volume counts as the
+  same file; files not created yet are compared by spelling only.
+  Migration: move an audit log out of `/var/log` (stock Ubuntu has it
+  `root:syslog` 0775; use `/var/lib/<name>`, or `StateDirectory=` under
+  systemd) and never `chmod go-w /var/log`, which breaks rsyslog; `chmod
+  go-w` any other folder above the log; give each file its own path; fix a
+  configuration others could write by replacing it (new file, mode 600,
+  `mv` over the old), not by `chmod` alone.
+- Request targets and paths. A request target holding `#` answers 404 once the origin and
+  authentication checks pass, and
+  an `http.paths` entry over 256 characters refuses the start.
+  Migration: shorten the entry; clients never send `#` in a target.
+- Socket folder. A start refuses an `http.socket` whose folder, or any folder
+  or link on its path, is owned by another user (root allowed) or writable by
+  group or other (a sticky folder above the socket's own excepted), such as a
+  folder created under umask 002 or `/tmp` itself. The socket is created at
+  `http.socketMode` in the real folder judged; no `chmod` follows the bind.
+  Migration: `chmod go-w` the socket's folder, or move the socket into a
+  folder only the server's user may write, such as `2750 <user> cloudflared`
+  (setgid) from the runbook. A start also refuses a socket folder that does
+  not exist (create it with a tmpfiles.d line before the start; `RuntimeDirectory=`
+  only in a system unit, since a user unit's lands in `/run/user/<uid>`), and a socket inside the vault
+  root, where callers could list it.
+
+### Changed
+
+- PDF upload check. The number after the last `startxref` is read as PDF.js
+  reads it, so a comment before the offset counts as no offset and the file
+  passes only if a reader's rebuilt table is safe to trust (as for any
+  unreadable offset).
+- Upload checks, on every write route (content, bytes, edit, move) and on
+  the svg parts of Office files. Inline `data:` URLs keep passing by type, as
+  in 0.3.0 (`image/*`, `font/*`, `audio/*`, `video/*`, `application/font*`,
+  `application/x-font*`, in css and in attributes). Newly refused: a data
+  URL with a fragment (`#`, which loads a resource document), data on
+  `use`, data on a `link` whose `rel` is not icon, shortcut icon or
+  apple-touch-icon, data after `@import`, and `+xml` subtypes other than
+  `image/svg+xml`. Checked in `href`, `xlink:href`, `src` and the other
+  loading attributes, and in css (`url()`, in `style` elements and
+  attributes and in presentation attributes such as `filter` and `mask`).
+  A raw `#` inside an inline svg in a data URL (`<svg fill='#fff'/>`) counts
+  as a fragment and refuses: encode it as `%23`. The fragment rule holds
+  everywhere, so an anchor to a `data:` URL with `#`, or prose such as
+  `(data: see #3)`, refuses too. A `<meta
+  http-equiv>` naming anything but content-type, content-language,
+  x-ua-compatible or content-security-policy is refused. The markup check
+  also covers the shtml, shtm, xhtm, xsl, xslt, rss, atom, rdf, mml, mathml,
+  xbl and xul extensions and the `text/xsl`, `text/x-server-parsed-html`,
+  `text/xml-external-parsed-entity`, `application/xml-external-parsed-entity`,
+  `multipart/related` and `message/rfc822` media types; mht and mhtml are
+  never writable.
+
+## 0.3.0
+
+Breaking changes are marked, each with its migration.
+
+### Changed (breaking)
+
+- Start refusals. `serve`, `dry-run`, `explain`, `audit` and `--prev-config`
+  refuse a configuration file not owned by the server's user or writable by
+  group or other; a configuration whose last component is a symbolic link; a
+  folder or link on the path to the configuration, `stateDir` or
+  `audit.keyFile` owned by another user (root allowed) or writable by group
+  or other without the sticky bit; and an `http.socketMode` with any bit for
+  other users.
+  Migration: `chown` the configuration to the server's user and `chmod 600`
+  it; `chmod go-w` every folder above it, `stateDir` and the key (`namei -l`
+  lists them); set `socketMode: 0o660` with the socket folder
+  `2750 <user> cloudflared` (setgid) in place of `0o666`.
+- File and folder names. Names with `:`, a `..` prefix, a trailing dot or
+  space, a device stem (such as `con`), or an 8.3 shape (`notes~1.md`) are no
+  longer listed, read or written, on Linux too.
+  Migration: rename those files and folders, or they disappear from every
+  tool.
+- Platforms. macOS, native Windows, WSL 1, an unknown WSL kernel and a WSL
+  vault outside ext4, btrfs and xfs (such as `/mnt/c`) exit 1 before reading
+  any file; 0.2.0 ran them as Linux. `diff`, `migrate-config` and
+  `--version` run everywhere.
+  Migration: run on Linux, or in WSL 2 with the vault in the distro's own
+  filesystem.
+- MCP paths match the raw request target. An absolute-form target, dot
+  segments or a fragment that 0.2.0 answered at `/mcp` now get 404.
+  Migration: send the plain path.
+
+### Added
+
+- `http.paths`: the exact paths that serve MCP, default `[/mcp]`. A 0.2.0
+  server refuses the key as unknown, so remove it to downgrade.
+- Windows through WSL 2.
+- `diff` and `migrate-config` warn about a socket mode `serve` refuses.
+
+### Changed
+
+- Uploads refuse more markup, css, svg, PDF and Office content: the
+  configured media type decides the check, css with control characters
+  refuses, and a quoted css URL refuses in any attribute. Files 0.2.0
+  accepted may now refuse.
+- Configuration, audit files and `stateDir` refuse under any spelling or
+  bind mount of the vault root, and with non-UTF-8 path bytes.

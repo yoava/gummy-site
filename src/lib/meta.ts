@@ -61,6 +61,9 @@ export const installSummary = (p: Product) =>
     ? `Install ${p.name}: what it needs, the steps and the commands. Runs on: ${sentence(p.where)}`
     : `Install status of ${p.name}: ${sentence(p.status)} ${sentence(p.where)}`;
 
+export const changelogSummary = (p: Product) =>
+  `What changed in recent releases of ${p.name}: new features, fixes and breaking changes. Current version: ${sentence(p.status)}`;
+
 /** Every indexable page: path and link text. check-site compares this with the built pages. */
 export const pages = (products: Product[]) => [
   { path: '/', name: 'Home' },
@@ -71,5 +74,6 @@ export const pages = (products: Product[]) => [
   ...products.flatMap((p) => [
     { path: `/${p.slug}/`, name: p.name },
     { path: `/${p.slug}/install/`, name: `Install ${p.name}` },
+    ...(p.changelogPage ? [{ path: `/${p.slug}/changelog/`, name: `${p.name} changelog` }] : []),
   ]),
 ];

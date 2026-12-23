@@ -37,6 +37,7 @@ Contract with each product repo:
 - On each product release, the user pages come to the site through a sync PR that records the product version, source commit and the files copied. The PR is reviewed before merge; the build never fetches from product repos, so no read token is needed (owner, 2026-12-19).
 - The repo-maintenance job opens those PRs once it exists; until then a sync PR is opened by hand.
 - Before a product has `docs/user/`, its install page is written in this repo from the product's README at a named commit (ADR-011 quick scope).
+- A changelog page is copied by `node scripts/sync-changelog.mjs SLUG TAG CLONE` from the file the product's `changelog` names, at the release tag. The script refuses a tag that is not the file's newest entry, and the build fails when the page's version and its changelog differ. The page holds the current major version and links to the repository for older releases, to stay inside the page-weight budget (ADR-017).
 - Pitch pages record the product version their facts were checked against; a check flags a page whose product has a newer release.
 - Changes in product repos are made by each product's own session.
 

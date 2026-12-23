@@ -1,0 +1,43 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductBar from '../../components/ProductBar.astro';
+import { getProducts } from '../../lib/products';
+import { breadcrumbs, changelogSummary } from '../../lib/meta';
+
+export async function getStaticPaths() {
+  const products = (await getProducts()).filter((p) => p.changelogPage);
+  return products.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+
+const { product: p } = Astro.props;
+const entry = await getEntry('changelogs', p.slug);
+if (!entry) throw new Error(`${p.slug}: no changelog; run scripts/sync-changelog.mjs`);
+const { version, source, older } = entry.data;
+const shown = p.facts.find((f) => f.label === 'Version')?.value;
+if (shown !== version) throw new Error(`${p.slug}: the page says ${shown}, its changelog is for ${version}; run scripts/sync-changelog.mjs`);
+const { Content, headings } = await render(entry);
+const releases = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={`${p.name} changelog · Gummy`} description={changelogSummary(p)} searchTitle={`${p.name} · Changelog`} card={p.slug} graph={[breadcrumbs(Astro.site!, [p.name, `/${p.slug}/`], ['Changelog', `/${p.slug}/changelog/`])]}>
+  <ProductBar slot="top" product={p} current="changelog" />
+  <div class={`flavor-${p.slug}`}>
+    <section class="wrap page">
+      <h1>Changelog</h1>
+      <p class="lead">
+        What changed in {p.name}, up to {version}. Copied from{' '}
+        <a href={source}>the tool's repository</a>{older ? ', which also lists the older releases.' : '.'}
+      </p>
+      <nav aria-label="Releases">
+        <ul class="releases" role="list">
+          {releases.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+        </ul>
+      </nav>
+    </section>
+    {/* Long and detailed: rank it below the pages that explain the tool. */}
+    <section class="wrap changelog" data-pagefind-weight="0.3">
+      <Content />
+    </section>
+  </div>
+</Base>

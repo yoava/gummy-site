@@ -8,6 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
   const tools = products.flatMap((p) => [
     `- [${p.name}](${link(`/${p.slug}/`)}): ${p.summary} Status: ${p.status}`,
     `- [Install ${p.name}](${link(`/${p.slug}/install/`)}): ${p.where}`,
+    ...(p.changelogPage ? [`- [${p.name} changelog](${link(`/${p.slug}/changelog/`)}): what changed in recent releases`] : []),
   ]);
   const rest = pages([]).map((p) => `- [${p.name}](${link(p.path)})`);
   return new Response(`# ${SITE_NAME}

@@ -24,6 +24,8 @@ const products = defineCollection({
     /** False while the repository is private: no link to it may be rendered. */
     repoPublic: z.boolean(),
     changelog: z.url(),
+    /** True when /<slug>/changelog/ exists, from src/content/changelogs/<slug>.md. */
+    changelogPage: z.boolean().default(false),
     headline: z.string(),
     lead: z.string(),
     /** Search-result and share text, and the llms.txt line. */
@@ -65,4 +67,10 @@ const products = defineCollection({
   }),
 });
 
-export const collections = { products };
+// Written by scripts/sync-changelog.mjs from the tool's repository; never edited here (ADR-005).
+const changelogs = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/changelogs' }),
+  schema: z.object({ version: z.string(), commit: z.string(), source: z.url(), older: z.boolean() }),
+});
+
+export const collections = { products, changelogs };
