@@ -93,6 +93,21 @@ export function gluedWords(html) {
   return out;
 }
 
+// A value still to be filled in, such as <STORE URL>. Lowercase ones (<printed command>, <vault>) are for the reader.
+export const placeholders = (s) => [...new Set(s.match(/<[A-Z][A-Z0-9]*(?:[ _-][A-Z0-9]+)*>/g) ?? [])];
+
+// Everything a reader, a search result or a share card shows: text, attribute values and structured data.
+export function shown(html) {
+  const out = [];
+  const walk = (n) => {
+    for (const a of n.attrs ?? []) out.push(a.value);
+    if (n.value) out.push(n.value);
+    for (const c of n.childNodes ?? []) walk(c);
+  };
+  walk(parse(html));
+  return out.join('\n').replaceAll('\\u003c', '<');
+}
+
 export const privateRepos = (body, products) => products.filter((p) => !p.repoPublic && body.includes(p.repo)).map((p) => p.repo);
 
 export const sameSet = (what, got, want) => [
@@ -125,6 +140,7 @@ export async function run(dist) {
     const page = readPage(html);
     problems.push(...gluedWords(html).map((w) => `${path} runs words together: "${w}"`));
     problems.push(...pageProblems(path, page));
+    problems.push(...placeholders(shown(html)).map((w) => `${path} still holds the placeholder ${w}`));
     if (!UNLISTED.includes(path)) {
       listed.push(ORIGIN + path);
       for (const [k, v] of [['title', page.title], ['description', page.meta.description]]) {
@@ -162,6 +178,7 @@ export async function run(dist) {
   problems.push(...sameSet('sitemap.xml', [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), listed));
   const llms = (await read('llms.txt')).toString();
   problems.push(...sameSet('llms.txt', [...llms.matchAll(/\]\((https:[^)]+)\)/g)].map((m) => m[1]), listed));
+  problems.push(...placeholders(llms).map((w) => `llms.txt still holds the placeholder ${w}`));
   const robots = (await read('robots.txt')).toString();
   if (!robots.includes(`Sitemap: ${ORIGIN}/sitemap.xml`)) problems.push('robots.txt does not name the sitemap');
   if (/^\s*disallow\s*:\s*\S/im.test(robots)) problems.push('robots.txt blocks something; ADR-017 allows every crawler');
