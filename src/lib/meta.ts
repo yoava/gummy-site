@@ -53,8 +53,11 @@ export const breadcrumbs = (site: URL, ...trail: [name: string, path: string][])
 
 const sentence = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`);
 
+/** A visitor can install it today: it is released and its repository is public. */
+export const installable = (p: Product) => p.stage === 'released' && p.repoPublic;
+
 export const installSummary = (p: Product) =>
-  p.stage === 'released'
+  installable(p)
     ? `Install ${p.name}: what it needs, the steps and the commands. Runs on: ${sentence(p.where)}`
     : `Install status of ${p.name}: ${sentence(p.status)} ${sentence(p.where)}`;
 

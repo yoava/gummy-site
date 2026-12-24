@@ -9,7 +9,7 @@ export interface Argument {
 
 export const lead = 'Each tool does one job well. Put them together and they cover more of your day with agents.';
 export const suiteHeading = 'Better as a set';
-export const suiteLine = 'Use one, or pair them. Some hand work straight to each other.';
+export const suiteLine = 'Use one, or pair them.';
 export const safetyHeading = 'The heavy lifting is done for you';
 export const safetyLine =
   'Best practices and security come built in, so you start with them in place instead of setting them up.';
@@ -18,7 +18,7 @@ export const closing = "Each tool's page lists what it does today and where it r
 export const suite: Argument[] = [
   {
     title: 'Pick the stack, then build on it',
-    text: 'Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.',
+    text: 'Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.',
     tags: ['stack-guru', 'asdlc'],
   },
   {
@@ -28,7 +28,7 @@ export const suite: Argument[] = [
   },
   {
     title: 'Every session in view',
-    text: 'Agent Buddy watches your agent sessions and lets you answer a question without switching windows.',
+    text: 'Agent Buddy is being built to watch your agent sessions and let you answer a question without switching windows.',
     tags: ['agent-buddy'],
   },
 ];

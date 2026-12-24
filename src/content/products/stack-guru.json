@@ -6,7 +6,7 @@
   "line": "Picks a technology stack for your use case and shows the reason for every package.",
   "stage": "released",
   "status": "Release 2",
-  "where": "macOS, Linux, Windows",
+  "where": "macOS, Linux, Windows. The repository is not public yet.",
   "repo": "https://github.com/yoava/gummy-stack-guru",
   "changelog": "https://github.com/yoava/gummy-stack-guru/releases",
   "repoPublic": false,
@@ -25,13 +25,13 @@
     },
     {
       "title": "Pick the stack, then build on it",
-      "text": "Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.",
+      "text": "Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.",
       "tags": ["stack-guru", "asdlc"]
     }
   ],
   "callout": "The embedded data is a fictional sample.",
   "install": {
-    "lead": "A local web app: one Go binary serving a React UI at `http://127.0.0.1:8484`. Explanations need `claude` on PATH.",
+    "lead": "The repository is not public yet, so you cannot install it today. The steps below build its one Go binary and run it on your machine; explanations need `claude` on PATH.",
     "steps": [
       {
         "title": "Build and run",
@@ -42,7 +42,7 @@
         "title": "Claude Code skill",
         "text": "Put the binary on your PATH as `gummy-stack-guru`, then install the skill it prints. Rerun the last line after each upgrade, so the skill matches the binary.",
         "code": "make install\nmkdir -p ~/.claude/skills/gummy-stack-guru\ngummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md",
-        "note": "The `make` targets need a POSIX shell: Git Bash or WSL on Windows."
+        "note": "`make install` needs a POSIX shell and Python 3.9 or later. On Windows, use the steps below, WSL, or Git Bash with the python.org Python."
       },
       {
         "title": "On Windows",

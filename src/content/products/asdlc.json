@@ -20,13 +20,13 @@
   "why": [
     {
       "title": "Pick the stack, then build on it",
-      "text": "Stack Guru picks a stack and explains every package; ASDLC takes it from there, one reviewed step at a time.",
+      "text": "Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.",
       "tags": ["stack-guru", "asdlc"]
     }
   ],
   "install": {
     "lead": "ASDLC is in Phase 0: the repository foundation is in progress.",
     "steps": [],
-    "empty": "There is nothing to install yet. The scaffold is not complete. The repository opens with its release."
+    "empty": "There is nothing to install yet. The scaffold is not complete. The repository is not public yet."
   }
 }
