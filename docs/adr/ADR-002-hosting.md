@@ -1,6 +1,6 @@
 # ADR-002 — Hosting and deploy
 
-**Status:** accepted (2026-12-17)
+**Status:** accepted (2026-12-17); amended 2026-12-28 (owner): deploys wait for approval in a `production` environment
 
 ## Context
 
@@ -37,9 +37,10 @@ Cloudflare Workers with static assets on the free plan, no Worker script.
 
 Setup:
 
-- GitHub Actions builds and runs `wrangler deploy`, started by hand (`workflow_dispatch`) for now; a push to `main` starts it once Actions runs and a first Preview has passed (backlog). It uses a Cloudflare API token (owner-created, scoped to Workers for this account) as a repo secret.
+- GitHub Actions builds, checks and runs `wrangler deploy`, started by hand from `main`. The deploy job waits for the owner's approval in the `production` environment, which only `main` can use and which holds the Cloudflare token (owner-created, scoped to Workers for this account) and account id. The run stops before building when that environment is missing, lacks a rule or has any reviewer but the owner, or when a Cloudflare secret is stored for the whole repository. Approve within 7 days, while the build is kept; reject a waiting run before starting another, which would queue behind it. After the approval, a build that is no longer the newest commit on `main` is refused, so a rollback is a revert on `main` and a new run, never an old run started again. A last job checks that every built file is live with its headers, and that an unknown address answers 404; Cloudflare features that rewrite HTML (automatic Web Analytics, Email Obfuscation, Rocket Loader) stay off, or it fails. A push to `main` never deploys: each deploy needs the owner's yes.
+- The approval stops other branches and people, not a program holding the owner's GitHub login, which could approve a run or change the rules. No agent approves a run.
 - Pull requests from branches in this repo run `wrangler preview --name pr-<number>` (Worker Previews, Wrangler 4.135.0 or later, pinned in `tools/wrangler`; ADR-015); the Preview is deleted when the PR closes. Cloudflare docs point branches and PRs to Previews, not to `versions upload --preview-alias`, whose Version URLs run on production configuration.
-- Pull requests from forks build without secrets and get no Preview; never `pull_request_target`. The Cloudflare secrets are repository secrets, set in the Wrangler step of the deploy, preview and cleanup jobs only, after a secret-free build job. Environments need GitHub Pro on a private repo, so moving them into an environment limited to `main` is a launch step, when the repo is public (backlog).
+- Pull requests from forks build without secrets and get no Preview; never `pull_request_target`. Previews are off: they need the same token as a repository secret, which any branch of this repo could then use to deploy to production, since Cloudflare has no preview-only token scope. `preview.yml` skips itself while that secret is unset; changes are reviewed from a local build.
 - Off: Workers Caching and `run_worker_first`; both bill requests that are otherwise free, and past the free 100,000 requests/day the latter returns 429.
 
 ## Consequences

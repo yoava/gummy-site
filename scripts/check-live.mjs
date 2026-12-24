@@ -16,7 +16,8 @@ export function liveUrl(file) {
 // What `_headers` asks of one path: the headers it sets, and the names it removes there.
 export function expectedHeaders(rules, path) {
   const set = headersFor(rules, path);
-  return { set, gone: rules.flatMap((r) => r.detach.map((n) => n.toLowerCase())).filter((n) => !(n in set)) };
+  const here = rules.filter((r) => 'x' in headersFor([{ ...r, detach: [], headers: [['x', '']] }], path));
+  return { set, gone: here.flatMap((r) => r.detach.map((n) => n.toLowerCase())).filter((n) => !(n in set)) };
 }
 
 export async function pageProblem(url, body, { set, gone }, get = fetch, status = 200) {
@@ -38,6 +39,7 @@ async function check(dist, origin) {
   const files = (await readdir(dist, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).map((e) => join(e.parentPath, e.name).slice(dist.length + 1));
   const rules = parseHeaders(await readFile(join(dist, '_headers'), 'utf8'));
   if (unsupportedPatterns(rules).length || !headersFor(rules, '/')['content-security-policy']) throw new Error('dist/_headers has a rule this check cannot read, or no Content-Security-Policy for /');
+  if (!files.includes('index.html')) throw new Error(`no index.html in ${dist}: not a build`);
   const urls = files.map((f) => [f, liveUrl(f), 200]).filter(([, u]) => u);
   urls.push(['404.html', '/no-such-page-check-live/', 404]);
   const problems = [];
