@@ -21,6 +21,12 @@ Each Gummy tool is licensed separately, in its own repository.
 Third-party software and fonts served by the site are listed with their
 licenses in THIRD_PARTY_NOTICES.md.
 
+scripts/schema-org.json is an extract of the schema.org vocabulary
+(https://schema.org), by its sponsors, under the Creative Commons
+Attribution-ShareAlike License 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/): type and property names
+with their relations, without the descriptions.
+
 Claude and Claude Code are trademarks of Anthropic, PBC; Codex and ChatGPT
 are trademarks of OpenAI; Obsidian is a trademark of Dynalist Inc. Gummy
 tools are unofficial and not affiliated with or endorsed by them.
