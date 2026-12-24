@@ -11,6 +11,6 @@ export type Slug = 'agent-buddy' | 'agent-panel' | 'vault-mcp' | 'asdlc' | 'stac
 
 export type Product = Awaited<ReturnType<typeof getProducts>>[number];
 
-export const REPO_PENDING = 'The repository opens with its release.';
+export const REPO_PENDING = 'The repository is not public yet.';
 
 export const issuesUrl = (p: Product) => `${p.repo}/issues`;

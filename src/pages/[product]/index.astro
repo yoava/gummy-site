@@ -8,7 +8,7 @@ import StackWindow from '../../components/StackWindow.astro';
 import Facts from '../../components/Facts.astro';
 import { getProducts, REPO_PENDING } from '../../lib/products';
 import { inline } from '../../lib/inline';
-import { breadcrumbs, productNode } from '../../lib/meta';
+import { breadcrumbs, installable, productNode } from '../../lib/meta';
 
 export async function getStaticPaths() {
   const products = await getProducts();
@@ -16,7 +16,6 @@ export async function getStaticPaths() {
 }
 
 const { product: p } = Astro.props;
-const released = p.stage === 'released';
 const slug = p.slug;
 
 // Agent Panel shows its permission card beside the claim about it, the other claims below.
@@ -34,7 +33,7 @@ const claims = p.why.filter((a) => a !== cardClaim);
         <h1>{p.headline}</h1>
         <p class="lead" set:html={inline(p.lead)} />
         <div class="btns">
-          <a class="btn" href={`/${slug}/install/`}>{released ? (p.cta ?? 'Install') : 'Install status'}</a>
+          <a class="btn" href={`/${slug}/install/`}>{installable(p) ? (p.cta ?? 'Install') : 'Install status'}</a>
           {p.repoPublic ? <a class="tl" href={p.repo}>Source on GitHub</a> : <span class="pend">{REPO_PENDING}</span>}
         </div>
       </div>
