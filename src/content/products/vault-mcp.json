@@ -11,7 +11,7 @@
   "changelog": "https://github.com/yoava/gummy-vault-mcp/blob/main/CHANGELOG.md",
   "repoPublic": true,
   "headline": "Lets your AI agents read and use your Obsidian notes.",
-  "lead": "A secure MCP server for a folder of Markdown notes. It lists, searches, reads, creates, edits, moves and deletes (to a trash folder) over HTTP behind Cloudflare Access. Works with Claude and ChatGPT.",
+  "lead": "An MCP server for a folder of Markdown notes. It lists, searches, reads, creates, edits, moves and deletes (to a trash folder) over HTTP behind Cloudflare Access. Works with Claude and ChatGPT.",
   "summary": "An MCP server that lets Claude and ChatGPT read and use a folder of Markdown notes, over HTTP behind Cloudflare Access. Runs on Linux and WSL 2.",
   "facts": [
     { "label": "Version", "value": "0.4.0" },
@@ -45,7 +45,7 @@
     },
     {
       "title": "Cloudflare Tunnel and Access",
-      "text": "It has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT."
+      "text": "By default it has no public listener, and it authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT."
     }
   ],
   "install": {
@@ -61,13 +61,13 @@
       },
       {
         "title": "Write the configuration",
-        "text": "Copy the example and make it private. Then set your vault's folder, your Cloudflare Access team and audience, and who may do what. Create the folders it names for the socket, the audit log and its key: the server does not make them, and [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md) shows how to set up the socket's.",
-        "code": "cp examples/config.example.yaml config.yaml\nchmod 600 config.yaml\nchmod go-w . ~ ~/.config",
-        "note": "The server refuses to start if other users could change the file or any folder above it."
+        "text": "Copy the example and make it private. Then set your vault's folder, your Cloudflare Access team and audience, and who may do what. Create the folders it names for the socket, the audit log and its key, owned by the user who runs the server: the server does not make them, and [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md) shows how to set up the socket's.",
+        "code": "cp examples/config.example.yaml config.yaml\nchmod 600 config.yaml\nchmod go-w . ~",
+        "note": "The server refuses to start if other users could change this file, the state folder, the folders of the audit log and its key, or any folder above them. `namei -l <path>` lists the folders above a path. Run `chmod go-w` only on your own folders; if a system folder such as `/var/log` is in the way, choose another place."
       },
       {
         "title": "Check it",
-        "text": "`dry-run` shows what would be served. `diff` prints an `ack:` line: put it in `config.yaml`, or the first start refuses.",
+        "text": "`dry-run` lists the files the server can serve, before your rules on who may do what. `diff` prints an `ack:` line: put it in `config.yaml`, or the first start refuses.",
         "code": "node dist/cli.js dry-run --config config.yaml\nnode dist/cli.js diff --config config.yaml"
       },
       {
@@ -77,7 +77,7 @@
       },
       {
         "title": "Put it behind Cloudflare Access",
-        "text": "The server has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access: [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md)."
+        "text": "By default the server has no public listener, and it authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access: [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md)."
       }
     ]
   }

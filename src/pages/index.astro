@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import ToolIndex from '../components/ToolIndex.astro';
 import ProductTag from '../components/ProductTag.astro';
 import PermissionCard from '../components/PermissionCard.astro';
+import { SITE_LINE } from '../lib/meta';
 import { lead, suite, suiteHeading, suiteLine, safety, safetyHeading, safetyLine, closing } from '../lib/why';
 
 const [asking, ...claims] = safety;
@@ -12,14 +13,14 @@ const [asking, ...claims] = safety;
 <Base
   title="Gummy: AI tools you'll actually like"
   searchTitle="Gummy"
-  description="Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of terminals and logs."
+  description={SITE_LINE}
 >
   <section class="wrap hero">
     <div>
       <h1>AI tools you'll actually like.</h1>
       <p class="lead">
-        Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of
-        terminals and logs. See what your agents do. Answer them in a click. Enjoy the work.
+        Five small tools for working with AI coding agents. Each does one job. See what your agents do.
+        Answer them in a click. Enjoy the work.
       </p>
       <div class="btns">
         <a class="btn" href="#tools">Pick a tool</a>

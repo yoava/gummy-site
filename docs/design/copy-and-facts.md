@@ -28,7 +28,7 @@ Pending Yoav: a page with no content yet is either shown with a "nothing yet" no
 
 - Nav: Tools, Why Gummy, About, GitHub
 - H1: AI tools you'll actually like.
-- Lead: Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of terminals and logs. See what your agents do. Answer them in a click. Enjoy the work.
+- Lead: Five small tools for working with AI coding agents. Each does one job. See what your agents do. Answer them in a click. Enjoy the work.
 - Buttons: Pick a tool / See how they fit together
 - Under the tool list: Each stands alone. Every tool is being made to run on macOS, Linux and Windows; each page says where it runs today.
 
@@ -40,7 +40,7 @@ Pending Yoav: a page with no content yet is either shown with a "nothing yet" no
 | Gummy Agent Panel | Mint | Your AI agents, right inside Obsidian. | 1.0.2 |
 | Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.4.0, Linux and WSL 2 |
 | Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | In development (Phase 0) |
-| Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | Release 2 |
+| Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | No public release yet |
 
 The current mockups still say Agent Panel "1.0.0 released", Vault MCP "0.1.0 on Linux" and Stack Guru "Release 2, preview". Use the statuses in this table. Stack Guru's README does not say "preview".
 
@@ -52,7 +52,7 @@ The current mockups still say Agent Panel "1.0.0 released", Vault MCP "0.1.0 on 
 | Suite heading | Better as a set | Made to work as a suite |
 | Suite line | Use one, or pair them. | One look, one way of working, and tools that pass work to one another. |
 | Safety heading | The heavy lifting is done for you | Careful by default |
-| Safety line | Best practices and security come built in, so you start with them in place instead of setting them up. | Each tool ships with safe defaults and good practice already set, so you get to the fun part sooner. |
+| Safety line | Careful defaults are built in, so there is less for you to set up. | Each tool ships with safe defaults and good practice already set, so you get to the fun part sooner. |
 
 Yoav has not picked between A and B; the pick is on hold for the redesign.
 
@@ -62,7 +62,7 @@ Pairs (suite column):
 - **Every session in view** (Agent Buddy): Agent Buddy is being built to watch your agent sessions and let you answer a question without switching windows.
 
 Built in (safety column):
-- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to Auto-approve.
+- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to a mode that asks less.
 - **No data from the plugin** (Agent Panel): Agent Panel itself makes no network requests and keeps no credentials or telemetry.
 - **Access you decide** (Vault MCP): Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.
 - **Choices you can check** (Stack Guru): Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.
@@ -77,16 +77,16 @@ Gummy tools work with Claude Code, ChatGPT and Obsidian. Unofficial: not affilia
 
 - Tabs: Overview, Install, Use, Docs, Changelog
 - H1: Claude Code in a side panel in Obsidian.
-- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to Auto-approve; reading does not ask. Codex support is next.
+- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less; reading files does not ask. Codex support is next.
 - Buttons: Install from Community plugins / Source on GitHub
 - Facts: Version 1.0.2 · Runs on Obsidian desktop 1.8.7 or later (the README names no operating systems except Windows; not mobile) · Needs Claude Code, installed and logged in · Free, MIT
 
 Why this one:
 - Intro: Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain.
-- **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property, heading or folder, read and set properties, read the active note, open a note.
-- **Edits are cards you answer:** An edit shows its diff before it happens and a command shows what will run. The permission mode is one click away. Reading notes needs no card.
-- **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault.
-- **The plugin sends nothing:** No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan.
+- **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note (links update as your Obsidian setting directs), list links and backlinks, search by tag, property, heading or folder, read and set properties, see the active note and selection, open a note.
+- **Edits are cards you answer:** When a request needs your answer, an edit shows its diff and a command shows what will run, before it happens. The permission mode is one click away. Reading files needs no card; the vault tools ask even to read, unless you have allowed them or switched to a mode that asks less.
+- **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault's plugin folder. Uninstalling the plugin deletes them.
+- **The plugin sends nothing:** No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan: your prompts and anything it reads go to Anthropic.
 
 When another plugin fits better (intro: "It is one of a dozen such plugins. Install another if one of these is you."):
 
@@ -132,11 +132,11 @@ node dist/cli.js dry-run --config config.yaml   # what would be served
 node dist/cli.js serve --config config.yaml     # MCP at /mcp
 ```
 
-It has no public listener and authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT.
+By default it has no public listener, and it authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access. Works with Claude and ChatGPT.
 
-### Stack Guru (release 2; macOS, Linux, Windows)
+### Stack Guru (no public release yet; macOS, Linux, Windows)
 
-A local web app: one Go binary serving a React UI at http://127.0.0.1:8484. Explanations need `claude` on PATH. The UI build needs the Node in `.node-version` with Corepack enabled.
+A local web app: one Go binary serving a React UI at http://127.0.0.1:8484. Explanations need `claude` on PATH. The build needs Go, and the UI build needs the Node in `.node-version` with Corepack enabled.
 
 ```sh
 cd web && pnpm install --frozen-lockfile && pnpm build && cd ..

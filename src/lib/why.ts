@@ -12,7 +12,7 @@ export const suiteHeading = 'Better as a set';
 export const suiteLine = 'Use one, or pair them.';
 export const safetyHeading = 'The heavy lifting is done for you';
 export const safetyLine =
-  'Best practices and security come built in, so you start with them in place instead of setting them up.';
+  'Careful defaults are built in, so there is less for you to set up.';
 export const closing = "Each tool's page lists what it does today and where it runs.";
 
 export const suite: Argument[] = [
@@ -36,7 +36,7 @@ export const suite: Argument[] = [
 export const safety: Argument[] = [
   {
     title: 'Agents ask first',
-    text: 'In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to Auto-approve.',
+    text: 'In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to a mode that asks less.',
     tags: ['agent-panel'],
   },
   {
