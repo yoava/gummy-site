@@ -17,7 +17,7 @@ npm run ci
 
 ## Deploy
 
-Each pull request from this repository gets a Cloudflare Worker Preview. Production deploys run from the `deploy` workflow on `main`.
+The `Deploy` workflow is started by hand from `main` and waits for the owner's approval ([ADR-002](docs/adr/ADR-002-hosting.md)). Its first run is still to come ([backlog](docs/backlog.md)).
 
 ## Decisions and plans
 

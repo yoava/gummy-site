@@ -14,6 +14,10 @@ test('expectedHeaders follows every rule for the path, comments and removals inc
   const rules = parseHeaders('/*\n  X-A: 1\n# note\n  X-B: 2\n\n/og/*\n  ! X-B\n  Cache-Control: x\n');
   assert.deepEqual(expectedHeaders(rules, '/'), { set: { 'x-a': '1', 'x-b': '2' }, gone: [] });
   assert.deepEqual(expectedHeaders(rules, '/og/a.png'), { set: { 'x-a': '1', 'cache-control': 'x' }, gone: ['x-b'] });
+  // Cloudflare's own cache-control may stay where no rule removes it.
+  const removed = parseHeaders('/*\n  X-A: 1\n\n/og/*\n  ! Cache-Control\n');
+  assert.deepEqual(expectedHeaders(removed, '/').gone, []);
+  assert.deepEqual(expectedHeaders(removed, '/og/a.png').gone, ['cache-control']);
 });
 
 test('pageProblem passes an identical page and reports status, content, header and network errors', async () => {
