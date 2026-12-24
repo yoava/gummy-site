@@ -198,12 +198,20 @@ async function checkEngine(name, browser, origin, paths, shots) {
 
   // Reduced motion, forced colors, print.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of paths) {
+    await page.goto(origin + path);
+    const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
+      const el = a.effect.target;
+      return `${a.transitionProperty ?? a.animationName} on ${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} for ${a.effect.getComputedTiming().duration} ms`;
+    }));
+    // What would move only once pointed at or pressed.
+    const timed = await page.evaluate(() => [...document.querySelectorAll('*')].filter((el) => ['', '::before', '::after'].some((p) => {
+      const s = getComputedStyle(el, p || null);
+      return `${s.transitionDuration}, ${s.animationDuration}`.split(', ').some((t) => parseFloat(t) > 0);
+    })).map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} has a timed change`));
+    for (const m of [...moving, ...new Set(timed)]) bad(`${path} moves with reduced motion: ${m}`);
+  }
   await page.goto(origin + HOME);
-  const moving = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').map((a) => {
-    const el = a.effect.target;
-    return `${a.transitionProperty ?? a.animationName} on ${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} for ${a.effect.getComputedTiming().duration} ms`;
-  }));
-  for (const m of moving) bad(`moves with reduced motion: ${m}`);
   if (name === 'chromium') {
     await page.emulateMedia({ reducedMotion: null, forcedColors: 'active' });
     const edge = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.ib')).borderTopWidth));
