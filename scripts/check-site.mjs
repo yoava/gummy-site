@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync } from 'node:zlib';
 import { parse } from 'parse5';
 import { htmlFiles, mapPath, pageUrl } from './check-a11y.mjs';
+import vocabulary from './schema-org.json' with { type: 'json' };
+import { schemaProblems } from './schema-org.mjs';
 
 // Metadata, crawler files and weight of the built site (ADR-017). Exit 1 on any problem.
 
@@ -64,7 +66,9 @@ export function pageProblems(path, page) {
   if (page.jsonLd.length !== 1) bad(`has ${page.jsonLd.length} JSON-LD blocks`);
   for (const j of page.jsonLd) {
     try {
-      const types = JSON.parse(j)['@graph'].map((n) => n['@type']);
+      const data = JSON.parse(j);
+      const types = data['@graph'].map((n) => n['@type']);
+      for (const m of schemaProblems(data, vocabulary)) bad(`JSON-LD: ${m}`);
       for (const t of ['Organization', 'WebSite']) if (!types.includes(t)) bad(`JSON-LD has no ${t}`);
       if (/aggregateRating|"review"/.test(j)) bad('JSON-LD claims ratings or reviews');
     } catch {

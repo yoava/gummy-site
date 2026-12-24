@@ -4,7 +4,7 @@ import { BUDGET, gluedWords, overBudget, ORIGIN, pageProblems, placeholders, png
 
 const d = 'A description that is long enough to be useful in a search result, and no longer.';
 const good = (over = {}) => {
-  const o = { title: 'T', desc: d, canonical: `${ORIGIN}/a/`, ld: '{"@graph":[{"@type":"Organization"},{"@type":"WebSite"}]}', h1: '<h1>x</h1>', ...over };
+  const o = { title: 'T', desc: d, canonical: `${ORIGIN}/a/`, ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite"}]}', h1: '<h1>x</h1>', ...over };
   return readPage(`<!doctype html><html lang="en"><head><title>${o.title}</title><meta name="viewport" content="w">
 <meta name="description" content="${o.desc}"><link rel="canonical" href="${o.canonical}">
 <meta property="og:url" content="${ORIGIN}/a/"><meta property="og:title" content="${o.title}"><meta property="og:description" content="${o.desc}">
@@ -24,7 +24,8 @@ test('each broken field is reported', () => {
   one({ desc: 'short' }, /description is 5/);
   one({ canonical: `${ORIGIN}/b/` }, /canonical/);
   one({ ld: '{' }, /does not parse/);
-  one({ ld: '{"@graph":[{"@type":"Organization"},{"@type":"WebSite","aggregateRating":1}]}' }, /ratings/);
+  one({ ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite","aggregateRating":1}]}' }, /ratings/);
+  one({ ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite","flavor":"mint"}]}' }, /no property flavor/);
   one({ h1: '' }, /0 h1/);
 });
 

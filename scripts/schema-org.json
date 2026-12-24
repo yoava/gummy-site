@@ -1,0 +1,1722 @@
+{
+ "source": "https://schema.org/version/latest/schemaorg-current-https.jsonld",
+ "saved": "2026-12-24",
+ "license": "CC BY-SA 3.0, https://schema.org/docs/terms.html",
+ "types": {
+  "Organization": [
+   "Thing"
+  ],
+  "Thing": [],
+  "WebSite": [
+   "CreativeWork"
+  ],
+  "CreativeWork": [
+   "Thing"
+  ],
+  "SoftwareSourceCode": [
+   "CreativeWork"
+  ],
+  "BreadcrumbList": [
+   "ItemList"
+  ],
+  "ItemList": [
+   "Intangible"
+  ],
+  "Intangible": [
+   "Thing"
+  ],
+  "ListItem": [
+   "Intangible"
+  ]
+ },
+ "properties": {
+  "about": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "abstract": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "acceptedPaymentMethod": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "LoanOrCredit",
+    "PaymentMethod",
+    "Text"
+   ]
+  },
+  "accessMode": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accessModeSufficient": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "ItemList"
+   ]
+  },
+  "accessibilityAPI": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accessibilityControl": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accessibilityFeature": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accessibilityHazard": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accessibilitySummary": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "accountablePerson": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "acquireLicensePage": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "actionableFeedbackPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "additionalType": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Text",
+    "URL"
+   ]
+  },
+  "address": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "PostalAddress",
+    "Text"
+   ]
+  },
+  "agentInteractionStatistic": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "InteractionCounter"
+   ]
+  },
+  "aggregateElement": {
+   "on": [
+    "ItemList"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "aggregateRating": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "AggregateRating"
+   ]
+  },
+  "alternateName": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "alternativeHeadline": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "alumni": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "archivedAt": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "URL",
+    "WebPage"
+   ]
+  },
+  "areaServed": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "AdministrativeArea",
+    "GeoShape",
+    "Place",
+    "Text"
+   ]
+  },
+  "assesses": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "associatedMedia": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "MediaObject"
+   ]
+  },
+  "audience": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Audience"
+   ]
+  },
+  "audio": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "AudioObject",
+    "Clip",
+    "MusicRecording"
+   ]
+  },
+  "author": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "authorizedRepresentative": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "award": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "brand": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Brand",
+    "Organization"
+   ]
+  },
+  "character": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "citation": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "Text"
+   ]
+  },
+  "codeRepository": {
+   "on": [
+    "SoftwareSourceCode"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "codeSampleType": {
+   "on": [
+    "SoftwareSourceCode"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "comment": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Comment"
+   ]
+  },
+  "commentCount": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Integer"
+   ]
+  },
+  "companyRegistration": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Certification"
+   ]
+  },
+  "conditionsOfAccess": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "contactPoint": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "ContactPoint"
+   ]
+  },
+  "contentLocation": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "contentRating": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Rating",
+    "Text"
+   ]
+  },
+  "contentReferenceTime": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DateTime"
+   ]
+  },
+  "contributor": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "copyrightHolder": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "copyrightNotice": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "copyrightYear": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Number"
+   ]
+  },
+  "correction": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CorrectionComment",
+    "Text",
+    "URL"
+   ]
+  },
+  "correctionsPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "countryOfOrigin": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Country"
+   ]
+  },
+  "creativeWorkStatus": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "creator": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "creditText": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "dateCreated": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Date",
+    "DateTime"
+   ]
+  },
+  "dateModified": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Date",
+    "DateTime"
+   ]
+  },
+  "datePublished": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Date",
+    "DateTime"
+   ]
+  },
+  "department": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization"
+   ]
+  },
+  "description": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Text",
+    "TextObject"
+   ]
+  },
+  "digitalSourceType": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "IPTCDigitalSourceEnumeration"
+   ]
+  },
+  "disambiguatingDescription": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "discussionUrl": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "displayLocation": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "dissolutionDate": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Date"
+   ]
+  },
+  "diversityPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "diversityStaffingReport": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Article",
+    "URL"
+   ]
+  },
+  "duns": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "editEIDR": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text",
+    "URL"
+   ]
+  },
+  "editor": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "educationalAlignment": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "AlignmentObject"
+   ]
+  },
+  "educationalLevel": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text",
+    "URL"
+   ]
+  },
+  "educationalUse": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "email": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "employee": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "encoding": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "MediaObject"
+   ]
+  },
+  "encodingFormat": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text",
+    "URL"
+   ]
+  },
+  "ethicsPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "event": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Event"
+   ]
+  },
+  "exampleOfWork": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork"
+   ]
+  },
+  "expires": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Date",
+    "DateTime"
+   ]
+  },
+  "faxNumber": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "founder": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "foundingDate": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Date"
+   ]
+  },
+  "foundingLocation": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "funder": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "funding": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "Grant"
+   ]
+  },
+  "genre": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text",
+    "URL"
+   ]
+  },
+  "globalLocationNumber": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "hasCertification": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Certification"
+   ]
+  },
+  "hasCredential": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Credential"
+   ]
+  },
+  "hasGS1DigitalLink": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "hasMemberProgram": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "MemberProgram"
+   ]
+  },
+  "hasMerchantReturnPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "MerchantReturnPolicy"
+   ]
+  },
+  "hasOfferCatalog": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "OfferCatalog"
+   ]
+  },
+  "hasPOS": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "hasPart": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork"
+   ]
+  },
+  "hasShippingService": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "ShippingService"
+   ]
+  },
+  "headline": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "identifier": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "PropertyValue",
+    "Text",
+    "URL"
+   ]
+  },
+  "image": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "ImageObject",
+    "URL"
+   ]
+  },
+  "inLanguage": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Language",
+    "Text"
+   ]
+  },
+  "interactionStatistic": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "InteractionCounter"
+   ]
+  },
+  "interactivityType": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "interpretedAsClaim": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Claim"
+   ]
+  },
+  "isAccessibleForFree": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Boolean"
+   ]
+  },
+  "isBasedOn": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "Product",
+    "URL"
+   ]
+  },
+  "isFamilyFriendly": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Boolean"
+   ]
+  },
+  "isPartOf": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "isicV4": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "iso6523Code": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "issn": {
+   "on": [
+    "WebSite"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "item": {
+   "on": [
+    "ListItem"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "itemListElement": {
+   "on": [
+    "ItemList"
+   ],
+   "takes": [
+    "ListItem",
+    "Text",
+    "Thing"
+   ]
+  },
+  "itemListOrder": {
+   "on": [
+    "ItemList"
+   ],
+   "takes": [
+    "ItemListOrderType",
+    "Text"
+   ]
+  },
+  "keywords": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text",
+    "URL"
+   ]
+  },
+  "knowsAbout": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text",
+    "Thing",
+    "URL"
+   ]
+  },
+  "knowsLanguage": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Language",
+    "Text"
+   ]
+  },
+  "learningResourceType": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "legalAddress": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "PostalAddress"
+   ]
+  },
+  "legalName": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "legalRepresentative": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Person"
+   ]
+  },
+  "leiCode": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "license": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "location": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Place",
+    "PostalAddress",
+    "Text",
+    "VirtualLocation"
+   ]
+  },
+  "locationCreated": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "logo": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "ImageObject",
+    "URL"
+   ]
+  },
+  "mainEntity": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "mainEntityOfPage": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "maintainer": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "makesOffer": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Offer"
+   ]
+  },
+  "material": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Product",
+    "Text",
+    "URL"
+   ]
+  },
+  "materialExtent": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "QuantitativeValue",
+    "Text"
+   ]
+  },
+  "member": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "memberOf": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "MemberProgramTier",
+    "Organization",
+    "ProgramMembership"
+   ]
+  },
+  "mentions": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "naics": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "name": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "nextItem": {
+   "on": [
+    "ListItem"
+   ],
+   "takes": [
+    "ListItem"
+   ]
+  },
+  "nonprofitStatus": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "NonprofitType"
+   ]
+  },
+  "numberOfEmployees": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "QuantitativeValue"
+   ]
+  },
+  "numberOfItems": {
+   "on": [
+    "ItemList"
+   ],
+   "takes": [
+    "Integer"
+   ]
+  },
+  "offers": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Demand",
+    "Offer"
+   ]
+  },
+  "owner": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "ownershipFundingInfo": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "AboutPage",
+    "CreativeWork",
+    "Text",
+    "URL"
+   ]
+  },
+  "owns": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Thing"
+   ]
+  },
+  "parentOrganization": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization"
+   ]
+  },
+  "pattern": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "position": {
+   "on": [
+    "CreativeWork",
+    "ListItem"
+   ],
+   "takes": [
+    "Integer",
+    "Text"
+   ]
+  },
+  "potentialAction": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "Action"
+   ]
+  },
+  "previousItem": {
+   "on": [
+    "ListItem"
+   ],
+   "takes": [
+    "ListItem"
+   ]
+  },
+  "producer": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "programmingLanguage": {
+   "on": [
+    "SoftwareSourceCode"
+   ],
+   "takes": [
+    "ComputerLanguage",
+    "Text"
+   ]
+  },
+  "provider": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "publication": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "PublicationEvent"
+   ]
+  },
+  "publisher": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "publisherImprint": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization"
+   ]
+  },
+  "publishingPrinciples": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "recordedAt": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Event"
+   ]
+  },
+  "releasedEvent": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "PublicationEvent"
+   ]
+  },
+  "review": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "Review"
+   ]
+  },
+  "runtimePlatform": {
+   "on": [
+    "SoftwareSourceCode"
+   ],
+   "takes": [
+    "RuntimePlatform",
+    "Text"
+   ]
+  },
+  "sameAs": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "schemaVersion": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text",
+    "URL"
+   ]
+  },
+  "sdDatePublished": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Date"
+   ]
+  },
+  "sdLicense": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "sdPublisher": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "seeks": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Demand"
+   ]
+  },
+  "size": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "QuantitativeValue",
+    "SizeSpecification",
+    "Text"
+   ]
+  },
+  "skills": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "slogan": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "sourceOrganization": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization"
+   ]
+  },
+  "spatial": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "spatialCoverage": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Place"
+   ]
+  },
+  "sponsor": {
+   "on": [
+    "CreativeWork",
+    "Organization"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "subOrganization": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Organization"
+   ]
+  },
+  "subjectOf": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "CreativeWork",
+    "Event"
+   ]
+  },
+  "targetProduct": {
+   "on": [
+    "SoftwareSourceCode"
+   ],
+   "takes": [
+    "SoftwareApplication"
+   ]
+  },
+  "taxID": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "teaches": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DefinedTerm",
+    "Text"
+   ]
+  },
+  "telephone": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "temporal": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DateTime",
+    "Text"
+   ]
+  },
+  "temporalCoverage": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "DateTime",
+    "Text",
+    "URL"
+   ]
+  },
+  "text": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "thumbnail": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "ImageObject"
+   ]
+  },
+  "thumbnailUrl": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "timeRequired": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Duration"
+   ]
+  },
+  "translationOfWork": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork"
+   ]
+  },
+  "translator": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Organization",
+    "Person"
+   ]
+  },
+  "typicalAgeRange": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "unnamedSourcesPolicy": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "url": {
+   "on": [
+    "Thing"
+   ],
+   "takes": [
+    "URL"
+   ]
+  },
+  "usageInfo": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork",
+    "URL"
+   ]
+  },
+  "vatID": {
+   "on": [
+    "Organization"
+   ],
+   "takes": [
+    "Text"
+   ]
+  },
+  "version": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Number",
+    "Text"
+   ]
+  },
+  "video": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Clip",
+    "VideoObject"
+   ]
+  },
+  "wordCount": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "Integer"
+   ]
+  },
+  "workExample": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork"
+   ]
+  },
+  "workTranslation": {
+   "on": [
+    "CreativeWork"
+   ],
+   "takes": [
+    "CreativeWork"
+   ]
+  }
+ }
+}
