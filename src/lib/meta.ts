@@ -2,7 +2,7 @@ import type { Product } from './products';
 
 export const SITE_NAME = 'Gummy';
 export const SITE_LINE =
-  'Five small tools for working with AI coding agents. Each does one job, with a calm screen in place of terminals and logs.';
+  'Five small tools for working with AI coding agents. Each does one job, and its page says what it does today.';
 
 const id = (site: URL, name: string) => new URL(`/#${name}`, site).href;
 

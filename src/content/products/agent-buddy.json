@@ -6,7 +6,7 @@
   "line": "A little character on your screen, being built to watch your AI agents and let you answer them on the spot.",
   "stage": "development",
   "status": "In development (Phase 0; nothing usable runs yet)",
-  "where": "Nothing runs yet. Planned for Linux, Windows and macOS.",
+  "where": "Planned for Linux, Windows and macOS.",
   "repo": "https://github.com/yoava/gummy-agent-buddy",
   "changelog": "https://github.com/yoava/gummy-agent-buddy/blob/main/CHANGELOG.md",
   "repoPublic": false,

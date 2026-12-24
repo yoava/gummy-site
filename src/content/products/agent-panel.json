@@ -11,7 +11,7 @@
   "changelog": "https://github.com/yoava/obsidian-gummy-agent-panel/blob/main/RELEASE_NOTES.md",
   "repoPublic": true,
   "headline": "Claude Code in a side panel in Obsidian.",
-  "lead": "It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to Auto-approve; reading does not ask. Codex support is next.",
+  "lead": "It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less; reading files does not ask. Codex support is next.",
   "summary": "Claude Code in a side panel in Obsidian. It reads, edits and reorganizes your notes; edits ask first unless you have allowed them.",
   "facts": [
     { "label": "Version", "value": "1.0.2" },
@@ -23,22 +23,22 @@
   "why": [
     {
       "title": "Works on the vault, not a folder",
-      "text": "Six tools run inside Obsidian: rename or move a note with links kept, list links and backlinks, search by tag, property, heading or folder, read and set properties, read the active note, open a note.",
+      "text": "Six tools run inside Obsidian: rename or move a note (links update as your Obsidian setting directs), list links and backlinks, search by tag, property, heading or folder, read and set properties, see the active note and selection, open a note.",
       "tags": ["agent-panel"]
     },
     {
       "title": "Edits are cards you answer",
-      "text": "An edit shows its diff before it happens and a command shows what will run. The permission mode is one click away. Reading notes needs no card.",
+      "text": "When a request needs your answer, an edit shows its diff and a command shows what will run, before it happens. The permission mode is one click away. Reading files needs no card; the vault tools ask even to read, unless you have allowed them or switched to a mode that asks less.",
       "tags": ["agent-panel"]
     },
     {
       "title": "A conversation you can read later",
-      "text": "Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault.",
+      "text": "Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault's plugin folder. Uninstalling the plugin deletes them.",
       "tags": ["agent-panel"]
     },
     {
       "title": "The plugin sends nothing",
-      "text": "No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan.",
+      "text": "No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan: your prompts and anything it reads go to Anthropic.",
       "tags": ["agent-panel"]
     },
     {
