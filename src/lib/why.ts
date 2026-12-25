@@ -18,7 +18,7 @@ export const closing = "Each tool's page lists what it does today and where it r
 export const suite: Argument[] = [
   {
     title: 'Pick the stack, then build on it',
-    text: 'Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.',
+    text: 'Stack Guru picks a stack and explains every package. ASDLC is for building on it, one reviewed step at a time.',
     tags: ['stack-guru', 'asdlc'],
   },
   {

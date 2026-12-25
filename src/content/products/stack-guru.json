@@ -25,11 +25,11 @@
     },
     {
       "title": "Pick the stack, then build on it",
-      "text": "Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.",
+      "text": "Stack Guru picks a stack and explains every package. ASDLC is for building on it, one reviewed step at a time.",
       "tags": ["stack-guru", "asdlc"]
     }
   ],
-  "callout": "The embedded data is a fictional sample.",
+  "callout": "The app comes with a fictional sample: two use cases, notes and worker. For your own picks, you build a data file and install with it.",
   "install": {
     "lead": "The repository is not public yet, so you cannot install it today. The steps below build its one Go binary and run it on your machine; explanations need `claude` on PATH.",
     "steps": [
