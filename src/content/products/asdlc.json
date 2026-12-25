@@ -4,29 +4,29 @@
   "flavor": "apricot",
   "order": 4,
   "line": "A calm, step-by-step way to build software with AI agents.",
-  "stage": "development",
-  "status": "In development (Phase 0)",
-  "where": "Not available yet.",
+  "stage": "released",
+  "status": "No public release yet",
+  "where": "macOS, Linux, or Windows through WSL 2. The repository is not public yet.",
   "repo": "https://github.com/yoava/gummy-asdlc",
   "changelog": "https://github.com/yoava/gummy-asdlc/releases",
   "repoPublic": false,
   "headline": "A calm, step-by-step way to build software with AI agents.",
-  "lead": "The agentic SDLC scaffold, orchestrator and worker-node CLI. Its skill, CLI and paths keep the name agentic-sdlc.",
-  "summary": "A calm, step-by-step way to build software with AI agents: a scaffold, an orchestrator and a worker-node CLI. In development.",
+  "lead": "An agent skill with a project scaffold and orchestrator scripts. The skill and its paths keep the name agentic-sdlc.",
+  "summary": "A calm, step-by-step way to build software with AI agents: an agent skill with a project scaffold and orchestrator scripts. Not public yet.",
   "facts": [
-    { "label": "Status", "value": "In development (Phase 0)" },
-    { "label": "Runs on", "value": "Not available yet" }
+    { "label": "Status", "value": "No public release yet" },
+    { "label": "Runs on", "value": "macOS, Linux, or Windows through WSL 2" }
   ],
   "why": [
     {
       "title": "Pick the stack, then build on it",
-      "text": "Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.",
+      "text": "Stack Guru picks a stack and explains every package. ASDLC is for building on it, one reviewed step at a time.",
       "tags": ["stack-guru", "asdlc"]
     }
   ],
   "install": {
-    "lead": "ASDLC is in Phase 0: the repository foundation is in progress.",
+    "lead": "Version 2.8.7 is finished, but the repository is not public yet.",
     "steps": [],
-    "empty": "There is nothing to install yet. The scaffold is not complete. The repository is not public yet."
+    "empty": "You cannot install it today. The steps will be here once the repository is public."
   }
 }
