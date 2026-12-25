@@ -434,6 +434,12 @@ h2 + .sub {
     grid-auto-flow: row;
   }
 }
+@media (max-width: 15rem) {
+  /* Large text on a phone: no room beside the wordmark. */
+  .icons {
+    position: static;
+  }
+}
 
 /* Tool index: a quiet list; the whole row opens the tool */
 .idx {
@@ -1144,6 +1150,7 @@ h2 + .sub {
 /* Install steps: a flavor-colored number and a code block with a copy button */
 .steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(2.5rem, 6vw, 4rem);
   max-width: 55rem;
   margin-top: 0.5rem;
@@ -1165,6 +1172,7 @@ h2 + .sub {
   color: var(--ftext);
 }
 .sh h3 {
+  min-width: 0;
   font-size: clamp(1.625rem, 1.4rem + 1vw, 1.875rem);
 }
 .step p {
