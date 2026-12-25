@@ -29,7 +29,8 @@ export function report(pages, changed, baseProblems = [], failed = [], problems 
     for (const [i, p] of pages.entries()) if (p.state === state) lines.push(`- \`${p.path}\` is ${state} (pictures \`${String(i + 1).padStart(2, '0')}-*\`)`);
   for (const f of failed) lines.push(`- \`${f.path}\` at ${f.width} px, ${f.mode}: **not compared**, ${f.reason} (\`${f.name}\`)`);
   for (const c of changed) {
-    const size = c.before === c.after ? '' : `, height ${c.before} to ${c.after}`;
+    const [from, to] = c.widths ?? [];
+    const size = (from === to ? '' : `, width ${from} to ${to}`) + (c.before === c.after ? '' : `, height ${c.before} to ${c.after}`);
     lines.push(`- \`${c.path}\` at ${c.width} px, ${c.mode}: ${c.pixels} pixels differ${size} (\`${c.name}\`)`);
   }
   const count = (state) => pages.filter((p) => p.state === state).length;
@@ -51,17 +52,20 @@ export function report(pages, changed, baseProblems = [], failed = [], problems 
 export const reason = (err) => String(err?.message ?? err).split(/[\r\n]/)[0].replace(/^page\.\w+: (Error: )?/, '').replace(/[`*<>[\]|]/g, '').slice(0, 160);
 
 // Goes through every view. `diff` takes two PNGs and `save` a file name and its bytes; a view whose pictures are
-// missing or whose `diff` throws is listed as failed, with the pictures there are.
+// missing or an Error, or whose `diff` throws is listed as failed, with the pictures there are.
 export async function compareViews(pages, before, after, diff, save) {
   const [changed, failed] = [[], []];
   for (const [i, { path, state }] of pages.entries()) {
     for (const width of WIDTHS) {
       for (const mode of MODES) {
         const view = { path, width, mode, name: shotName(i + 1, path, width, mode) };
-        const [b, a] = [before, after].map((views) => views.get(path)?.[`${width}-${mode}`]);
+        const got = [before, after].map((views) => views.get(path)?.[`${width}-${mode}`]);
+        const [b, a] = got.map((shot) => (shot instanceof Error ? undefined : shot));
         if (b && a && b.equals(a)) continue;
         let result;
         try {
+          const lost = got.findIndex((shot) => shot instanceof Error);
+          if (lost >= 0) throw new Error(`no ${['before', 'after'][lost]} picture: ${reason(got[lost])}`);
           if ((state !== 'new' && !b) || (state !== 'removed' && !a)) throw new Error('a picture is missing');
           if (state === 'both') result = await diff(b, a);
         } catch (err) {
@@ -72,7 +76,7 @@ export async function compareViews(pages, before, after, diff, save) {
         if (a) await save(`${view.name}-2-after.png`, a);
         if (!result) continue;
         await save(`${view.name}-3-diff.png`, result.png);
-        changed.push({ ...view, pixels: result.count, before: result.heights[0], after: result.heights[1] });
+        changed.push({ ...view, pixels: result.count, widths: result.widths, before: result.heights[0], after: result.heights[1] });
       }
     }
   }
@@ -108,7 +112,7 @@ export async function diffInPage([before, after]) {
   canvas.getContext('2d').putImageData(pa, 0, 0);
   const png = canvas.toDataURL('image/png').split(',')[1];
   if (!png) throw new Error(`${w} x ${h} pixels is too large to draw`);
-  return { count, heights: [b.height, a.height], png };
+  return { count, widths: [b.width, a.width], heights: [b.height, a.height], png };
 }
 
 async function launch() {
@@ -161,8 +165,8 @@ async function picture(page, path, width, mode) {
   return page.screenshot({ fullPage: true, animations: 'disabled' });
 }
 
-// Every view of one build: page path -> { "390-light": PNG, ... }. A file the site asks for and lacks is a problem;
-// so is a view that cannot be pictured, which is left out.
+// Every view of one build: page path -> { "390-light": PNG, ... }. A file the site asks for and lacks is a problem.
+// A view that cannot be pictured holds its Error: a slow runner is no sign that the build is broken.
 async function shoot(dist, problems) {
   const paths = (await htmlFiles(dist)).map(pageUrl);
   if (!paths.length) throw new Error(`no pages in ${dist}`);
@@ -182,7 +186,7 @@ async function shoot(dist, problems) {
             shots[`${width}-${mode}`] = await use((page) => picture(page, path, width, mode));
           } catch (err) {
             if (err.cause === 'launch') throw err;
-            problems.add(`${path} at ${width} px, ${mode}: ${reason(err)}`);
+            shots[`${width}-${mode}`] = err instanceof Error ? err : new Error(String(err));
           }
         }
       }

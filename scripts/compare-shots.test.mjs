@@ -120,3 +120,16 @@ test('withPage says so when Chrome does not start again', async () => {
   const work = (use) => use(async () => { throw new Error('crashed'); });
   await assert.rejects(withPage(async (b) => b.id, work, { start }), { cause: 'launch' });
 });
+
+test('a view that got wider says so, as a page that scrolls sideways does', async () => {
+  const wider = async () => ({ count: 5, widths: [390, 2000], heights: [900, 900], png: Buffer.from('diff') });
+  const { pages, changed } = await compare({ '/': page('old') }, { '/': page('new') }, wider);
+  assert.match(report(pages, changed), /390 px, light: 5 pixels differ, width 390 to 2000 \(/);
+});
+
+test('a view Chrome could not picture gives its own reason and build', async () => {
+  const slow = { ...page('same'), '390-dark': new Error('page.goto: Timeout 30000ms exceeded.\nCall log') };
+  const { pages, saved, changed, failed } = await compare({ '/': slow }, { '/': page('same') }, differs);
+  assert.deepEqual([[...saved.keys()], changed.length], [['01-home-390-dark-2-after.png'], 0]);
+  assert.match(report(pages, changed, [], failed), /390 px, dark: \*\*not compared\*\*, no before picture: Timeout 30000ms exceeded\. \(/);
+});
