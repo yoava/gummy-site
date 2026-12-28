@@ -1,6 +1,6 @@
 # ADR-003 — Site structure
 
-**Status:** accepted (2026-12-17); amended 2026-12-19: pages exist only once they have content
+**Status:** accepted (2026-12-17); amended 2026-12-19: pages exist only once they have content; amended 2026-12-28 (owner): no `/together/`, since `/why-gummy/` shows how the tools fit
 
 ## Context
 
@@ -31,7 +31,7 @@ One site with a path per product, slug without the `gummy-` prefix.
 
 ```
 /                 what Gummy is, the five flavors, the promise
-/together/        how the products fit together
+/why-gummy/       why these tools, and how they fit together
 /<product>/       overview: what, why, why not the alternatives, vision, status
   install/
   use/            usage and use cases

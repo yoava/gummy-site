@@ -1,13 +1,13 @@
 # ADR-011 — Launch scope
 
-**Status:** accepted (2026-12-19)
+**Status:** accepted (2026-12-19); amended 2026-12-28 (owner): no `/together/`
 
 ## Decision
 
 Launch the quick scope first. Once it is released and stable, continue to the full scope (owner, 2026-12-19).
 
 Quick:
-- **Home,** with Why Gummy standing in for `/together/`.
+- **Home,** and Why Gummy, which shows how the tools fit together.
 - **`/about/`.**
 - **Each product's overview and install pages,** in light and dark mode.
 - **Agent Buddy and ASDLC** are shown as in development; their install pages say there is nothing to install yet.
@@ -16,7 +16,6 @@ Quick:
 
 Full adds:
 - Each product's use, docs and changelog pages, once the product has that content (ADR-003, ADR-005).
-- `/together/`.
 
 Release bar for quick:
 - Every page matches the approved mockups in light and dark.
