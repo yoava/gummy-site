@@ -2,7 +2,7 @@
 
 Highest first.
 
-1. Public-site standards (ADR-017): run the W3C validator and a structured-data test, which need a person's browser.
+1. Public-site standards (ADR-017): once the W3C validator is back, run it on the home and Vault MCP pages, in a person's browser. It has been offline since a [break-in on 19 and 20 December](https://status.w3.org/incidents/rldclvrkyfxb), with no return date.
 2. Deploy pipeline (ADR-002), in this order, since secrets stored before the rules are usable from any branch:
    1. Create the `production` environment with its rules: owner as required reviewer, self-review allowed, administrators cannot bypass, and a custom branch policy that lists only `main`.
    2. Read the rules back with `gh api repos/yoava/gummy-site/environments/production`, and check that the repository has no `CLOUDFLARE_*` secrets of its own.
