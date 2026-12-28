@@ -1,14 +1,14 @@
 # ADR-008 — Analytics
 
-**Status:** accepted (2026-12-19)
+**Status:** accepted (2026-12-19); amended 2026-12-28 (owner): Cloudflare adds the script, the site does not
 
 ## Decision
 
 Cloudflare Web Analytics on every page, with the owner's explicit approval of the script (2026-12-19).
 
-- **Snippet:** the JS beacon is added by hand in the site layout, before `</body>`, and loads `https://static.cloudflareinsights.com/beacon.min.js` with the site token in `data-cf-beacon`. Manual install is Cloudflare's path for sites not proxied through it.
-- **Production only:** only the production build includes the snippet. Worker Previews and local builds leave it out, so test traffic is not counted.
-- **Token:** the site token is public by design, since it appears in every page. It sits in the build config, not in a secret.
+- **Snippet:** Cloudflare adds the JS beacon itself (automatic setup) to pages it sends to a browser. The site's code holds no snippet; one added by hand would count every visit twice.
+- **Production only:** Cloudflare adds it on `gummy.page`. Local builds have none, so test traffic is not counted.
+- **Token:** the site token is public by design, since it appears in every page. It is not in this repository.
 - **Privacy:** the beacon uses no cookies or `localStorage` and does not fingerprint visitors (Cloudflare Web Analytics docs). The site needs no cookie banner for it.
 - **Allowed scripts:** client JavaScript is now Pagefind and `/site.js` (ADR-009) plus this beacon, nothing else. A Content-Security-Policy, if set, must allow `static.cloudflareinsights.com`.
 
@@ -25,6 +25,7 @@ The owner decided on 2026-12-19 to add self-hosted Umami after launch for events
 ## Options considered
 
 - **Cloudflare Web Analytics (chosen):** free, cookieless, and on the same vendor as hosting.
+- **The same script, added by hand in the layout:** the first plan. The automatic one was already running, so it would have counted twice.
 - **None:** keeps zero third-party script. The owner wants traffic numbers.
 - **Server-side request metrics only:** no script, but Workers static-asset requests give no per-page views or referrers.
 
