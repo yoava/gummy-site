@@ -2,20 +2,39 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Each public product's page must name its newest GitHub release (ADR-005), and the versions, commands and
-// names it gives must be in that release's own files. Needs the network, so it is not part of `npm run ci`:
-// run it before a deploy. Exit 1 when a page is behind, says something else, or a release cannot be read.
-// It reads GitHub Releases, not tags: a product publishes a release for each version.
+// Each public product's page must name its newest GitHub release (ADR-005) and agree with that release's own files.
+// Blocking: the version, the requirements, names set as code, each step's commands, and links and clones that do
+// not name the release's tag. Other numbers in the text can only be compared loosely, so they are warnings: read them.
+// Needs the network, so it is not part of `npm run ci`: run it before a deploy. Exit 1 when a page is behind, says
+// something else, or a release cannot be read. It reads GitHub Releases, not tags: a product publishes a release
+// for each version.
 
 const PRODUCTS = fileURLToPath(new URL('../src/content/products/', import.meta.url));
 const VERSION = /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/;
 
-// The files of a release that its page is written from, and commands the page changes on purpose.
-const SOURCES = {
-  'agent-panel': { files: ['README.md', 'manifest.json'] },
+// For each page: the release's files it is written from; `needs`, where those files state each requirement; `steps`,
+// the commands an install step must hold; and `own`, commands the page changes on purpose.
+export const SOURCES = {
+  'agent-panel': {
+    files: ['README.md', 'manifest.json'],
+    needs: { Obsidian: /"minAppVersion": "([\d.]+)"/, 'Claude Code': /The vault tools need ([\d.]+\d) or later/ },
+    steps: { 'From source': ['npm ci', 'npm run build'], 'Verify a release': ['gh attestation verify main.js --repo yoava/obsidian-gummy-agent-panel'] },
+  },
   'vault-mcp': {
     files: ['README.md', 'package.json', 'examples/config.example.yaml', 'docs/current/runbooks/deploy-cloudflare.md'],
-    own: ['chmod go-w . ~'], // the README adds ~/.config, which may not exist and is not above config.yaml
+    needs: { Node: /"node": ">=([\d.]+)/, coreutils: /needs GNU coreutils ([\d.]+\d) or later/, WSL: /Through WSL (\d+) only/ },
+    steps: {
+      'Build it': ['npm ci', 'npm run build'],
+      'Write the configuration': ['cp examples/config.example.yaml config.yaml', 'chmod 600 config.yaml'],
+      'Let cloudflared reach the socket': ['sudo groupadd --system cloudflared', 'sudo systemd-tmpfiles --create'],
+      'Check it': ['node dist/cli.js dry-run --config config.yaml', 'node dist/cli.js diff --config config.yaml'],
+      'Run it': ['node dist/cli.js serve --config config.yaml'],
+    },
+    own: [
+      'chmod go-w . ~', // the README adds ~/.config, which may not exist and is not above config.yaml
+      // the runbook gives this line as a file to write, for a user called notes
+      'echo "d /run/gummy-vault-mcp 2750 $USER cloudflared -" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf',
+    ],
   },
 };
 
@@ -36,27 +55,71 @@ export function releaseProblem(product, latest) {
   return `${product.name}: the page says ${fact ?? 'no version'} (status ${status ?? 'none'}); the newest release is ${latest}`;
 }
 
-// What the page says that the release's files do not: version numbers with the word before them, whole
-// commands, and names set as code. It misses a version that the files give for another tool nearby.
-export function factProblems(product, source, own = []) {
-  const flat = (s) => s.replace(/\s+/g, ' ').trim();
+const flat = (s) => s.replace(/\s+/g, ' ').trim();
+const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+const unlinked = (s) => s.replace(/https?:\/\/[^\s)`]+/g, '');
+// The commands on a line: without its comment, and one by one where && joins them.
+const commandsOn = (line) => line.replace(/\s#\s.*/, '').split('&&').map(flat).filter(Boolean);
+// Whether the text holds this name whole: `manifest.js` is not in "manifest.json".
+const holds = (text, name) => new RegExp(`${/^[\w./-]/.test(name) ? '(?<![\\w./-])' : ''}${escaped(name)}${/[\w/]$/.test(name) ? '(?![\\w-]|[./]\\w)' : ''}`).test(text);
+
+// Compares a page with the files of its release. `problems` block a deploy, `warnings` are for a person to read.
+export function comparePage(product, tag, source, { needs = {}, steps: expected = {}, own = [] } = {}) {
+  const problems = [];
+  const warnings = [];
   const text = flat(source);
-  const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
-  const { steps = [] } = product.install ?? {};
-  const said = strings({ ...product, install: { ...product.install, steps: steps.map(({ code, ...step }) => step) } }).join('\n').replace(/https?:\/\/[^\s)`]+/g, '');
-  const bare = (l) => flat(l.replace(/\s#\s.*/, ''));
-  const lines = new Set([...source.split('\n'), ...[...source.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)].map((m) => m[1])].map((l) => bare(l)));
-  const ours = [...own, `git clone ${product.repo}.git`, `cd ${product.repo.split('/').pop()}`, versionIn(product.status)];
-  const near = (word, v) => [...text.matchAll(new RegExp(`(?<![\\d.])${v.replaceAll('.', '\\.')}(?!\\d|\\.\\d)`, 'g'))].some((m) => !word || text.slice(Math.max(0, m.index - 60), m.index + 60).toLowerCase().includes(word.toLowerCase()));
-  const named = /\b(Node|Code|Obsidian|Go|Python)(?:\.js)? v?(\d+(?:\.\d+)*)(?!\w|\.\d)/g;
-  const numbers = /(?:([A-Za-z]+) )?(?<![\w.])v?(\d+(?:\.\d+)+)(?!\w|\.\d)/g;
-  const versions = [
-    ...[...said.matchAll(named)].filter((m) => !near(m[1], m[2])),
-    ...[...said.replace(named, '').matchAll(numbers)].filter((m) => !ours.includes(m[2]) && !near(m[1], m[2])),
-  ].map((m) => m[0]);
-  const names = [...said.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((s) => !text.includes(flat(s)));
-  const commands = steps.flatMap((s) => s.code?.split('\n') ?? []).filter((l) => l.trim() && !ours.includes(l) && !lines.has(bare(l)));
-  return [...new Set([...versions, ...names, ...commands])].map((s) => `${product.name}: the page says "${s}", which is not in the release's files`);
+  const steps = product.install?.steps ?? [];
+  const version = versionIn(tag);
+
+  // Requirements. The fields that state them must agree; a sentence elsewhere may name another version with reason.
+  const where = [product.where, ...(product.facts ?? []).map((f) => `${f.label} ${f.value}`), ...strings(product.runs), ...strings(steps.filter((s) => s.title === 'Requirements'))].filter(Boolean).map(unlinked).join('\n');
+  const { facts, runs, install, where: _, ...rest } = product;
+  const prose = [...strings(rest), install?.lead, install?.empty, ...steps.filter((s) => s.title !== 'Requirements').flatMap((s) => [s.title, s.text, s.note])].filter(Boolean).map(unlinked).join('\n');
+  const required = {};
+  const mention = (name) => new RegExp(`\\b${escaped(name)}(?:\\.js| desktop)?(?: version)?[ :(]+(?:>=|≥)? ?v?(\\d+(?:\\.\\d+)*)`, 'gi');
+  for (const [name, pattern] of Object.entries(needs)) {
+    required[name] = text.match(pattern)?.[1];
+    if (!required[name]) {
+      problems.push(`the release's files no longer state the ${name} requirement where SOURCES looks for it`);
+      continue;
+    }
+    const stated = [...where.matchAll(mention(name))];
+    if (!stated.length) problems.push(`the page does not say which ${name} it needs; the release needs ${required[name]}`);
+    for (const m of stated) if (m[1] !== required[name]) problems.push(`the page says "${m[0]}"; the release needs ${name} ${required[name]}`);
+    for (const m of prose.matchAll(mention(name))) if (m[1] !== required[name]) warnings.push(`the page says "${m[0]}"; the release needs ${name} ${required[name]}`);
+  }
+  const known = new Set([version, ...Object.values(required)]);
+  const others = (s) => [...Object.keys(needs).reduce((t, name) => t.replace(mention(name), ' '), s).matchAll(/(?:([A-Za-z]+) )?(?<![\w.])v?(\d+(?:\.\d+)+)(?!\w|\.\d)/g)].filter((m) => !known.has(m[2]));
+  for (const m of others(where)) problems.push(`the page says "${m[0]}", which is not a requirement of the release`);
+  for (const m of others(prose)) if (!holds(text, m[2])) warnings.push(`the page says "${m[0]}", which is not in the release's files`);
+
+  // Names set as code.
+  for (const [, name] of [where, prose].join('\n').matchAll(/`([^`]+)`/g)) if (!holds(text, flat(name))) problems.push(`the page says "${name}", which is not in the release's files`);
+
+  // Commands: each one is in the release, and each step holds the ones it is there for.
+  const given = new Set([...source.split('\n'), ...[...source.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)].map((m) => m[1])].flatMap(commandsOn));
+  const folder = product.repo.split('/').pop();
+  const extra = '(?: --depth[ =]\\d+| --single-branch)*';
+  const clone = new RegExp(`^git clone${extra} (?:--branch[ =]|-b )${escaped(tag)}${extra} ${escaped(product.repo)}(?:\\.git)?$`);
+  const ours = (c) => own.includes(c) || c === `cd ${folder}` || clone.test(c);
+  const commands = new Map(steps.map((s) => [s.title, (s.code ?? '').split('\n').flatMap(commandsOn)]));
+  for (const c of [...commands.values()].flat()) {
+    if (c.startsWith('git clone ') && c.includes(product.repo)) {
+      if (!clone.test(c)) problems.push(`"${c}" does not get the release: clone with --branch ${tag}`);
+    } else if (!ours(c) && !given.has(c)) problems.push(`the page says "${c}", which is not in the release's files`);
+  }
+  for (const [title, list] of Object.entries(expected)) {
+    for (const c of list) if (!commands.get(title)?.includes(c)) problems.push(`the step "${title}" does not say "${c}"`);
+  }
+
+  // Links from the install steps into the repository show the release, not whatever main holds today.
+  for (const [link] of strings(steps).join('\n').matchAll(/https:\/\/[^\s)`"]+/g)) {
+    const path = link.startsWith(`${product.repo}/`) || link.startsWith(`${product.repo}#`) ? link.slice(product.repo.length) : '';
+    if (/^#|^\/(blob|tree)\//.test(path) && !new RegExp(`^/(blob|tree)/${escaped(tag)}(/|#|$)`).test(path)) problems.push(`${link} does not point at ${tag}`);
+  }
+  const said = (list) => [...new Set(list)].map((m) => `${product.name}: ${m}`);
+  return { problems: said(problems), warnings: said(warnings) };
 }
 
 async function sourceOf(product, tag) {
@@ -85,7 +148,12 @@ if (import.meta.main) {
     try {
       const tag = await latestRelease(p.repo);
       problems = [releaseProblem(p, versionIn(tag))].filter(Boolean);
-      if (tag) problems.push(...factProblems(p, await sourceOf(p, tag), SOURCES[p.slug]?.own));
+      if (tag) {
+        const page = comparePage(p, tag, await sourceOf(p, tag), SOURCES[p.slug]);
+        problems.push(...page.problems);
+        // On GitHub a warning also shows on the run's page.
+        for (const w of page.warnings) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'releases: warning: '}${w}`);
+      }
     } catch (e) {
       problems = [`${p.name}: could not ask GitHub (${e.cause?.code ?? e.message})`];
     }
