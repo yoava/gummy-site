@@ -31,6 +31,8 @@ export function currentMajor(body) {
   return { text: body, older: false };
 }
 
+const nodes = (n) => [n, ...(n.children ?? []).flatMap(nodes)];
+
 /** Relative link and image addresses, resolved against `base`. Anything it cannot place is refused, not left broken. */
 export function absoluteLinks(text, base) {
   const relative = (url) => url && !/^([a-z][a-z+.-]*:|#)/i.test(url);
@@ -46,7 +48,12 @@ export function absoluteLinks(text, base) {
     edits.push([start + at, node.url]);
   };
   visit(markdownToMdast(text));
-  return edits.sort((a, b) => b[0] - a[0]).reduce((s, [at, url]) => s.slice(0, at) + new URL(url, base).href + s.slice(at + url.length), text);
+  const result = edits.sort((a, b) => b[0] - a[0]).reduce((s, [at, url]) => s.slice(0, at) + new URL(url, base).href + s.slice(at + url.length), text);
+  // An image's description can hold a link of its own, so read the result again: every address must be the resolved one.
+  const addresses = (source) => nodes(markdownToMdast(source)).flatMap((n) => (n.url ? [n.url] : []));
+  const wrong = addresses(text).find((url, i) => (relative(url) ? new URL(url, base).href : url) !== addresses(result)[i]);
+  if (wrong) throw new Error(`cannot place the link ${wrong}`);
+  return result;
 }
 
 /** The text without its top heading, with relative links pointing at the tag. The wording does not change. */
