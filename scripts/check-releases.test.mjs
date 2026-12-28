@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checked, factProblems, releaseProblem, releaseTag, releaseVersion, versionIn } from './check-releases.mjs';
+import { checked, comparePage, releaseProblem, releaseTag, releaseVersion, versionIn } from './check-releases.mjs';
 
 const product = (status, fact = status) => ({ name: 'P', repo: 'https://github.com/o/p', status, facts: [{ label: 'Version', value: fact }] });
 
@@ -38,27 +38,81 @@ test('only released tools with a public repository are checked', () => {
   assert.deepEqual(checked(all).map((p) => p.name), ['a']);
 });
 
-const page = (over = {}) => ({
-  ...product('1.2.0'),
-  lead: 'Needs Node 26.15.0 and `claude` on PATH. See [the steps](https://example.com/v9.9.9).',
-  install: { steps: [{ title: 'Build it', text: 'Then open it.', code: 'git clone https://github.com/o/p.git\ncd p\nchmod go-w . ~' }] },
+// A page in the shape of the real ones, and the files of its release.
+const steps = (over = {}) => Object.entries({
+  Requirements: { text: 'Node 26.15.0 on Linux, or WSL 2. Writes need coreutils 9.5.' },
+  'Build it': { text: 'Copy `manifest.json`. See [the steps](https://github.com/o/p/blob/v1.2.0/README.md#x).', code: 'git clone --branch v1.2.0 https://github.com/o/p.git\ncd p\nnpm ci && npm run build\nchmod go-w . ~' },
+  'Run it': { code: 'node cli.js serve' },
   ...over,
-});
-const files = 'Requires Node 26.15.0 and `claude`.\nchmod go-w . ~ ~/.config   # every folder above\n```sh\nmake it\n```\nRun `p serve`.' + ' '.repeat(80) + 'x'.repeat(80) + ' Writes need coreutils 9.5.';
+}).map(([title, step]) => ({ title, ...step }));
+const page = (over = {}, stepsOver = {}) => ({ ...product('1.2.0'), lead: 'Runs `claude`. See [more](https://example.com/v9.9.9).', ...over, install: { steps: steps(stepsOver) } });
+const files = [
+  'Requires `claude`. WSL 1 is refused. coreutils 9.4 is too old; it needs GNU coreutils 9.5 or',
+  'later. Through WSL 2 only.',
+  '{ "node": ">=26.15.0 <27", "@types/node": "26.6.11" }',
+  'npm ci && npm run build',
+  'chmod go-w . ~ ~/.config   # every folder above',
+  'node cli.js diff',
+  'node cli.js serve     # starts it',
+  'Copy `manifest.json`.',
+].join('\n');
+const rules = {
+  needs: { Node: /"node": ">=([\d.]+)/, coreutils: /needs GNU coreutils ([\d.]+\d) or later/, WSL: /Through WSL (\d+) only/ },
+  steps: { 'Build it': ['npm ci', 'npm run build'], 'Run it': ['node cli.js serve'] },
+  own: ['chmod go-w . ~'],
+};
+const compare = (over, stepsOver, source = files) => comparePage(page(over, stepsOver), 'v1.2.0', source, rules);
+const clean = { problems: [], warnings: [] };
+const blocks = (result, ...patterns) => {
+  assert.equal(result.problems.length, patterns.length, result.problems.join('\n'));
+  patterns.forEach((pattern, i) => assert.match(result.problems[i], pattern));
+};
+const requirements = (text) => compare({}, { Requirements: { text } });
+const build = (code) => compare({}, { 'Build it': { code } });
 
-test('a page passes when its versions, names and commands are in the release', () => {
-  assert.deepEqual(factProblems(page(), files, ['chmod go-w . ~']), []);
-  assert.deepEqual(factProblems(page({ lead: 'Needs Node.js 26.15.0, or node v26.15.0.' }), files, ['chmod go-w . ~']), []);
+test('a page passes when its requirements, names, commands and links are the release\'s', () => {
+  assert.deepEqual(compare(), clean);
+  assert.deepEqual(compare({ where: 'Linux, with Node.js 26.15.0.', facts: [{ label: 'Version', value: '1.2.0' }, { label: 'Node', value: '26.15.0' }] }), clean);
 });
 
-test('a version, name or command the release does not have is a problem', () => {
-  const says = (over) => factProblems(page(over), files, ['chmod go-w . ~']).map((m) => m.match(/says "(.*)", which/)[1]);
-  assert.deepEqual(says({ lead: 'Needs Node 24.24.0.' }), ['Node 24.24.0']);
-  assert.deepEqual(says({ lead: 'Needs Node 9.5.' }), ['Node 9.5'], 'the version of something else');
-  for (const v of ['Node 18', 'Node v18.0.0', 'Node 1.2.0']) assert.deepEqual(says({ lead: `Needs ${v}.` }), [v]);
-  assert.deepEqual(says({ facts: [{ label: 'Version', value: '1.2.0' }, { label: 'Runs on', value: 'Node 26.15' }] }), ['Node 26.15']);
-  assert.deepEqual(says({ lead: 'Run `codex`.' }), ['codex']);
-  assert.deepEqual(says({ install: { steps: [{ title: 'Build it', code: 'cd p\nmake all' }] } }), ['make all']);
-  assert.deepEqual(says({ install: { steps: [{ title: 'Build it', code: 'chmod go-w .\np serve' }] } }), ['chmod go-w .'], 'part of a command');
-  assert.deepEqual(says({ install: { steps: [{ title: 'Build it', text: 'Needs 3.9 or later.' }] } }), ['Needs 3.9']);
+test('the same facts in other words pass', () => {
+  for (const node of ['Node version 26.15.0', 'node v26.15.0', 'Node >=26.15.0', 'Node: 26.15.0']) assert.deepEqual(requirements(`${node}, WSL 2, coreutils 9.5.`), clean, node);
+  assert.deepEqual(build('git clone --depth 1 -b v1.2.0 https://github.com/o/p.git\ncd p\nnpm ci\nnpm run build'), clean, 'one command a line');
+});
+
+test('a requirement the release does not have blocks, even when its files hold that number', () => {
+  blocks(requirements('Node 26.6.11, WSL 2, coreutils 9.5.'), /says "Node 26\.6\.11"; the release needs Node 26\.15\.0/);
+  blocks(requirements('Node 26, WSL 2, coreutils 9.5.'), /says "Node 26"/);
+  blocks(requirements('Node 26.15.0, WSL 2, coreutils 9.4.'), /says "coreutils 9\.4"/);
+  blocks(requirements('Node 26.15.0, WSL 1, coreutils 9.5.'), /says "WSL 1"/);
+  blocks(requirements('Node 26.15.0, coreutils 9.5.'), /does not say which WSL/);
+  blocks(requirements('Node 26.15.0, WSL 2, coreutils 9.5, git 2.40.'), /says "git 2\.40"/);
+});
+
+test('a release that states a requirement in new words blocks until SOURCES follows', () => {
+  blocks(compare({}, {}, files.replace('Through WSL 2 only', 'Needs WSL 2')), /no longer state the WSL requirement/);
+});
+
+test('numbers in the text only warn, and only when the release lacks them', () => {
+  const says = (lead) => compare({ lead });
+  assert.deepEqual(says('WSL 1 is refused.'), { problems: [], warnings: ['P: the page says "WSL 1"; the release needs WSL 2'] });
+  assert.deepEqual(says('Tested with git 2.40.'), { problems: [], warnings: ['P: the page says "git 2.40", which is not in the release\'s files'] });
+  assert.deepEqual(says('Not with coreutils before 9.5.'), clean);
+});
+
+test('a name set as code must be in the release whole', () => {
+  for (const name of ['manifest.js', 'manifest', 'json', 'codex']) blocks(compare({ lead: `Copy \`${name}\`.` }), new RegExp(`says "${name}"`));
+});
+
+test('commands are compared whole and by step', () => {
+  blocks(compare({}, { 'Run it': { code: 'node cli.js diff' } }), /step "Run it" does not say "node cli\.js serve"/);
+  blocks(build('npm ci && npm run build\nchmod go-w .'), /says "chmod go-w \."/);
+  blocks(build('npm ci && make all'), /says "make all"/, /"Build it" does not say "npm run build"/);
+});
+
+test('clones and links name the tag of the release', () => {
+  const code = (clone) => build(`${clone}\nnpm ci\nnpm run build`);
+  for (const clone of ['git clone https://github.com/o/p.git', 'git clone --branch main https://github.com/o/p.git', 'git clone --branch v1.2.01 https://github.com/o/p.git', 'git clone -b v1.2.0 -b main https://github.com/o/p.git']) blocks(code(clone), /clone with --branch v1\.2\.0/);
+  for (const link of ['blob/main/README.md', 'tree/v1.1.0', '#readme']) blocks(compare({}, { More: { text: `[x](https://github.com/o/p${link[0] === '#' ? '' : '/'}${link})` } }), /does not point at v1\.2\.0/);
+  assert.deepEqual(compare({}, { More: { text: '[x](https://github.com/o/p/issues) and [y](https://github.com/o/p2/blob/main/x)' } }), clean);
 });

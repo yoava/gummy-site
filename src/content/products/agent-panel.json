@@ -92,7 +92,7 @@
       {
         "title": "From source",
         "text": "Copy `manifest.json`, `main.js` and `styles.css` to `<vault>/.obsidian/plugins/ai-agent-panel/` (the plugin id) and enable the plugin.",
-        "code": "git clone https://github.com/yoava/obsidian-gummy-agent-panel.git\ncd obsidian-gummy-agent-panel\nnpm ci\nnpm run build"
+        "code": "git clone --branch 1.0.2 https://github.com/yoava/obsidian-gummy-agent-panel.git\ncd obsidian-gummy-agent-panel\nnpm ci\nnpm run build"
       },
       {
         "title": "Verify a release",

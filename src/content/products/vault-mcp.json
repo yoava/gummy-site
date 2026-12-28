@@ -54,11 +54,11 @@
     "steps": [
       {
         "title": "Requirements",
-        "text": "Node 26.15.0 on Linux, or on Windows inside WSL 2: [the WSL 2 steps](https://github.com/yoava/gummy-vault-mcp#windows-through-wsl-2). macOS is not supported."
+        "text": "Node 26.15.0 on Linux, or on Windows inside WSL 2: [the WSL 2 steps](https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/README.md#windows-through-wsl-2). macOS is not supported."
       },
       {
         "title": "Build it",
-        "code": "git clone https://github.com/yoava/gummy-vault-mcp.git\ncd gummy-vault-mcp\nnpm ci && npm run build"
+        "code": "git clone --branch v0.4.0 https://github.com/yoava/gummy-vault-mcp.git\ncd gummy-vault-mcp\nnpm ci && npm run build"
       },
       {
         "title": "Write the configuration",
@@ -70,7 +70,7 @@
         "title": "Let cloudflared reach the socket",
         "text": "The example opens the server's socket to its own user only. Under `http` in `config.yaml`, set `socketMode: 0o660` and `socketGroup: cloudflared`. Then make the socket's folder with these commands, as the user who runs the server; skip the first if the group exists. Add the user that runs cloudflared to that group.",
         "code": "sudo groupadd --system cloudflared\necho \"d /run/gummy-vault-mcp 2750 $USER cloudflared -\" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf\nsudo systemd-tmpfiles --create",
-        "note": "The server refuses to start if this folder is missing, if its group or other users can write to it, or if the socket gets another group. Keep it outside the vault and not directly in `/tmp`, and set no ACL on it. [The deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md) has the details."
+        "note": "The server refuses to start if this folder is missing, if its group or other users can write to it, or if the socket gets another group. Keep it outside the vault and not directly in `/tmp`, and set no ACL on it. [The deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/docs/current/runbooks/deploy-cloudflare.md) has the details."
       },
       {
         "title": "Check it",
@@ -84,7 +84,7 @@
       },
       {
         "title": "Put it behind Cloudflare Access",
-        "text": "By default the server has no public listener, and it authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access: [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md)."
+        "text": "By default the server has no public listener, and it authenticates every request with a Cloudflare Access assertion. Deploy it behind Cloudflare Tunnel and Access: [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/docs/current/runbooks/deploy-cloudflare.md)."
       }
     ]
   }
