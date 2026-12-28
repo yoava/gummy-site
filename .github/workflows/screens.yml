@@ -36,11 +36,13 @@ jobs:
         working-directory: before
       - run: npm ci --ignore-scripts && npm run build
         working-directory: after
-      - run: node after/scripts/compare-shots.mjs before/dist after/dist screens
+      - id: compare
+        run: node after/scripts/compare-shots.mjs before/dist after/dist screens
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: screens
           path: screens
-          if-no-files-found: ignore
+          # A finished comparison leaves at least its report.
+          if-no-files-found: ${{ steps.compare.outcome == 'success' && 'error' || 'ignore' }}
           retention-days: 7
