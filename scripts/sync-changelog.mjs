@@ -14,11 +14,23 @@ export function fileIn(changelog) {
   return m[1];
 }
 
+const nodes = (n) => [n, ...(n.children ?? []).flatMap(nodes)];
+
 // The parser that renders the page also reads it here, so an example in a code block is no heading and no link.
 const entries = (body) =>
   markdownToMdast(body)
     .children.filter((n) => n.type === 'heading' && n.depth === 2)
     .map((n) => ({ start: n.position.start.offset, title: body.slice(n.position.start.offset, n.position.end.offset).replace(/^#+ */, '') }));
+
+// The text up to `end`, with the link addresses it uses that are defined below that point.
+function withDefinitions(body, end) {
+  const all = nodes(markdownToMdast(body));
+  const used = new Set(all.filter((n) => /Reference$/.test(n.type) && n.position.start.offset < end).map((n) => n.identifier));
+  const first = new Map(all.filter((n) => n.type === 'definition').reverse().map((n) => [n.identifier, n]));
+  const lost = [...first.values()].filter((n) => used.has(n.identifier) && n.position.start.offset >= end).reverse();
+  const kept = body.slice(0, end);
+  return lost.length ? `${kept.trimEnd()}\n\n${lost.map((n) => body.slice(n.position.start.offset, n.position.end.offset)).join('\n')}\n` : kept;
+}
 
 /** The entries of the newest entry's major version; older ones stay in the repository, for page weight (ADR-017). */
 export function currentMajor(body) {
@@ -26,12 +38,10 @@ export function currentMajor(body) {
   for (const { start, title } of rest) {
     const version = versionIn(title);
     if (!version) throw new Error(`the heading "${title}" names no version`);
-    if (version.split('.')[0] !== versionIn(first.title)?.split('.')[0]) return { text: body.slice(0, start), older: true };
+    if (version.split('.')[0] !== versionIn(first.title)?.split('.')[0]) return { text: withDefinitions(body, start), older: true };
   }
   return { text: body, older: false };
 }
-
-const nodes = (n) => [n, ...(n.children ?? []).flatMap(nodes)];
 
 /** Relative link and image addresses, resolved against `base`. Anything it cannot place is refused, not left broken. */
 export function absoluteLinks(text, base) {
