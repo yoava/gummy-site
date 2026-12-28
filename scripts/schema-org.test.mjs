@@ -29,6 +29,21 @@ test('empty values, dangling references, nodes without a type and another contex
   assert.match(schemaProblems({ '@context': 'http://e.f', '@graph': [] }, saved)[0], /@context/);
 });
 
+test('the root holds only a context and a list of nodes', () => {
+  const root = (more) => schemaProblems({ '@context': 'https://schema.org', '@graph': [org], ...more }, saved);
+  assert.deepEqual(root(), []);
+  assert.match(root({ '@type': 'Gummy', flavor: 'mint' }).join(), /the root holds .*@type, flavor/);
+  for (const graph of [undefined, {}, [], ['x']]) assert.match(root({ '@graph': graph }).join(), /not a list of nodes/);
+});
+
+test('a plain value fails where the property takes a thing or another kind of value', () => {
+  assert.deepEqual(check({ '@type': 'WebSite', publisher: false }), ['WebSite publisher does not take false']);
+  assert.deepEqual(check({ '@type': 'WebSite', publisher: 'Gummy' }), ['WebSite publisher does not take "Gummy"']);
+  assert.deepEqual(check({ ...org, name: 5 }), ['Organization name does not take 5']);
+  assert.deepEqual(check({ ...org, url: '/about/' }), ['Organization url does not take "/about/"']);
+  assert.deepEqual(check({ '@type': 'ListItem', position: 1, item: 'https://e.f/' }), []);
+});
+
 test('vocabulary keeps ancestors, drops superseded properties and refuses an unknown type', () => {
   const ref = (id) => ({ '@id': `schema:${id}` });
   const graph = [

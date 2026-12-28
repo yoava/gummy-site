@@ -24,7 +24,7 @@ test('each broken field is reported', () => {
   one({ desc: 'short' }, /description is 5/);
   one({ canonical: `${ORIGIN}/b/` }, /canonical/);
   one({ ld: '{' }, /does not parse/);
-  one({ ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite","aggregateRating":1}]}' }, /ratings/);
+  one({ ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite","aggregateRating":"https://e.f/"}]}' }, /ratings/);
   one({ ld: '{"@context":"https://schema.org","@graph":[{"@type":"Organization"},{"@type":"WebSite","flavor":"mint"}]}' }, /no property flavor/);
   one({ h1: '' }, /0 h1/);
 });
