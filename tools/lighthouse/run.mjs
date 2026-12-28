@@ -11,7 +11,7 @@ import { serve } from '../../scripts/serve-dist.mjs';
 // dist/ on localhost; --origin https://gummy.page tests the live site. Reports go to --out.
 // Exit: 0 all bars met, 1 a bar missed.
 const { values: o } = parseArgs({ options: { origin: { type: 'string' }, out: { type: 'string' }, runs: { type: 'string', default: '3' } } });
-const PAGES = ['/', '/agent-panel/', '/agent-panel/install/', '/why-gummy/', '/privacy/'];
+const PAGES = ['/', '/agent-panel/', '/agent-panel/install/', '/agent-panel/changelog/', '/why-gummy/', '/privacy/'];
 const VITALS = { 'largest-contentful-paint': 2500, 'total-blocking-time': 200, 'cumulative-layout-shift': 0.1 };
 const BARS = { performance: 95, accessibility: 100, 'best-practices': 100, seo: 100 };
 
