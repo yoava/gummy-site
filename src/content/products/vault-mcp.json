@@ -68,7 +68,7 @@
       },
       {
         "title": "Let cloudflared reach the socket",
-        "text": "The example opens the server's socket to its own user only. Under `http` in `config.yaml`, set `socketMode: 0o660` and `socketGroup: cloudflared`. Then make the socket's folder with these commands, as the user who runs the server; skip the first if the group exists. Add the user that runs cloudflared to that group.",
+        "text": "The example opens the server's socket to its own user only. Under `http` in `config.yaml`, set `socketMode: 0o660` and `socketGroup: cloudflared`. Then make the socket's folder with these commands, as the user who runs the server; skip the first if the group exists. Add the user that runs cloudflared to that group, then restart cloudflared if it is running.",
         "code": "sudo groupadd --system cloudflared\necho \"d /run/gummy-vault-mcp 2750 $USER cloudflared -\" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf\nsudo systemd-tmpfiles --create",
         "note": "The server refuses to start if this folder is missing, if its group or other users can write to it, or if the socket gets another group. Keep it outside the vault and not directly in `/tmp`, and set no ACL on it. [The deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/docs/current/runbooks/deploy-cloudflare.md) has the details."
       },
