@@ -12,28 +12,33 @@ import { fileURLToPath } from 'node:url';
 const PRODUCTS = fileURLToPath(new URL('../src/content/products/', import.meta.url));
 const VERSION = /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/;
 
+// The runbook gives this line as a file to write, for a user called notes.
+const SOCKET_FOLDER = 'echo "d /run/gummy-vault-mcp 2750 $USER cloudflared -" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf';
+
 // For each page: the release's files it is written from; `needs`, where those files state each requirement; `steps`,
-// the commands an install step must hold; and `own`, commands the page changes on purpose.
+// the commands an install step must hold, in this order (`git clone` stands for a clone of the release); `says`, what
+// a step's text must hold; and `own`, commands the page changes on purpose.
 export const SOURCES = {
   'agent-panel': {
     files: ['README.md', 'manifest.json'],
     needs: { Obsidian: /"minAppVersion": "([\d.]+)"/, 'Claude Code': /The vault tools need ([\d.]+\d) or later/ },
-    steps: { 'From source': ['npm ci', 'npm run build'], 'Verify a release': ['gh attestation verify main.js --repo yoava/obsidian-gummy-agent-panel'] },
+    steps: { 'From source': ['git clone', 'cd obsidian-gummy-agent-panel', 'npm ci', 'npm run build'], 'Verify a release': ['gh attestation verify main.js --repo yoava/obsidian-gummy-agent-panel'] },
   },
   'vault-mcp': {
     files: ['README.md', 'package.json', 'examples/config.example.yaml', 'docs/current/runbooks/deploy-cloudflare.md'],
     needs: { Node: /"node": ">=([\d.]+)/, coreutils: /needs GNU coreutils ([\d.]+\d) or later/, WSL: /Through WSL (\d+) only/ },
     steps: {
-      'Build it': ['npm ci', 'npm run build'],
-      'Write the configuration': ['cp examples/config.example.yaml config.yaml', 'chmod 600 config.yaml'],
-      'Let cloudflared reach the socket': ['sudo groupadd --system cloudflared', 'sudo systemd-tmpfiles --create'],
+      'Build it': ['git clone', 'cd gummy-vault-mcp', 'npm ci', 'npm run build'],
+      'Write the configuration': ['cp examples/config.example.yaml config.yaml', 'chmod 600 config.yaml', 'chmod go-w . ~'],
+      'Let cloudflared reach the socket': ['sudo groupadd --system cloudflared', SOCKET_FOLDER, 'sudo systemd-tmpfiles --create'],
       'Check it': ['node dist/cli.js dry-run --config config.yaml', 'node dist/cli.js diff --config config.yaml'],
       'Run it': ['node dist/cli.js serve --config config.yaml'],
     },
+    // The example file holds other values, so finding these names in the release proves nothing.
+    says: { 'Let cloudflared reach the socket': ['`socketMode: 0o660`', '`socketGroup: cloudflared`'] },
     own: [
       'chmod go-w . ~', // the README adds ~/.config, which may not exist and is not above config.yaml
-      // the runbook gives this line as a file to write, for a user called notes
-      'echo "d /run/gummy-vault-mcp 2750 $USER cloudflared -" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf',
+      SOCKET_FOLDER,
     ],
   },
 };
@@ -79,7 +84,7 @@ const commandsOn = (line) => line.replace(/\s#\s.*/, '').split('&&').map(flat).f
 const holds = (text, name) => new RegExp(`${/^[\w./-]/.test(name) ? '(?<![\\w./-])' : ''}${escaped(name)}${/[\w/]$/.test(name) ? '(?![\\w-]|[./]\\w)' : ''}`).test(text);
 
 // Compares a page with the files of its release. `problems` block a deploy, `warnings` are for a person to read.
-export function comparePage(product, tag, source, { needs = {}, steps: expected = {}, own = [] } = {}) {
+export function comparePage(product, tag, source, { needs = {}, steps: expected = {}, says = {}, own = [] } = {}) {
   const problems = [];
   const warnings = [];
   const text = flat(source);
@@ -91,7 +96,7 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
   const { facts, runs, install, where: _, ...rest } = product;
   const prose = [...strings(rest), install?.lead, install?.empty, ...steps.filter((s) => s.title !== 'Requirements').flatMap((s) => [s.title, s.text, s.note])].filter(Boolean).map(unlinked).join('\n');
   const required = {};
-  const mention = (name) => new RegExp(`\\b${escaped(name)}(?:\\.js| desktop)?(?: version)?[ :(]+(?:>=|≥)? ?v?(\\d+(?:\\.\\d+)*)`, 'gi');
+  const mention = (name) => new RegExp(`\\b${escaped(name)}(?:\\.js| desktop)?(?:,(?= version))?[ :(]+(?:version[ :]+)?(?:at least |>=|≥)? ?v?(\\d+(?:\\.\\d+)*)`, 'gi');
   for (const [name, pattern] of Object.entries(needs)) {
     required[name] = text.match(pattern)?.[1];
     if (!required[name]) {
@@ -114,7 +119,7 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
   // Commands: each one is in the release, and each step holds the ones it is there for.
   const given = new Set([...source.split('\n'), ...[...source.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)].map((m) => m[1])].flatMap(commandsOn));
   const folder = product.repo.split('/').pop();
-  const extra = '(?: --depth[ =]\\d+| --single-branch)*';
+  const extra = '(?: --depth[ =][1-9]\\d*| --single-branch)*';
   const clone = new RegExp(`^git clone${extra} (?:--branch[ =]|-b )${escaped(tag)}${extra} ${escaped(product.repo)}(?:\\.git)?$`);
   const ours = (c) => own.includes(c) || c === `cd ${folder}` || clone.test(c);
   const commands = new Map(steps.map((s) => [s.title, (s.code ?? '').split('\n').flatMap(commandsOn)]));
@@ -124,7 +129,15 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
     } else if (!ours(c) && !given.has(c)) problems.push(`the page says "${c}", which is not in the release's files`);
   }
   for (const [title, list] of Object.entries(expected)) {
-    for (const c of list) if (!commands.get(title)?.includes(c)) problems.push(`the step "${title}" does not say "${c}"`);
+    const said = (commands.get(title) ?? []).map((c) => (clone.test(c) ? 'git clone' : c));
+    for (const c of list) if (!said.includes(c)) problems.push(`the step "${title}" does not say "${c}"`);
+    const order = list.filter((c) => said.includes(c));
+    if (order.some((c, i) => i && said.indexOf(c) < said.indexOf(order[i - 1]))) problems.push(`the step "${title}" must run in this order: ${list.join(', ')}`);
+  }
+  const titles = steps.map((s) => s.title).filter((t) => t in expected);
+  if (titles.join() !== Object.keys(expected).filter((t) => titles.includes(t)).join()) problems.push(`the steps must come in this order: ${Object.keys(expected).join(', ')}`);
+  for (const [title, list] of Object.entries(says)) {
+    for (const s of list) if (!steps.find((step) => step.title === title)?.text?.includes(s)) problems.push(`the step "${title}" does not say ${s}`);
   }
 
   // Links from the install steps into the repository show the release, not whatever main holds today.

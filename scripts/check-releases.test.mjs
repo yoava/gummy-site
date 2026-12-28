@@ -76,6 +76,7 @@ test('a page passes when its requirements, names, commands and links are the rel
 });
 
 test('the same facts in other words pass', () => {
+  assert.deepEqual(requirements('Node (at least 26.15.0), WSL (version 2), coreutils (version 9.5).'), clean);
   for (const node of ['Node version 26.15.0', 'node v26.15.0', 'Node >=26.15.0', 'Node: 26.15.0']) assert.deepEqual(requirements(`${node}, WSL 2, coreutils 9.5.`), clean, node);
   assert.deepEqual(build('git clone --depth 1 -b v1.2.0 https://github.com/o/p.git\ncd p\nnpm ci\nnpm run build'), clean, 'one command a line');
 });
@@ -87,6 +88,7 @@ test('a requirement the release does not have blocks, even when its files hold t
   blocks(requirements('Node 26.15.0, WSL 1, coreutils 9.5.'), /says "WSL 1"/);
   blocks(requirements('Node 26.15.0, coreutils 9.5.'), /does not say which WSL/);
   blocks(requirements('Node 26.15.0, WSL 2, coreutils 9.5, git 2.40.'), /says "git 2\.40"/);
+  for (const wsl of ['WSL (version 1)', 'WSL, version 1', 'WSL at least 1', 'WSL version: 1']) blocks(requirements(`Node 26.15.0, WSL 2, ${wsl}, coreutils 9.5.`), /the release needs WSL 2/);
 });
 
 test('a release that states a requirement in new words blocks until SOURCES follows', () => {
@@ -108,6 +110,22 @@ test('commands are compared whole and by step', () => {
   blocks(compare({}, { 'Run it': { code: 'node cli.js diff' } }), /step "Run it" does not say "node cli\.js serve"/);
   blocks(build('npm ci && npm run build\nchmod go-w .'), /says "chmod go-w \."/);
   blocks(build('npm ci && make all'), /says "make all"/, /"Build it" does not say "npm run build"/);
+});
+
+test('commands and steps keep their order, and a step says its settings', () => {
+  const strict = { ...rules, steps: { 'Build it': ['git clone', 'cd p', 'npm ci', 'npm run build'], 'Run it': ['node cli.js serve'] }, says: { 'Run it': ['`mode: 1`'] } };
+  const run = { code: 'node cli.js serve', text: 'Set `mode: 1`.' };
+  const at = (code, over) => comparePage(page({}, { 'Build it': { code }, 'Run it': { ...run, ...over } }), 'v1.2.0', `${files}\n\`mode: 1\` \`mode: 2\``, strict);
+  const clone = 'git clone --depth 1 --branch v1.2.0 https://github.com/o/p.git';
+  assert.deepEqual(at(`${clone}\ncd p\nnpm ci && npm run build`), clean);
+  blocks(at(`${clone}\ncd p\nnpm run build && npm ci`), /"Build it" must run in this order/);
+  blocks(at(`cd p\n${clone}\nnpm ci && npm run build`), /must run in this order/);
+  blocks(at(`${clone}\nnpm ci && npm run build`), /does not say "cd p"/);
+  blocks(at(`${clone.replace('1', '0')}\ncd p\nnpm ci && npm run build`), /clone with --branch/, /does not say "git clone"/);
+  blocks(at(`${clone}\ncd p\nnpm ci && npm run build`, { text: 'Set `mode: 2`.' }), /"Run it" does not say `mode: 1`/);
+  const swapped = page({}, { 'Build it': { code: `${clone}\ncd p\nnpm ci && npm run build` }, 'Run it': run });
+  swapped.install.steps.reverse();
+  blocks(comparePage(swapped, 'v1.2.0', `${files}\n\`mode: 1\``, strict), /the steps must come in this order: Build it, Run it/);
 });
 
 test('clones and links name the tag of the release', () => {
