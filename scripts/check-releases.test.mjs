@@ -104,6 +104,9 @@ test('numbers in the text only warn, and only when the release lacks them', () =
 
 test('a name set as code must be in the release whole', () => {
   for (const name of ['manifest.js', 'manifest', 'json', 'codex']) blocks(compare({ lead: `Copy \`${name}\`.` }), new RegExp(`says "${name}"`));
+  const join = page({ lead: 'Run `sudo join <user>`.' });
+  blocks(comparePage(join, 'v1.2.0', files, rules), /says "sudo join <user>"/);
+  assert.deepEqual(comparePage(join, 'v1.2.0', files, { ...rules, own: [...rules.own, 'sudo join <user>'] }), clean, 'unless the page adds it on purpose');
 });
 
 test('commands are compared whole and by step', () => {
