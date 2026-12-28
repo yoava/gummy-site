@@ -4,7 +4,7 @@
   "flavor": "lemon",
   "order": 5,
   "line": "Picks a technology stack for your use case and shows the reason for every package.",
-  "stage": "released",
+  "stage": "development",
   "status": "No public release yet",
   "where": "macOS, Linux, Windows. The repository is not public yet.",
   "repo": "https://github.com/yoava/gummy-stack-guru",
@@ -29,26 +29,10 @@
       "tags": ["stack-guru", "asdlc"]
     }
   ],
-  "callout": "The app comes with a fictional sample: two use cases, notes and worker. For your own picks, you build a data file and install with it.",
+  "callout": "The app comes with a fictional sample: two use cases, notes and worker. Your own picks need a data file you build.",
   "install": {
-    "lead": "The repository is not public yet, so you cannot install it today. The steps below build its one Go binary and run it on your machine; explanations need `claude` on PATH.",
-    "steps": [
-      {
-        "title": "Build and run",
-        "text": "The build needs Go, and the UI build needs the Node version in the repository's `.node-version`, with Corepack enabled. Then open `http://127.0.0.1:8484`.",
-        "code": "cd web && pnpm install --frozen-lockfile && pnpm build && cd ..\ngo run ./cmd/gummy-stack-guru"
-      },
-      {
-        "title": "Claude Code skill",
-        "text": "Put the binary on your PATH as `gummy-stack-guru`, then install the skill it prints. Rerun the last line after each upgrade, so the skill matches the binary.",
-        "code": "make install\nmkdir -p ~/.claude/skills/gummy-stack-guru\ngummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md",
-        "note": "`make install` needs a POSIX shell and Python 3.9 or later. On Windows, use the steps below, WSL, or Git Bash with the python.org Python."
-      },
-      {
-        "title": "On Windows",
-        "text": "Use Command Prompt (`cmd.exe`). Build the UI, then install the binary and the skill. A binary built without the UI shows a \"UI is not built\" page in place of the app. Explanations run `claude.exe`, the native Claude Code, or the one npm's `claude.cmd` starts; other scripts are not run.",
-        "code": "cd web && pnpm install --frozen-lockfile && pnpm build && cd ..\ngo install ./cmd/gummy-stack-guru\nmkdir \"%USERPROFILE%\\.claude\\skills\\gummy-stack-guru\"\ngummy-stack-guru skill > \"%USERPROFILE%\\.claude\\skills\\gummy-stack-guru\\SKILL.md\""
-      }
-    ]
+    "lead": "One Go binary that runs on your machine; explanations need `claude` on PATH. The repository is not public yet.",
+    "steps": [],
+    "empty": "You cannot install it today. The steps will be here once the repository is public."
   }
 }

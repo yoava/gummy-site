@@ -151,7 +151,7 @@ mkdir -p ~/.claude/skills/gummy-stack-guru
 gummy-stack-guru skill > ~/.claude/skills/gummy-stack-guru/SKILL.md
 ```
 
-The repository is private, so the install page says nobody else can install it yet.
+The repository is private, so the install page says that and shows none of these steps yet.
 
 `make install` needs a POSIX shell and Python 3.9 or later (on Windows: WSL, or Git Bash with the python.org Python). On Windows, use Command Prompt:
 
