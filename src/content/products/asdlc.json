@@ -4,7 +4,7 @@
   "flavor": "apricot",
   "order": 4,
   "line": "A calm, step-by-step way to build software with AI agents.",
-  "stage": "released",
+  "stage": "development",
   "status": "No public release yet",
   "where": "macOS, Linux, or Windows through WSL 2. The repository is not public yet.",
   "repo": "https://github.com/yoava/gummy-asdlc",
