@@ -12,7 +12,7 @@ export function environmentProblems(env, policies, ownerId) {
   const review = (env.protection_rules ?? []).find((r) => r.type === 'required_reviewers');
   const reviewers = review?.reviewers ?? [];
   const ownerOnly = Number.isInteger(ownerId) && reviewers.length === 1 && reviewers[0].type === 'User' && reviewers[0].reviewer?.id === ownerId;
-  const names = (policies.branch_policies ?? []).map((p) => `${p.type ?? 'branch'} ${p.name}`);
+  const names = (policies.branch_policies ?? []).map((p) => `${p.type ?? 'untyped'} ${p.name}`);
   return [
     !ownerOnly && 'the owner is not the one required reviewer',
     review && review.prevent_self_review !== false && (review.prevent_self_review ? 'the owner cannot approve a run they started' : unsaid('prevent_self_review')),

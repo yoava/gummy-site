@@ -20,6 +20,7 @@ test('environmentProblems refuses an environment GitHub created by itself, and e
   assert.match(environmentProblems({ ...env, can_admins_bypass: true }, main, OWNER).join(), /bypass/);
   assert.match(environmentProblems(env, { branch_policies: [...main.branch_policies, { name: 'x/*', type: 'branch' }] }, OWNER).join(), /not only main/);
   assert.match(environmentProblems(env, { branch_policies: [{ name: 'main', type: 'tag' }] }, OWNER).join(), /tag main/);
+  assert.match(environmentProblems(env, { branch_policies: [{ name: 'main' }] }, OWNER).join(), /untyped main/);
 });
 
 test('environmentProblems tells a missing setting from a wrong one, and passes neither', () => {
