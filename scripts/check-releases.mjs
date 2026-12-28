@@ -18,8 +18,8 @@ const SOCKET_FOLDER = 'echo "d /run/gummy-vault-mcp 2750 $USER cloudflared -" | 
 const JOIN_GROUP = 'sudo usermod -aG cloudflared <user>';
 
 // For each page: the release's files it is written from; `needs`, where those files state each requirement; `steps`,
-// the commands an install step must hold, in this order (`git clone` stands for a clone of the release); `says`, what
-// a step's text must hold; and `own`, commands the page changes on purpose.
+// all commands of each install step, in this order (`git clone` stands for a clone of the release); `says`, what a
+// step's text must hold, a setting with no other value anywhere in the steps; and `own`, commands the page changes on purpose.
 export const SOURCES = {
   'agent-panel': {
     files: ['README.md', 'manifest.json'],
@@ -99,7 +99,7 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
   const { facts, runs, install, where: _, ...rest } = product;
   const prose = [...strings(rest), install?.lead, install?.empty, ...steps.filter((s) => s.title !== 'Requirements').flatMap((s) => [s.title, s.text, s.note])].filter(Boolean).map(unlinked).join('\n');
   const required = {};
-  const mention = (name) => new RegExp(`\\b${escaped(name)}(?:\\.js| desktop)?(?:,(?= version))?[ :(]+(?:version[ :]+)?(?:at least |>=|≥)? ?v?(\\d+(?:\\.\\d+)*)`, 'gi');
+  const mention = (name) => new RegExp(`\\b${escaped(name)}(?:\\.js| desktop)?(?:,(?= version)|[ :(]|\\bversion\\b|\\bat least\\b|>=|≥)*v?(\\d+(?:\\.\\d+)*)`, 'gi');
   for (const [name, pattern] of Object.entries(needs)) {
     required[name] = text.match(pattern)?.[1];
     if (!required[name]) {
@@ -133,14 +133,17 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
   }
   for (const [title, list] of Object.entries(expected)) {
     const said = (commands.get(title) ?? []).map((c) => (clone.test(c) ? 'git clone' : c));
-    for (const c of list) if (!said.includes(c)) problems.push(`the step "${title}" does not say "${c}"`);
-    const order = list.filter((c) => said.includes(c));
-    if (order.some((c, i) => i && said.indexOf(c) < said.indexOf(order[i - 1]))) problems.push(`the step "${title}" must run in this order: ${list.join(', ')}`);
+    if (said.join('\n') !== list.join('\n')) problems.push(`the step "${title}" must hold exactly these commands: ${list.join(', ')}`);
   }
+  for (const [title, list] of commands) if (list.length && !(title in expected)) problems.push(`the step "${title}" has commands that SOURCES does not list`);
   const titles = steps.map((s) => s.title).filter((t) => t in expected);
   if (titles.join() !== Object.keys(expected).filter((t) => titles.includes(t)).join()) problems.push(`the steps must come in this order: ${Object.keys(expected).join(', ')}`);
   for (const [title, list] of Object.entries(says)) {
     for (const s of list) if (!steps.find((step) => step.title === title)?.text?.includes(s)) problems.push(`the step "${title}" does not say ${s}`);
+    for (const [, key, value] of list.join('\n').matchAll(/`(\w+): ([^`]+)`/g)) {
+      const setting = new RegExp(`\\b${key}(?:[\\s\\x60]*[:=][\\s\\x60]*(\\w+)|[\\s\\x60]+(\\d\\w*))`, 'g');
+      for (const m of strings(steps).join('\n').matchAll(setting)) if ((m[1] ?? m[2]) !== value) problems.push(`the page says "${m[0]}"; the step "${title}" needs ${key}: ${value}`);
+    }
   }
 
   // Links from the install steps into the repository show the release, not whatever main holds today.
