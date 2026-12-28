@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compareViews, pairPages, reason, report, shotName, withPage } from './compare-shots.mjs';
+import { checkDiff, compareViews, pairPages, reason, report, shotName, withPage } from './compare-shots.mjs';
 
 test('pairPages marks pages that only one build has', () => {
   assert.deepEqual(pairPages(['/', '/old/'], ['/', '/new/']), [
@@ -82,6 +82,15 @@ test('compareViews lists a view with a missing picture, and skips one without a 
   const { saved, changed, failed } = await compare({ '/': page('old') }, { '/': three }, async () => ({ count: 0, heights: [1, 1] }));
   assert.deepEqual(failed.map((f) => [f.name, f.reason]), [['01-home-390-dark', 'a picture is missing']]);
   assert.deepEqual([[...saved.keys()], changed.length], [['01-home-390-dark-1-before.png'], 0]);
+});
+
+test('checkDiff refuses a comparison that misses a pixel or a longer picture', async () => {
+  const samples = { same: 'same', dot: 'dot', longer: 'longer', wider: 'wider' };
+  const counts = { same: 0, dot: 1, longer: 8, wider: 6 };
+  const diff = (wrong) => async (_, png) => ({ count: { ...counts, ...wrong }[png] });
+  await checkDiff(diff(), samples);
+  await assert.rejects(checkDiff(diff({ dot: 0 }), samples), /0 pixels differ in the "dot" sample, not 1/);
+  await assert.rejects(checkDiff(diff({ longer: 0 }), samples), /"longer"/);
 });
 
 test('reason is one short line without Markdown', () => {

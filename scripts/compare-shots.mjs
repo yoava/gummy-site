@@ -115,6 +115,29 @@ export async function diffInPage([before, after]) {
   return { count, widths: [b.width, a.width], heights: [b.height, a.height], png };
 }
 
+// Runs in the browser: small PNGs (base64) with a known difference from the first one.
+export function samplesInPage() {
+  const draw = (w, h, dot) => {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = [w, h];
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#fffffe';
+    if (dot) c.fillRect(2, 1, 1, 1);
+    return canvas.toDataURL('image/png').split(',')[1];
+  };
+  return { same: draw(4, 3), dot: draw(4, 3, true), longer: draw(4, 5), wider: draw(6, 3) };
+}
+
+// Identical pictures never reach `diff`, so a broken one would go unseen until it hides a change: try it on every run.
+export async function checkDiff(diff, samples) {
+  for (const [name, count] of Object.entries({ same: 0, dot: 1, longer: 8, wider: 6 })) {
+    const got = (await diff(samples.same, samples[name])).count;
+    if (got !== count) throw new Error(`the comparison is broken: ${got} pixels differ in the "${name}" sample, not ${count}`);
+  }
+}
+
 async function launch() {
   const { chromium } = createRequire(import.meta.url)('playwright-core');
   const path = process.env.A11Y_CHROME_PATH;
@@ -158,10 +181,13 @@ async function picture(page, path, width, mode) {
   await page.goto(`https://gummy.page${path}`, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready.then(() => 0));
   // Lazy images below the fold load only when asked.
-  await page.evaluate(async () => {
+  const broken = await page.evaluate(async () => {
     for (const img of document.images) img.loading = 'eager';
-    await Promise.all([...document.images].map((img) => img.decode().catch(() => 0)));
+    const failed = await Promise.all([...document.images].map((img) => img.decode().then(() => '', () => img.currentSrc || img.src || 'no address')));
+    return failed.filter(Boolean);
   });
+  // Two broken images look the same.
+  if (broken.length) throw new Error(`image does not decode: ${broken.join(', ')}`);
   return page.screenshot({ fullPage: true, animations: 'disabled' });
 }
 
@@ -203,11 +229,13 @@ export async function run(beforeDist, afterDist, out) {
   const before = await shoot(beforeDist, baseProblems);
   const after = await shoot(afterDist, problems);
   const pages = pairPages(before.keys(), after.keys());
-  const { changed, failed } = await withPage((browser) => browser.newPage(), (use) => {
+  const { changed, failed } = await withPage((browser) => browser.newPage(), async (use) => {
     const diff = async (...pair) => {
       const result = await use((page) => page.evaluate(diffInPage, pair.map((png) => png.toString('base64'))));
       return { ...result, png: result.png && Buffer.from(result.png, 'base64') };
     };
+    const samples = await use((page) => page.evaluate(samplesInPage));
+    await checkDiff(diff, Object.fromEntries(Object.entries(samples).map(([name, png]) => [name, Buffer.from(png, 'base64')])));
     return compareViews(pages, before, after, diff, (name, png) => writeFile(join(out, name), png));
   });
   const text = report(pages, changed, [...baseProblems], failed, [...problems]);
