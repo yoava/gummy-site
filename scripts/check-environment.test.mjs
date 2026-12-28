@@ -22,6 +22,13 @@ test('environmentProblems refuses an environment GitHub created by itself, and e
   assert.match(environmentProblems(env, { branch_policies: [{ name: 'main', type: 'tag' }] }, OWNER).join(), /tag main/);
 });
 
+test('environmentProblems tells a missing setting from a wrong one, and passes neither', () => {
+  const { can_admins_bypass: _, ...silent } = env;
+  assert.deepEqual(environmentProblems(silent, main, OWNER), ["GitHub's answer has no can_admins_bypass, so the rules cannot be confirmed"]);
+  assert.match(environmentProblems(reviewed([reviewer], { prevent_self_review: undefined }), main, OWNER).join(), /no prevent_self_review/);
+  assert.match(environmentProblems({ ...env, deployment_branch_policy: { custom_branch_policies: true } }, main, OWNER).join(), /no custom branch policy/);
+});
+
 test('environmentProblems takes the owner as the only reviewer, able to approve their own run', () => {
   const team = { type: 'Team', reviewer: { id: OWNER } };
   const other = { type: 'User', reviewer: { id: 8 } };

@@ -3,6 +3,9 @@
 // environment makes GitHub create it without rules, so this runs first. Anyone can read these rules of a public repo.
 // Env: GITHUB_REPOSITORY, GITHUB_REPOSITORY_OWNER_ID, GITHUB_TOKEN (optional), REPO_SECRETS ('true' when the repository has one).
 
+// A setting GitHub leaves out is not a safe one: say so, since changing the setting would not help.
+const unsaid = (field) => `GitHub's answer has no ${field}, so the rules cannot be confirmed`;
+
 // One reviewer's approval is enough for GitHub, so any second reviewer could approve alone. The owner also starts
 // the runs: with self-review prevented, nobody could approve them.
 export function environmentProblems(env, policies, ownerId) {
@@ -12,9 +15,9 @@ export function environmentProblems(env, policies, ownerId) {
   const names = (policies.branch_policies ?? []).map((p) => `${p.type ?? 'branch'} ${p.name}`);
   return [
     !ownerOnly && 'the owner is not the one required reviewer',
-    review?.prevent_self_review === true && 'the owner cannot approve a run they started',
-    env.can_admins_bypass !== false && 'administrators can bypass the rules',
-    !env.deployment_branch_policy?.custom_branch_policies && 'no custom branch policy',
+    review && review.prevent_self_review !== false && (review.prevent_self_review ? 'the owner cannot approve a run they started' : unsaid('prevent_self_review')),
+    env.can_admins_bypass !== false && (env.can_admins_bypass ? 'administrators can bypass the rules' : unsaid('can_admins_bypass')),
+    !(env.deployment_branch_policy?.custom_branch_policies === true && env.deployment_branch_policy.protected_branches === false) && 'no custom branch policy',
     names.join() !== 'branch main' && `the branch policy lists "${names.join(', ')}", not only main`,
   ].filter(Boolean);
 }
