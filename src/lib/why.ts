@@ -36,12 +36,12 @@ export const suite: Argument[] = [
 export const safety: Argument[] = [
   {
     title: 'Agents ask first',
-    text: 'In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to a mode that asks less.',
+    text: 'In Agent Panel, edits and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less. Supported file edits can show a diff.',
     tags: ['agent-panel'],
   },
   {
-    title: 'No data from the plugin',
-    text: 'Agent Panel itself makes no network requests and keeps no credentials or telemetry.',
+    title: 'What goes to Anthropic',
+    text: "Agent Panel makes no network requests of its own and keeps no credentials or telemetry. Claude Code, which it runs, sends your prompts, attached context and anything it reads to Anthropic. By default that includes the open note's path and the text selected in it.",
     tags: ['agent-panel'],
   },
   {

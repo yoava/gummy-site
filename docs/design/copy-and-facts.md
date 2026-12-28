@@ -62,8 +62,8 @@ Pairs (suite column):
 - **Every session in view** (Agent Buddy): Agent Buddy is being built to watch your agent sessions and let you answer a question without switching windows.
 
 Built in (safety column):
-- **Agents ask first** (Agent Panel): In Agent Panel, an edit shows its diff and a command shows what will run before anything changes, unless you have already allowed it in Claude Code or switched to a mode that asks less.
-- **No data from the plugin** (Agent Panel): Agent Panel itself makes no network requests and keeps no credentials or telemetry.
+- **Agents ask first** (Agent Panel): In Agent Panel, edits and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less. Supported file edits can show a diff.
+- **What goes to Anthropic** (Agent Panel): Agent Panel makes no network requests of its own and keeps no credentials or telemetry. Claude Code, which it runs, sends your prompts, attached context and anything it reads to Anthropic. By default that includes the open note's path and the text selected in it.
 - **Access you decide** (Vault MCP): Vault MCP sits behind Cloudflare Access, and per-action rules say which notes an agent may read or change. Writes are off by default.
 - **Choices you can check** (Stack Guru): Stack Guru shows the reason for every package; code ranks the options, and AI only explains them.
 
@@ -77,16 +77,16 @@ Gummy tools work with Claude Code, ChatGPT and Obsidian. Unofficial: not affilia
 
 - Tabs: Overview, Install, Use, Docs, Changelog
 - H1: Claude Code in a side panel in Obsidian.
-- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less; reading files does not ask. Codex support is next.
+- Lead: It reads, edits and reorganizes your notes. Edits, renames and commands ask first, unless you have already allowed them in Claude Code or switched to a mode that asks less; by default, reading files does not ask. It works with Claude Code only.
 - Buttons: Install from Community plugins / Source on GitHub
 - Facts: Version 1.0.2 · Runs on Obsidian desktop 1.8.7 or later (the README names no operating systems except Windows; not mobile) · Needs Claude Code, installed and logged in · Free, MIT
 
 Why this one:
 - Intro: Most agent plugins hand the agent your vault as a folder of text files, so a rename breaks every link to the note. This one was built for a vault used as a second brain.
 - **Works on the vault, not a folder:** Six tools run inside Obsidian: rename or move a note (links update as your Obsidian setting directs), list links and backlinks, search by tag, property, heading or folder, read and set properties, see the active note and selection, open a note.
-- **Edits are cards you answer:** When a request needs your answer, an edit shows its diff and a command shows what will run, before it happens. The permission mode is one click away. Reading files needs no card; the vault tools ask even to read, unless you have allowed them or switched to a mode that asks less.
-- **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and every conversation is saved in the vault's plugin folder. Uninstalling the plugin deletes them.
-- **The plugin sends nothing:** No network requests, no credentials, no telemetry. Claude Code does the talking, with your account and your plan: your prompts and anything it reads go to Anthropic.
+- **Edits are cards you answer:** When a request needs your answer, a card shows what it is about: a command shows what will run, and supported file edits can show a diff. The permission mode is one click away. By default, reading files needs no card; the vault tools ask even to read, unless you have allowed them or switched to a mode that asks less.
+- **A conversation you can read later:** Prompts are numbered, turns show their steps, duration and cost, and conversations are saved in the vault's plugin folder. Uninstalling the plugin deletes that folder. Conversations you exported as notes, and the sessions and file checkpoints Claude Code keeps, can remain.
+- **What goes to Anthropic:** The plugin itself makes no network requests and has no credentials or telemetry. Claude Code, which it runs, sends your prompts, attached context, pasted images, anything it reads and plan-usage lookups to Anthropic. By default, the open note's path and the text selected in it go with a prompt; click the note's chip to leave them out. Usage counts on your Claude plan; if ANTHROPIC_API_KEY is set when Obsidian starts, that key is billed instead.
 
 When another plugin fits better (intro: "It is one of a dozen such plugins. Install another if one of these is you."):
 
