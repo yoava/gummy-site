@@ -14,6 +14,8 @@ const VERSION = /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/;
 
 // The runbook gives this line as a file to write, for a user called notes.
 const SOCKET_FOLDER = 'echo "d /run/gummy-vault-mcp 2750 $USER cloudflared -" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf';
+// The runbook only says that cloudflared must be in the group. Tried on Ubuntu 26.04.
+const JOIN_GROUP = 'sudo usermod -aG cloudflared <user>';
 
 // For each page: the release's files it is written from; `needs`, where those files state each requirement; `steps`,
 // the commands an install step must hold, in this order (`git clone` stands for a clone of the release); `says`, what
@@ -35,10 +37,11 @@ export const SOURCES = {
       'Run it': ['node dist/cli.js serve --config config.yaml'],
     },
     // The example file holds other values, so finding these names in the release proves nothing.
-    says: { 'Let cloudflared reach the socket': ['`socketMode: 0o660`', '`socketGroup: cloudflared`'] },
+    says: { 'Let cloudflared reach the socket': ['`socketMode: 0o660`', '`socketGroup: cloudflared`', `\`${JOIN_GROUP}\``] },
     own: [
       'chmod go-w . ~', // the README adds ~/.config, which may not exist and is not above config.yaml
       SOCKET_FOLDER,
+      JOIN_GROUP,
     ],
   },
 };
@@ -114,7 +117,7 @@ export function comparePage(product, tag, source, { needs = {}, steps: expected 
   for (const m of others(prose)) if (!holds(text, m[2])) warnings.push(`the page says "${m[0]}", which is not in the release's files`);
 
   // Names set as code.
-  for (const [, name] of [where, prose].join('\n').matchAll(/`([^`]+)`/g)) if (!holds(text, flat(name))) problems.push(`the page says "${name}", which is not in the release's files`);
+  for (const [, name] of [where, prose].join('\n').matchAll(/`([^`]+)`/g)) if (!own.includes(name) && !holds(text, flat(name))) problems.push(`the page says "${name}", which is not in the release's files`);
 
   // Commands: each one is in the release, and each step holds the ones it is there for.
   const given = new Set([...source.split('\n'), ...[...source.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)].map((m) => m[1])].flatMap(commandsOn));
