@@ -56,6 +56,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  overflow-wrap: break-word; /* large text on a phone: a long word breaks rather than leave the screen */
 }
 
 h1,
@@ -145,7 +146,7 @@ code {
   white-space: nowrap;
 }
 
-/* Large text on a narrow screen: break a long word rather than scroll the page sideways. */
+/* As on body, and these may also shrink their box to less than their longest word. */
 h1,
 h2,
 h3,

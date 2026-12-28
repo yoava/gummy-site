@@ -15,6 +15,7 @@ main {
 
 /* Site header */
 .nav {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -434,8 +435,9 @@ h2 + .sub {
     grid-auto-flow: row;
   }
 }
-@media (max-width: 15rem) {
-  /* Large text on a phone: no room beside the wordmark. */
+@container (max-width: 12.5rem) {
+  /* Large text on a phone: no room beside the wordmark. A container query, since a media query's rem ignores
+     a text size set on the page. */
   .icons {
     position: static;
   }
@@ -653,7 +655,8 @@ h2 + .sub {
 }
 .pcs {
   display: flex;
-  gap: 0.5625rem;
+  flex-wrap: wrap;
+  gap: 0 0.5625rem;
   font-size: 0.8125rem;
   color: var(--muted);
 }
@@ -712,6 +715,7 @@ h2 + .sub {
 }
 .ans {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 .ans span {

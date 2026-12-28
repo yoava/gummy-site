@@ -28,6 +28,11 @@ export const VIEWPORTS = [
   [1440, 900],
   [1920, 1080],
 ];
+export const LARGE_TEXT = [
+  [320, 640],
+  [390, 844],
+  [1280, 900],
+];
 // "Good" Core Web Vitals, measured in the lab (ms, except cls).
 export const LIMITS = { lcp: 2500, cls: 0.1, tbt: 200, inp: 200 };
 
@@ -59,7 +64,30 @@ async function checkEngine(name, browser, origin, paths, shots) {
     });
     return page;
   };
-  const overflows = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  // The page does not scroll sideways, no header control overlaps another or the wordmark, and each control on the
+  // screen answers at its own center: nothing lies over it.
+  const fits = async (page, path, at) => {
+    const { sideways, overlaps, covered } = await page.evaluate(() => {
+      scrollTo(0, 0);
+      const root = document.documentElement;
+      const controls = [...document.querySelectorAll('.nav a, .nav button')]
+        .map((el) => [el.getAttribute('aria-label') || el.textContent.trim() || 'wordmark', el.getBoundingClientRect(), el])
+        .filter(([, r]) => r.width);
+      const answers = ([, r, el]) => {
+        const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+        return y >= innerHeight || document.elementFromPoint(x, y)?.closest('a, button') === el;
+      };
+      const over = ([, a], [, b]) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+      return {
+        sideways: root.scrollWidth > root.clientWidth,
+        covered: controls.filter((c) => !answers(c)).map(([name]) => name),
+        overlaps: controls.flatMap((a, i) => controls.slice(i + 1).filter((b) => over(a, b)).map((b) => `${a[0]} and ${b[0]}`)),
+      };
+    });
+    if (overlaps.length) bad(`${path} header controls overlap at ${at}: ${overlaps.join(', ')}`);
+    if (covered.length) bad(`${path} header controls are covered at ${at}: ${covered.join(', ')}`);
+    if (sideways) bad(`${path} scrolls sideways at ${at}`);
+  };
 
   // Layout.
   const context = await browser.newContext();
@@ -69,21 +97,14 @@ async function checkEngine(name, browser, origin, paths, shots) {
     await page.evaluate(() => document.fonts.ready.then(() => 0));
     for (const [width, height] of VIEWPORTS) {
       await page.setViewportSize({ width, height });
-      // Every header control answers at its own center: nothing lies over it.
-      const covered = await page.evaluate(() => {
-        scrollTo(0, 0);
-        return [...document.querySelectorAll('.nav a, .nav button')].filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('a, button') !== el;
-        }).map((el) => el.getAttribute('aria-label') || el.textContent.trim());
-      });
-      if (covered.length) bad(`${path} header controls are covered at ${width}: ${covered.join(', ')}`);
-      if (await overflows(page)) bad(`${path} scrolls sideways at ${width}x${height}`);
+      await fits(page, path, `${width}x${height}`);
     }
-    // Text at 200%, at a desktop width (WCAG 1.4.4).
-    await page.setViewportSize({ width: 1280, height: 900 });
+    // Text at 200% (WCAG 1.4.4), on phones and at a desktop width.
     await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
-    if (await overflows(page)) bad(`${path} scrolls sideways with 200% text at 1280`);
+    for (const [width, height] of LARGE_TEXT) {
+      await page.setViewportSize({ width, height });
+      await fits(page, path, `${width}x${height} with 200% text`);
+    }
   }
   if (shots) {
     // On a page of their own, not watched: in WebKit, Playwright adds a style
