@@ -62,13 +62,19 @@
       },
       {
         "title": "Write the configuration",
-        "text": "Copy the example and make it private. Then set your vault's folder, your Cloudflare Access team and audience, and who may do what. Create the folders it names for the socket, the audit log and its key, owned by the user who runs the server: the server does not make them, and [the deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md) shows how to set up the socket's.",
+        "text": "Copy the example and make it private. Then set your vault's folder, your Cloudflare Access team and audience, and who may do what. Give every path in it in full, and keep the state folder, the audit log and its key outside the vault. Create the folders for the log and the key, owned by the user who runs the server: the server does not make them.",
         "code": "cp examples/config.example.yaml config.yaml\nchmod 600 config.yaml\nchmod go-w . ~",
         "note": "The server refuses to start if other users could change this file, the state folder, the folders of the audit log and its key, or any folder above them. `namei -l <path>` lists the folders above a path. Run `chmod go-w` only on your own folders; if a system folder such as `/var/log` is in the way, choose another place."
       },
       {
+        "title": "Let cloudflared reach the socket",
+        "text": "The example opens the server's socket to its own user only. Under `http` in `config.yaml`, set `socketMode: 0o660` and `socketGroup: cloudflared`. Then make the socket's folder with these commands, as the user who runs the server; skip the first if the group exists. Add the user that runs cloudflared to that group.",
+        "code": "sudo groupadd --system cloudflared\necho \"d /run/gummy-vault-mcp 2750 $USER cloudflared -\" | sudo tee /etc/tmpfiles.d/gummy-vault-mcp.conf\nsudo systemd-tmpfiles --create",
+        "note": "The server refuses to start if this folder is missing, if its group or other users can write to it, or if the socket gets another group. Keep it outside the vault and not directly in `/tmp`, and set no ACL on it. [The deploy runbook](https://github.com/yoava/gummy-vault-mcp/blob/main/docs/current/runbooks/deploy-cloudflare.md) has the details."
+      },
+      {
         "title": "Check it",
-        "text": "`dry-run` lists the files the server can serve, before your rules on who may do what. `diff` prints an `ack:` line: put it in `config.yaml`, or the first start refuses.",
+        "text": "`dry-run` lists the files the server can serve, before your rules on who may do what. `diff` lists what the configuration opens up, then an `ack:` line; on a first setup it normally ends with exit code 3. Review the list. If you accept it, put the `ack:` line in `config.yaml`, or the first start refuses.",
         "code": "node dist/cli.js dry-run --config config.yaml\nnode dist/cli.js diff --config config.yaml"
       },
       {
