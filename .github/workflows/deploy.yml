@@ -73,7 +73,8 @@ jobs:
           path: dist
       # Wrangler has its own lockfile (ADR-015); the root install never sees it.
       - run: npm ci --ignore-scripts --prefix tools/wrangler
-      # After the wait for approval, as the last step before the secrets.
+      # After the wait for approval, as the last steps before the secrets: a tool may have released since the build.
+      - run: node scripts/check-releases.mjs
       - run: node scripts/check-newest.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
