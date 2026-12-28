@@ -39,7 +39,7 @@ Pending Yoav: a page with no content yet is either shown with a "nothing yet" no
 | Gummy Agent Buddy | Berry | A little character on your screen, being built to watch your AI agents and let you answer them on the spot. | In development (Phase 0; nothing usable runs yet) |
 | Gummy Agent Panel | Mint | Your AI agents, right inside Obsidian. | 1.0.2 |
 | Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.4.0, Linux and WSL 2 |
-| Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | In development (Phase 0) |
+| Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | No public release yet |
 | Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | No public release yet |
 
 The current mockups still say Agent Panel "1.0.0 released", Vault MCP "0.1.0 on Linux" and Stack Guru "Release 2, preview". Use the statuses in this table. Stack Guru's README does not say "preview".
@@ -57,7 +57,7 @@ The current mockups still say Agent Panel "1.0.0 released", Vault MCP "0.1.0 on 
 Yoav has not picked between A and B; the pick is on hold for the redesign.
 
 Pairs (suite column):
-- **Pick the stack, then build on it** (Stack Guru + ASDLC): Stack Guru picks a stack and explains every package. ASDLC, still in development, is for building on it, one reviewed step at a time.
+- **Pick the stack, then build on it** (Stack Guru + ASDLC): Stack Guru picks a stack and explains every package. ASDLC is for building on it, one reviewed step at a time.
 - **Your notes, wherever your agents run** (Agent Panel + Vault MCP): Agent Panel runs an agent inside Obsidian; Vault MCP lets agents elsewhere use the same notes, within rules you set.
 - **Every session in view** (Agent Buddy): Agent Buddy is being built to watch your agent sessions and let you answer a question without switching windows.
 
@@ -114,7 +114,7 @@ Trademark line: Unofficial: not affiliated with, endorsed by, or sponsored by An
 - BRAT: add `yoava/obsidian-gummy-agent-panel`.
 - From source:
   ```bash
-  git clone https://github.com/yoava/obsidian-gummy-agent-panel.git
+  git clone --branch 1.0.2 https://github.com/yoava/obsidian-gummy-agent-panel.git
   cd obsidian-gummy-agent-panel
   npm ci
   npm run build
@@ -166,4 +166,4 @@ The embedded data is a fictional sample.
 
 ### Agent Buddy, ASDLC
 
-Nothing to install yet; both are in Phase 0 (Agent Buddy: "Nothing usable runs yet"). Their install page says so.
+Nothing to install from here: Agent Buddy is in Phase 0 ("Nothing usable runs yet"), and ASDLC 2.8.7 is finished but its repository is not public. Their install page says so.

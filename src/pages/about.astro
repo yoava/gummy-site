@@ -39,7 +39,7 @@ const products = await getProducts();
     <div class="slots">
       <div id="contact">
         <h2>Contact</h2>
-        <p>Questions and bugs go to the tool's GitHub issues. For anything else, write to{' '}<Email />.</p>
+        <p>Questions and bugs go to the tool's GitHub issues where it has a public repository. For the other tools, and for anything else, write to{' '}<Email />.</p>
         <ul class="list">
           {products.map((p) => <li>{p.repoPublic ? <a href={issuesUrl(p)}>{p.name} issues</a> : <>{p.name}:{' '}<Email /></>}</li>)}
         </ul>
