@@ -261,7 +261,7 @@ async function checkEngine(name, browser, origin, paths, shots) {
 // Loading and interaction on a 4x slower CPU and a slow 4G line, in the lab.
 async function checkSpeed(browser, origin) {
   const problems = [];
-  for (const path of [HOME, PRODUCT, INSTALL, '/search/']) {
+  for (const path of [HOME, PRODUCT, INSTALL, '/agent-panel/changelog/', '/search/']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     let fonts = 0;
