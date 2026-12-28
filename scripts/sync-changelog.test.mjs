@@ -43,5 +43,7 @@ test('absoluteLinks changes links, images and definitions, never code', () => {
 
 test('absoluteLinks refuses what it cannot place', () => {
   assert.throws(() => absoluteLinks('[a](/docs/A.md)', 'https://e.f/C.md'), /cannot resolve/);
+  assert.throws(() => absoluteLinks('![see [a](doc)](doc)', 'https://e.f/C.md'), /cannot place the link doc/);
+  assert.throws(() => absoluteLinks('![see [a](doc)](do\\_c)', 'https://e.f/C.md'), /cannot/);
   assert.throws(() => absoluteLinks('<img src="a.png">', 'https://e.f/C.md'), /relative address in HTML/);
 });
