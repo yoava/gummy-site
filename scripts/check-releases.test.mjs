@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checked, comparePage, releaseProblem, releaseTag, releaseVersion, versionIn } from './check-releases.mjs';
+import { changelogProblem, checked, comparePage, releaseProblem, releaseTag, releaseVersion, tagCommit, versionIn } from './check-releases.mjs';
 
 const product = (status, fact = status) => ({ name: 'P', repo: 'https://github.com/o/p', status, facts: [{ label: 'Version', value: fact }] });
 
@@ -115,4 +115,23 @@ test('clones and links name the tag of the release', () => {
   for (const clone of ['git clone https://github.com/o/p.git', 'git clone --branch main https://github.com/o/p.git', 'git clone --branch v1.2.01 https://github.com/o/p.git', 'git clone -b v1.2.0 -b main https://github.com/o/p.git']) blocks(code(clone), /clone with --branch v1\.2\.0/);
   for (const link of ['blob/main/README.md', 'tree/v1.1.0', '#readme']) blocks(compare({}, { More: { text: `[x](https://github.com/o/p${link[0] === '#' ? '' : '/'}${link})` } }), /does not point at v1\.2\.0/);
   assert.deepEqual(compare({}, { More: { text: '[x](https://github.com/o/p/issues) and [y](https://github.com/o/p2/blob/main/x)' } }), clean);
+});
+
+const [TAG, COMMIT, OTHER] = ['1', '2', '3'].map((n) => n.repeat(40));
+const refs = `003e${OTHER} refs/tags/v1.2.0-rc.1\n003e${TAG} refs/tags/v1.2.0\n0041${COMMIT} refs/tags/v1.2.0^{}\n003e${OTHER} refs/tags/light\n0000`;
+
+test('tagCommit reads the commit behind an annotated tag, and a light tag itself', () => {
+  assert.equal(tagCommit(refs, 'v1.2.0'), COMMIT);
+  assert.equal(tagCommit(refs, 'light'), OTHER);
+  assert.equal(tagCommit(refs, 'v1.2'), null);
+});
+
+test('changelogProblem refuses a copy from another commit, repository or tag', () => {
+  const p = { name: 'T', repo: 'https://github.com/o/t', changelog: 'https://github.com/o/t/blob/main/docs/C.md' };
+  const copy = `---\nversion: 1.2.0\ncommit: ${COMMIT}\nsource: https://github.com/o/t/blob/v1.2.0/docs/C.md\nolder: false\n---\n`;
+  assert.equal(changelogProblem(p, copy, 'v1.2.0', COMMIT), null);
+  assert.match(changelogProblem(p, copy, 'v1.2.0', OTHER), /copied from .* at 2+; v1\.2\.0 is 3+/);
+  assert.match(changelogProblem(p, copy, 'v1.2.0', null), /not a tag/);
+  assert.match(changelogProblem(p, copy.replace('/o/t/', '/x/t/'), 'v1.2.0', COMMIT), /x\/t/);
+  assert.match(changelogProblem(p, copy, 'v1.3.0', COMMIT), /v1\.3\.0 is/);
 });

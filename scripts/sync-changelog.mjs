@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { markdownToMdast } from 'satteri';
 import { versionIn } from './check-releases.mjs';
 
 // Copies a tool's changelog at a release tag into src/content/changelogs/ (ADR-005). Never runs in the build.
@@ -13,25 +14,50 @@ export function fileIn(changelog) {
   return m[1];
 }
 
+// The parser that renders the page also reads it here, so an example in a code block is no heading and no link.
+const entries = (body) =>
+  markdownToMdast(body)
+    .children.filter((n) => n.type === 'heading' && n.depth === 2)
+    .map((n) => ({ start: n.position.start.offset, title: body.slice(n.position.start.offset, n.position.end.offset).replace(/^#+ */, '') }));
+
 /** The entries of the newest entry's major version; older ones stay in the repository, for page weight (ADR-017). */
 export function currentMajor(body) {
-  const major = (heading) => versionIn(heading)?.split('.')[0];
-  const parts = body.split(/^(?=## )/m);
-  const first = parts.findIndex((p) => p.startsWith('## '));
-  const older = parts.findIndex((p, i) => i > first && major(p.split('\n')[0]) !== major(parts[first].split('\n')[0]));
-  return { text: (older < 0 ? parts : parts.slice(0, older)).join(''), older: older >= 0 };
+  const [first, ...rest] = entries(body);
+  for (const { start, title } of rest) {
+    const version = versionIn(title);
+    if (!version) throw new Error(`the heading "${title}" names no version`);
+    if (version.split('.')[0] !== versionIn(first.title)?.split('.')[0]) return { text: body.slice(0, start), older: true };
+  }
+  return { text: body, older: false };
+}
+
+/** Relative link and image addresses, resolved against `base`. Anything it cannot place is refused, not left broken. */
+export function absoluteLinks(text, base) {
+  const relative = (url) => url && !/^([a-z][a-z+.-]*:|#)/i.test(url);
+  const edits = [];
+  const visit = (node) => {
+    node.children?.forEach(visit);
+    const start = node.children?.at(-1)?.position.end.offset ?? node.position.start.offset;
+    const source = text.slice(start, node.position.end.offset);
+    if (node.type === 'html' && [...node.value.matchAll(/\b(?:href|src)\s*=\s*["']?([^"'\s>]+)/gi)].some((m) => relative(m[1]))) throw new Error(`relative address in HTML: ${node.value}`);
+    if (!['link', 'image', 'definition'].includes(node.type) || !relative(node.url)) return;
+    const at = [...source.matchAll(/\](?:\(|:)\s*<?/g)].map((m) => m.index + m[0].length).find((i) => source.startsWith(node.url, i));
+    if (at === undefined || node.url.startsWith('/')) throw new Error(`cannot resolve the link ${node.url}`);
+    edits.push([start + at, node.url]);
+  };
+  visit(markdownToMdast(text));
+  return edits.sort((a, b) => b[0] - a[0]).reduce((s, [at, url]) => s.slice(0, at) + new URL(url, base).href + s.slice(at + url.length), text);
 }
 
 /** The text without its top heading, with relative links pointing at the tag. The wording does not change. */
 export function convert(text, { repo, tag, commit, file }) {
   const version = versionIn(tag);
   const body = text.replace(/\r\n/g, '\n').replace(/^# .*\n+/, '');
-  const newest = body.match(/^## (.*)$/m)?.[1];
+  const newest = entries(body)[0]?.title;
   if (!version || versionIn(newest) !== version) throw new Error(`the newest entry is "${newest ?? 'none'}", not ${tag}`);
-  const folder = `${repo}/blob/${tag}/${file}`;
+  const source = `${repo}/blob/${tag}/${file}`;
   const { text: kept, older } = currentMajor(body);
-  const linked = kept.replace(/\]\((?![a-z][a-z+.-]*:|#)([^)\s]+)\)/gi, (_, path) => `](${new URL(path, folder).href})`);
-  return `---\nversion: ${version}\ncommit: ${commit}\nsource: ${folder}\nolder: ${older}\n---\n\n${linked.trimEnd()}\n`;
+  return `---\nversion: ${version}\ncommit: ${commit}\nsource: ${source}\nolder: ${older}\n---\n\n${absoluteLinks(kept, source).trimEnd()}\n`;
 }
 
 if (import.meta.main) {
