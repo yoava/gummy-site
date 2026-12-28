@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 // Blocking: the version, the requirements, names set as code, each step's commands, and links and clones that do
 // not name the release's tag. Other numbers in the text can only be compared loosely, so they are warnings: read them.
 // Needs the network, so it is not part of `npm run ci`: run it before a deploy. Exit 1 when a page is behind, says
-// something else, or a release cannot be read. It reads GitHub Releases, not tags: a product publishes a release
+// something else, its copied changelog does not come from the release's commit, or a release cannot be read. It reads GitHub Releases, not tags: a product publishes a release
 // for each version.
 
 const PRODUCTS = fileURLToPath(new URL('../src/content/products/', import.meta.url));
@@ -53,6 +53,20 @@ export function releaseProblem(product, latest) {
   const status = versionIn(product.status);
   if (fact === latest && status === latest) return null;
   return `${product.name}: the page says ${fact ?? 'no version'} (status ${status ?? 'none'}); the newest release is ${latest}`;
+}
+
+/** The commit a tag stands for, from the list Git reads before a fetch. An annotated tag has a second line, `^{}`. */
+export function tagCommit(refs, tag) {
+  const found = [...refs.matchAll(/([0-9a-f]{40}) refs\/tags\/([^\s^]+)(\^\{\})?/g)].filter((m) => m[2] === tag);
+  return (found.find((m) => m[3]) ?? found[0])?.[1] ?? null;
+}
+
+// A clone from elsewhere can hold the same tag, file and version with other text.
+export function changelogProblem(product, copy, tag, commit) {
+  const field = (name) => copy.match(new RegExp(`^${name}: (.*)$`, 'm'))?.[1];
+  const file = product.changelog.replace(/^.*?\/blob\/[^/]+\//, '');
+  if (commit && field('commit') === commit && field('source') === `${product.repo}/blob/${tag}/${file}`) return null;
+  return `${product.name}: the changelog was copied from ${field('source')} at ${field('commit')}; ${tag} is ${commit ?? 'not a tag of the repository'}`;
 }
 
 const flat = (s) => s.replace(/\s+/g, ' ').trim();
@@ -133,6 +147,13 @@ async function sourceOf(product, tag) {
   return (await Promise.all(files.map(read))).join('\n');
 }
 
+async function changelogOf(product, tag) {
+  const copy = await readFile(new URL(`../src/content/changelogs/${product.slug}.md`, import.meta.url), 'utf8');
+  const r = await fetch(`${product.repo}.git/info/refs?service=git-upload-pack`, { signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} for the tags`);
+  return changelogProblem(product, copy, tag, tagCommit(await r.text(), tag));
+}
+
 async function latestRelease(repo) {
   const r = await fetch(`${repo}/releases/latest`, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(20_000) });
   if (r.status < 300 || r.status > 399) throw new Error(`HTTP ${r.status}`);
@@ -151,6 +172,8 @@ if (import.meta.main) {
       if (tag) {
         const page = comparePage(p, tag, await sourceOf(p, tag), SOURCES[p.slug]);
         problems.push(...page.problems);
+        const changelog = p.changelogPage && (await changelogOf(p, tag));
+        if (changelog) problems.push(changelog);
         // On GitHub a warning also shows on the run's page.
         for (const w of page.warnings) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : 'releases: warning: '}${w}`);
       }
