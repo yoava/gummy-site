@@ -27,6 +27,14 @@ test('currentMajor keeps the newest major version and says whether older entries
   assert.deepEqual(currentMajor('## 0.2.0\n\nb\n\n## 0.1.0\n'), { text: '## 0.2.0\n\nb\n\n## 0.1.0\n', older: false });
 });
 
+test('currentMajor keeps the addresses its links use, wherever they are defined', () => {
+  const kept = '## 2.0.0\n\n[Guide][doc] and [2.0.0]\n\n';
+  const { text } = currentMajor(`${kept}## 1.0.0\n\n[old]\n\n[2.0.0]: https://e.f/2\n[old]: old.md\n[doc]: guide.md\n[doc]: other.md\n`);
+  assert.equal(text, `${kept}[2.0.0]: https://e.f/2\n[doc]: guide.md\n`);
+  assert.equal(currentMajor('## 2.0.0\n[a]\n## 1.0.0\n[a]: b.md\n').text, '## 2.0.0\n[a]\n\n[a]: b.md\n');
+  assert.match(convert(`${kept}## 1.0.0\n\n[doc]: guide.md\n`, { ...at, tag: 'v2.0.0' }), /\n\[doc\]: https:\/\/github\.com\/o\/p\/blob\/v2\.0\.0\/docs\/guide\.md\n$/);
+});
+
 test('a heading inside a code block ends nothing, and one without a version is refused', () => {
   const body = '## 1.1.0\n\n```md\n## Usage\n\n## 0.1.0\n```\n\nafter\n\n## 1.0.0\n\na\n';
   assert.deepEqual(currentMajor(body), { text: body, older: false });
