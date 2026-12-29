@@ -1,7 +1,7 @@
 ---
-version: 0.4.0
-commit: 82679114be290e92c5a00e47983c0ab0fd8b8e61
-source: https://github.com/yoava/gummy-vault-mcp/blob/v0.4.0/CHANGELOG.md
+version: 0.5.0
+commit: cc313f8e75501a659b9ccd4399c97ba63a640531
+source: https://github.com/yoava/gummy-vault-mcp/blob/v0.5.0/CHANGELOG.md
 older: false
 ---
 
@@ -9,6 +9,222 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [SemVer](https://semver.org/). Releases 0.1.0 and 0.2.0 are
 described in their
 [GitHub releases](https://github.com/yoava/gummy-vault-mcp/releases).
+
+## 0.5.0
+
+A security release: read the Security section and upgrade. Breaking changes
+are marked, each with its migration; the
+[upgrade steps](https://github.com/yoava/gummy-vault-mcp/blob/v0.5.0/docs/current/runbooks/deploy-cloudflare.md) give the order.
+
+### Changed
+
+- **Breaking.** A start refuses an `http.origins` entry with a trailing
+  slash, which never matched an `Origin` header. Migration: remove the
+  slash; with `stateDir` or `--prev-config`, then set the `ack` the start
+  prints.
+- **Breaking.** `http.socketMode` written with a leading zero (such as
+  `0400`, which was read as decimal 400, mode `0o620`) is refused, also by
+  `explain`, `audit`, `diff`, `migrate-config` and in a `--prev-config` file.
+  Migration: write it as `0o660`. Under `%YAML 1.1`, octal `0660` still
+  loads.
+- **Breaking.** A start refuses `audit.file`, `audit.keyFile` and the
+  accepted state file that do not exist yet and differ only in letter case
+  or Unicode form (`straße.log` and `STRASSE.log` count as one). Migration:
+  give them different names.
+- **Breaking.** A start refuses a configuration file, `--prev-config` file or
+  accepted state file with more than one hard link. Migration: remove the
+  other names (`find -xdev -samefile` lists them).
+- **Breaking.** `serve` reads the socket's mode back after the bind and
+  refuses one that is not `http.socketMode`. Migration: remove the default
+  ACL on the socket folder, or put the socket on a local file system.
+- `search` matches faster.
+- `npm run build` deletes `dist/` first.
+- The refusals of an out-of-range `http.socketMode` and of a missing
+  `stateDir` written with a trailing slash name the fix.
+- A start under a non-root user's systemd user unit with an option that sets
+  up a user namespace, such as `PrivateTmp` or `ProtectSystem`, is still
+  refused, but names those options instead of advising a `chown` of `/home`.
+  The runbook warns of them. Where a folder may be root's, the advice to
+  `chown` it now excepts system folders.
+
+### Fixed
+
+- A file that grows while it is read is read again, not refused as too
+  large.
+- A symbolic link as `audit.file` or `audit.keyFile` is refused by name.
+- An `edit` that leaves a note holding only the word `absent` or `several`
+  is written, instead of answering that the old text was not found or
+  occurs more than once.
+- A `list` page larger than `bounds.responseBytes` is cut to fit and its
+  cursor gives the rest. It failed with "response limit reached", so such a
+  folder could not be listed at all.
+- `list` accepts every cursor it returned. In a folder whose path passes
+  about 1,500 bytes the next page was refused as "invalid arguments".
+- **Breaking.** A start refuses a `bounds.timeMs` over 2147483647 (about 24 days), which
+  no timer can hold: such a limit ended requests after 1 ms or failed every
+  call with "internal error". Migration: use a smaller value.
+- A failed `close()` no longer replaces the refusal of a configuration file.
+- A configuration path with a missing folder reports an unsafe folder above
+  it instead of `cannot open`.
+- `--prev-config` is compared with the configuration file that was read,
+  even if its path names another file by then.
+- `create` and `edit` refuse text with half of a surrogate pair, and a
+  request body that is not valid UTF-8 is refused. The damaged characters
+  were stored as `U+FFFD` and the write reported as done.
+- A stop (`SIGTERM`, `SIGINT`) waits for the calls still running, so a write
+  that commits meanwhile is in the audit log; it was missing before. A
+  write still queued is refused and recorded with the reason `stopping`. A
+  second signal of the same kind still ends the process at once.
+
+### Security
+
+- A limit or deny on a `property` or a `tag` now also applies to a note that
+  spells the name, value or tag another way that looks the same: in another
+  Unicode form or full-width letters, with an invisible or control character
+  (a zero-width space, a soft hyphen, an emoji variation selector), another
+  kind of space or hyphen, spaces at either end or, for a value, other
+  letter case. One on `❤️` missed a note holding `❤`. Under `not`, such a
+  note stays restricted, so the upgrade opens no note. The README lists what
+  such a rule still does not match.
+- Frontmatter holding a line end that only some readers know, such as a
+  carriage return without a line feed, has unknown properties and tags, so
+  every limit or deny over them applies.
+- **Breaking.** Office uploads are checked as Office reads them. A Word field must lie
+  within one scope (any element Word may drop, keep whole or refill)
+  and one tracked change or none, its code text alone in
+  WordprocessingML; a formula holds text or elements, not both; a formula naming another workbook
+  and a workbook, DDE or OLE link in any part refuse; a Word mail merge
+  refuses; and an XML part
+  must be one root element whose elements nest. A file that passed an
+  earlier release could load content from outside it when opened in
+  Office. Migration: accept the tracked changes of a field whose code was
+  edited with tracking on, and remove links to other workbooks and mail
+  merge data, then upload again.
+- **Breaking.** A `create` or `edit` of a note git-crypt covers is refused
+  unless the same filter covers the hidden temporary file the content is
+  first written to, or git ignores that file. Before, the file was named
+  `.gvm-<random>` with no extension, so under a pattern such as `*.md` a
+  commit during the write, or after a crash left the file behind, stored
+  the note in clear text. The file now keeps the note's extension, which
+  folder and extension patterns cover. Migration: when a pattern names
+  single files, add `.gvm-*` to the vault's `.gitignore`. After upgrading,
+  delete any `.gvm-*` file left in the vault, and look for committed ones
+  with `git log --all --name-only -- ':(glob)**/.gvm-*'`.
+- **Breaking.** svg, html and other markup that declares an encoding other than UTF-8
+  (a `<meta>` or `<link>` charset, or an XML declaration's `encoding`) is
+  refused as active content: a browser would read other text than the
+  server checked. Save the file as UTF-8 and declare `utf-8`, or remove
+  the declaration.
+- **Breaking.** A css file that opens with an `@charset` other than UTF-8 is refused the
+  same way. Save it as UTF-8 and declare `utf-8`, or remove the `@charset`.
+- The audit log records every refusal of an authenticated request that no
+  tool handles, with the event `request` and no text the caller sent:
+  `unknown-tool` (a tool the server does not offer, including a write tool
+  with writes off), `unknown-path` (404), `bad-method` (405), `over-limit`
+  (413) and `bad-request` (a body that is not JSON, a JSON-RPC batch, a body
+  cut short, and what the MCP layer refuses: 406, 415, an invalid message,
+  invalid parameters, an unknown method or a `tools/call` sent as a
+  notification).
+- A declared `Content-Length` over `bounds.requestBytes` is refused with
+  413 before `100 Continue`.
+- A request whose client goes away before its body is complete is dropped
+  at once.
+- A request with an `Expect` header other than `100-continue` is signed in,
+  audited and served like any other; it got 417 with no audit record.
+- A request pipelined behind a refusal that closes the connection no longer
+  runs.
+- The lockfile takes hono 4.13.28 (GHSA-mw99-gmf7-9h45, high, and two
+  moderate advisories). The server loads none of the affected code.
+- **Breaking.** Path limits. Every tool refuses a path segment over 255
+  UTF-8 bytes, a path over 4096 bytes (both measured in NFC) and a path
+  over 32 segments as "not found"; `list` and `search` skip a folder
+  deeper than 32 segments, and the vault walk holds at most 32 folders
+  open, so a deep chain of folders no longer makes every `list` and
+  `search` time out. No write makes or moves anything (each entry of a
+  moved folder, a delete's `.trash/` path) to a path whose absolute form
+  with `/.gitattributes` appended exceeds 4095 bytes, and a `create` or
+  `move` keeps 33 bytes more for the `.trash/` path, so every note the
+  server makes can be deleted through it. Migration: move a note deeper
+  than 32 segments, under a longer name, or within 33 bytes of the limit
+  to a shorter path outside the server; after upgrading from 0.4.0,
+  remove by hand any folder chain whose absolute path passes 4095 bytes.
+- `move` and `delete` no longer tell a hidden folder from a missing one.
+  Dot and refused segments are refused before anything is opened, and any
+  failure before the policy allows a write answers "not found" instead of
+  "internal error"; the audit record names the hashed path.
+- A folder `move` or `delete` past `bounds.searchFiles` entries answers
+  "not found" instead of "file limit reached", which let a caller count
+  the entries hidden from it.
+- A vault outside git no longer loses content writes after a folder chain
+  past the system's path limit is moved in: the git-crypt scan skips a
+  folder too long to open by name.
+- `mv`'s failure message is matched only where no file name can reach, so
+  a name can no longer turn another failure into "already exists" or
+  "not found".
+- The audit record of a call that failed with an error carries the hash
+  of each path it named.
+- **Breaking.** Casefold spellings. A limit, a deny and the built-in dot-folder rule
+  now match the spellings a Linux casefold folder (ext4 or f2fs
+  `chattr +F`) opens as the same file: case folding is repeated until
+  stable (`ẞ` matched neither `ss` nor `SS` before), and invisible
+  default-ignorable characters (U+00AD, U+200B and others) are dropped
+  between folds, so `pass\u00ADwords/`, `\u200B.obsidian/` or
+  `υγε\u0345\u034F\u0301α/` no longer escapes a restriction there. A
+  path segment that is empty, `.` or `..` once they are dropped is
+  refused. Allows still need the exact spelling. Two spellings still
+  escape on such a folder: one composing across a glob's literal and
+  wildcard (`e*` misses `éx.md` for a file named `e\u200B\u0301x.md`),
+  and one a `not` selector exempts because it is decided on the spelling
+  asked (`not: { path: [/shared/] }` lets `shared/x.md` reach a folder
+  named `Shared`); refusing a casefold vault at start is planned to close
+  both. Migration: rename a file a rule now matches, or change the rule.
+- **Breaking.** Limits name callers exactly. A limit keeps actions only for a
+  caller an entry names by subject or exact email; an email that only folds
+  to the caller's (another case, `straße` for `strasse`) no longer keeps
+  them. Denies still match the folded email. Migration: write the email as the
+  token carries it, or name the subject.
+- **Breaking.** Frontmatter over 8 KiB (was 64 KiB) is not parsed; its
+  properties and tags are unknown, so every limit or deny over them matches
+  the note. Parsing 64 KiB of crafted YAML blocked every request for up to a
+  second. Migration: shorten the frontmatter.
+- A note holding a long run of combining marks no longer stalls the
+  server: searching a 256 KiB one blocked every request for over 10 s.
+- A note near 8 MiB that is one unbroken `#tag` has unknown tags, so every
+  limit or deny over tags matches it; before, every `list` and `search`
+  that needed its tags failed with "internal error".
+- The cache of tags and properties counts the memory they take, not only
+  the size of the notes. About 9,000 notes of 8 KiB of crafted frontmatter
+  filled a 1 GiB heap and ended the server.
+- `bounds.timeMs` also stops a `list` or `search` busy with a batch of
+  notes, and other requests run meanwhile. Before, the time was checked
+  only between batches: with a 1 s limit, notes with crafted frontmatter
+  held every request for up to 8 s.
+
+### Changed (breaking)
+
+- **Breaking.** A start, and `dry-run`, with neither `stateDir` nor `--prev-config` is
+  refused; before, it only warned that no widening was checked. Migration:
+  set `stateDir`, then the `ack` `dry-run` prints.
+- `?` in restrictions. A limit or deny using `?` in a `path` or `name` glob,
+  directly or through a named selector, refuses the start: `?` matched one
+  UTF-16 code unit, so `draft-?.md` missed `draft-😀.md`. A 0.1 `!` exclusion
+  using `?` no longer converts. Migration: write `*` instead (under `not`
+  it restricts less, so check those rules), or `\?` for a literal question
+  mark, then set the `ack` the start prints. A state 0.4 recorded with such
+  a `?` still loads.
+- A rule whose `path` glob holds more than three `**` segments refuses the
+  start: a caller could name a made-up path that took five of them several
+  seconds to judge, while every other request waited. Migration: write fewer
+  `**`, or name the folders. A state 0.4 recorded with such a glob still
+  loads.
+- A `path` or `name` glob that is empty, starts with `!` or `#`, or has a `.`
+  or `..` segment once its default-ignorable characters drop refuses the
+  start. Migration: remove those characters. A state 0.4
+  recorded with such a glob still loads.
+- A file or folder whose name starts with `.` once its default-ignorable
+  characters are dropped (`\u200B.obsidian`), or whose name is empty, `.`,
+  `..` or a refused name once they are, is no longer served on any
+  filesystem. Migration: rename it.
 
 ## 0.4.0
 
@@ -123,9 +339,11 @@ changes are marked, each with its migration.
   loading attributes, and in css (`url()`, in `style` elements and
   attributes and in presentation attributes such as `filter` and `mask`).
   A raw `#` inside an inline svg in a data URL (`<svg fill='#fff'/>`) counts
-  as a fragment and refuses: encode it as `%23`. The fragment rule holds
-  everywhere, so an anchor to a `data:` URL with `#`, or prose such as
-  `(data: see #3)`, refuses too. A `<meta
+  as a fragment and refuses: encode it as `%23`. An inline type
+  above refuses with a `#` on an anchor too. The css check reads the whole
+  text, so any `data:` URL that starts right after a quote or `(` and holds
+  a `#` refuses wherever it stands: a quoted anchor `href`, or prose such
+  as `(data: see #3)`. A `<meta
   http-equiv>` naming anything but content-type, content-language,
   x-ua-compatible or content-security-policy is refused. The markup check
   also covers the shtml, shtm, xhtm, xsl, xslt, rss, atom, rdf, mml, mathml,
@@ -156,9 +374,10 @@ Breaking changes are marked, each with its migration.
   longer listed, read or written, on Linux too.
   Migration: rename those files and folders, or they disappear from every
   tool.
-- Platforms. macOS, native Windows, WSL 1, an unknown WSL kernel and a WSL
-  vault outside ext4, btrfs and xfs (such as `/mnt/c`) exit 1 before reading
-  any file; 0.2.0 ran them as Linux. `diff`, `migrate-config` and
+- Platforms. macOS, native Windows, WSL 1 and an unknown WSL kernel exit 1
+  before reading any file. A WSL vault outside ext4, btrfs and xfs (such as
+  `/mnt/c`) exits 1 after the configuration is read and before any note is.
+  0.2.0 ran them all as Linux. `diff`, `migrate-config` and
   `--version` run everywhere.
   Migration: run on Linux, or in WSL 2 with the vault in the distro's own
   filesystem.
