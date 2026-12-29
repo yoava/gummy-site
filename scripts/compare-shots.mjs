@@ -191,6 +191,10 @@ async function picture(page, path, width, mode) {
   return page.screenshot({ fullPage: true, animations: 'disabled' });
 }
 
+// Pictures always show the web fonts: an `optional` font that came a moment late would count as a change.
+export const withWebFonts = (rel, body) =>
+  rel.endsWith('.css') ? body.toString().replaceAll(/font-display:\s*optional/g, 'font-display:swap') : body;
+
 // Every view of one build: page path -> { "390-light": PNG, ... }. A file the site asks for and lacks is a problem.
 // A view that cannot be pictured holds its Error: a slow runner is no sign that the build is broken.
 async function shoot(dist, problems) {
@@ -199,7 +203,7 @@ async function shoot(dist, problems) {
   const rules = parseHeaders(await readFile(join(dist, '_headers'), 'utf8'));
   const open = async (browser) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
-    await serveDist(context, dist, rules, (row) => problems.add(`${row.page} ${row.target}`));
+    await serveDist(context, dist, rules, (row) => problems.add(`${row.page} ${row.target}`), withWebFonts);
     return context.newPage();
   };
   return withPage(open, async (use) => {

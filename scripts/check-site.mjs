@@ -15,6 +15,15 @@ export const UNLISTED = ['/search/', '/404.html'];
 // Bytes a first visit transfers, Brotli for text. Fonts: display, body and code faces.
 export const BUDGET = { fonts: 125_000, css: 15_000, js: 5_000, html: 15_000 };
 
+// A preloaded font that no stylesheet uses is wasted; one that may swap in late moves the text.
+export function fontProblem(href, css) {
+  const faces = css
+    .flatMap((c) => c.match(/@font-face\s*\{[^}]*\}/g) ?? [])
+    .filter((f) => [...f.matchAll(/url\(["']?([^"')]+)/g)].some((m) => m[1] === href));
+  if (!faces.length) return [`preloads ${href}, which no stylesheet uses`];
+  return faces.every((f) => /font-display:\s*optional/.test(f)) ? [] : [`preloads ${href}, whose font-display is not optional`];
+}
+
 const PRODUCTS = fileURLToPath(new URL('../src/content/products/', import.meta.url));
 
 const attrs = (n) => Object.fromEntries((n.attrs ?? []).map((a) => [a.name, a.value]));
@@ -155,24 +164,21 @@ export async function run(dist) {
       const size = image ? pngSize(await read(image).catch(() => Buffer.alloc(24))) : null;
       if (!size || size[0] !== 1200 || size[1] !== 630) problems.push(`${path} share image ${image} is not a 1200x630 PNG`);
     }
+    const css = [];
+    for (const l of page.links.filter((x) => x.rel === 'stylesheet')) css.push([mapPath(l.href), (await read(mapPath(l.href))).toString()]);
+    const preloads = page.links.filter((x) => x.rel === 'preload' && x.as === 'font').map((x) => x.href);
+    problems.push(...preloads.flatMap((p) => fontProblem(p, css.map(([, text]) => text))).map((w) => `${path} ${w}`));
+    if (preloads.length !== 2) problems.push(`${path} preloads ${preloads.length} fonts, not 2`);
     // First-visit weight. Search counts its HTML only: Pagefind's own files load there and nowhere else.
     if (path === '/search/') {
       heaviest.html = Math.max(heaviest.html, await zipped(file));
       continue;
     }
     const w = { fonts: 0, css: 0, js: 0, html: await zipped(file) };
-    const css = [];
-    for (const l of page.links.filter((x) => x.rel === 'stylesheet')) {
-      const rel = mapPath(l.href);
-      css.push((await read(rel)).toString());
-      w.css += await zipped(rel);
-    }
+    for (const [rel] of css) w.css += await zipped(rel);
     for (const s of page.scripts.filter(Boolean)) w.js += await zipped(mapPath(s));
-    const preloads = page.links.filter((x) => x.rel === 'preload' && x.as === 'font').map((x) => x.href);
-    for (const p of preloads) if (!css.some((c) => c.includes(p))) problems.push(`${path} preloads ${p}, which no stylesheet uses`);
-    if (preloads.length !== 2) problems.push(`${path} preloads ${preloads.length} fonts, not 2`);
     const fonts = new Set(preloads);
-    for (const c of css) for (const m of c.matchAll(/url\(["']?([^"')]*geist-mono-latin-wght-normal[^"')]*)/g)) fonts.add(m[1]);
+    for (const [, text] of css) for (const m of text.matchAll(/url\(["']?([^"')]*geist-mono-latin-wght-normal[^"')]*)/g)) fonts.add(m[1]);
     for (const f of fonts) w.fonts += (await stat(join(dist, mapPath(f)))).size;
     for (const k of Object.keys(heaviest)) heaviest[k] = Math.max(heaviest[k], w[k]);
   }

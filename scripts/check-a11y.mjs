@@ -184,7 +184,7 @@ export function requestRow(path, detail) {
 
 // Answers gummy.page from dist/ (with the `rules` of _headers, or none), aborts everything else. A file the site asks for and
 // dist/ lacks is reported; /favicon.ico is the browser's own request.
-export async function serveDist(context, dist, rules, onProblem) {
+export async function serveDist(context, dist, rules, onProblem, edit = (rel, body) => body) {
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== 'gummy.page') return route.abort();
@@ -195,7 +195,7 @@ export async function serveDist(context, dist, rules, onProblem) {
     }
     let body;
     try {
-      body = await readFile(join(dist, rel));
+      body = edit(rel, await readFile(join(dist, rel)));
     } catch (err) {
       if (url.pathname !== '/favicon.ico') onProblem(requestRow(url.pathname, err.code ?? 'read error'));
       return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });

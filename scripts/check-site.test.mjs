@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BUDGET, gluedWords, overBudget, ORIGIN, pageProblems, placeholders, pngSize, privateRepos, readPage, sameSet, shown } from './check-site.mjs';
+import { BUDGET, fontProblem, gluedWords, overBudget, ORIGIN, pageProblems, placeholders, pngSize, privateRepos, readPage, sameSet, shown } from './check-site.mjs';
 
 const d = 'A description that is long enough to be useful in a search result, and no longer.';
 const good = (over = {}) => {
@@ -61,4 +61,14 @@ test('budgets and PNG size', () => {
   assert.deepEqual(overBudget({ fonts: BUDGET.fonts, css: 0 }), []);
   assert.match(overBudget({ fonts: BUDGET.fonts + 1 })[0], /fonts weigh/);
   assert.equal(pngSize(Buffer.alloc(24)), null);
+});
+
+test('a preloaded font must be used, and must not swap in late', () => {
+  const face = (file, display) => `@font-face{font-family:F;font-display:${display};src:url(/_astro/${file})format("woff2")}`;
+  const css = [face('a.woff2', 'optional') + face('b.woff2', 'swap')];
+  assert.deepEqual(fontProblem('/_astro/a.woff2', css), []);
+  assert.match(fontProblem('/_astro/b.woff2', css)[0], /not optional/);
+  assert.match(fontProblem('/_astro/c.woff2', css)[0], /no stylesheet uses/);
+  assert.match(fontProblem('/_astro/a.woff', css)[0], /no stylesheet uses/);
+  assert.match(fontProblem('/_astro/a.woff2', [...css, face('a.woff2', 'swap')])[0], /not optional/);
 });
