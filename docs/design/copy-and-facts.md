@@ -1,6 +1,6 @@
 # Gummy site: copy, product facts, install, pages
 
-Checked 2026-12-20 against each product's README on `main`: agent-buddy 88b0510, agent-panel 59295a2 (tag 1.0.2, 16 commits behind), asdlc 2a1ee96, stack-guru bdb2cef, vault-mcp c4ee788 (tag v0.2.0, 2 commits behind). Re-check statuses before the site ships; they move. Checked again 2026-12-24: agent-buddy 1fba8d8, agent-panel tag 1.0.2, asdlc 8f23a46, stack-guru 0353c44, vault-mcp tag v0.4.0.
+Checked 2026-12-20 against each product's README on `main`: agent-buddy 88b0510, agent-panel 59295a2 (tag 1.0.2, 16 commits behind), asdlc 2a1ee96, stack-guru bdb2cef, vault-mcp c4ee788 (tag v0.2.0, 2 commits behind). Re-check statuses before the site ships; they move. Checked again 2026-12-24: agent-buddy 1fba8d8, agent-panel tag 1.0.2, asdlc 8f23a46, stack-guru 0353c44, vault-mcp tag v0.4.0. Vault MCP alone checked again 2026-12-29: tag v0.5.0.
 
 Rules for the copy:
 - State what a tool does today, and where it runs. No guarantees.
@@ -38,7 +38,7 @@ Pending Yoav: a page with no content yet is either shown with a "nothing yet" no
 | --- | --- | --- | --- |
 | Gummy Agent Buddy | Berry | A little character on your screen, being built to watch your AI agents and let you answer them on the spot. | In development (Phase 0; nothing usable runs yet) |
 | Gummy Agent Panel | Mint | Your AI agents, right inside Obsidian. | 1.0.2 |
-| Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.4.0, Linux and WSL 2 |
+| Gummy Vault MCP | Blueberry | Lets your AI agents read and use your Obsidian notes. | 0.5.0, Linux and WSL 2 |
 | Gummy ASDLC | Apricot | A calm, step-by-step way to build software with AI agents. | No public release yet |
 | Gummy Stack Guru | Lemon | Picks a technology stack for your use case and shows the reason for every package. | No public release yet |
 
@@ -122,7 +122,7 @@ Trademark line: Unofficial: not affiliated with, endorsed by, or sponsored by An
   Copy `manifest.json`, `main.js` and `styles.css` to `<vault>/.obsidian/plugins/ai-agent-panel/` and enable the plugin.
 - Verify a release: `gh attestation verify main.js --repo yoava/obsidian-gummy-agent-panel` (and the same for the other two files).
 
-### Vault MCP (0.4.0, Linux and WSL 2)
+### Vault MCP (0.5.0, Linux and WSL 2)
 
 Needs Node 26.15.0 on Linux, or on Windows through WSL 2; it refuses to start on macOS. The full steps are in `src/content/products/vault-mcp.json`.
 
