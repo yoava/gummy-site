@@ -3,6 +3,6 @@
   "private": true,
   "description": "Wrangler for the deploy and preview jobs only; kept out of the root package.json (ADR-015).",
   "dependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
