@@ -123,11 +123,13 @@ async function checkEngine(name, browser, origin, paths, shots) {
     await album.close();
   }
   await page.goto(origin + HOME);
-  const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+  // Each preloaded font loads and decodes. Not read from document.fonts: a late `optional` face counts as failed there.
+  const broken = await page.evaluate(async () => {
+    const urls = [...document.querySelectorAll('link[rel=preload][as=font]')].map((l) => l.href);
+    const tried = await Promise.all(urls.map((u) => new FontFace('check', `url("${u}")`).load().then(() => '', () => new URL(u).pathname)));
+    return urls.length ? tried.filter(Boolean) : ['no preloaded font'];
   });
-  for (const f of ['Fraunces Variable', 'Geist Variable']) if (!loaded.includes(f)) bad(`${f} did not load`);
+  for (const f of broken) bad(`${f} did not load`);
 
   // Theme: switches, survives a reload.
   const toggle = page.locator('[data-theme-toggle]');

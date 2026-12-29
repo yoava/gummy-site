@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkDiff, compareViews, pairPages, reason, report, shotName, withPage } from './compare-shots.mjs';
+import { checkDiff, compareViews, pairPages, reason, report, shotName, withPage, withWebFonts } from './compare-shots.mjs';
 
 test('pairPages marks pages that only one build has', () => {
   assert.deepEqual(pairPages(['/', '/old/'], ['/', '/new/']), [
@@ -8,6 +8,12 @@ test('pairPages marks pages that only one build has', () => {
     { path: '/new/', state: 'new' },
     { path: '/old/', state: 'removed' },
   ]);
+});
+
+test('withWebFonts makes optional fonts wait, in stylesheets only', () => {
+  const css = Buffer.from('@font-face{font-display:optional}@font-face{font-display: optional;}');
+  assert.equal(withWebFonts('_astro/a.css', css), '@font-face{font-display:swap}@font-face{font-display:swap;}');
+  assert.equal(withWebFonts('index.html', css), css);
 });
 
 test('shotName is a flat file name', () => {

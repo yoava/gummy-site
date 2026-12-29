@@ -2,13 +2,15 @@
 
 /* Quiet Index (ADR-006): Fraunces soft for headlines and the wordmark, Geist for body, navigation and
    buttons, Geist Mono for facts and code. Colors come from tokens.css only.
-   Fraunces is cut down from the pinned package by tools/fonts/fraunces.py (ADR-007). The fallback
-   faces match the web fonts' width and line box, so the swap does not move text. */
+   Fraunces is cut down from the pinned package by tools/fonts/fraunces.py (ADR-007). Fraunces and
+   Geist's Latin file (see astro.config.mjs) are `optional`: one that arrives late stays out of that page,
+   since swapping it in moves the text. The fallback faces come close to their width and line box where
+   Georgia and Arial exist, which leaves out Android and most Linux systems. */
 @font-face {
   font-family: 'Fraunces Variable';
   font-style: normal;
   font-weight: 400 650;
-  font-display: swap;
+  font-display: optional;
   src: url('../fonts/fraunces-gummy.woff2') format('woff2');
 }
 @font-face {
