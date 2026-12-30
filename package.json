@@ -29,7 +29,7 @@
     "@fontsource-variable/fraunces": "5.3.2",
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/geist-mono": "5.3.1",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "pagefind": "1.6.0",
     "typescript": "6.0.3"
   },
@@ -38,7 +38,7 @@
     "html-validate": "11.30.0",
     "parse5": "8.1.1",
     "playwright-core": "1.66.1",
-    "satteri": "0.11.7"
+    "satteri": "0.12.0"
   },
   "overrides": {
     "css-select": "7.0.0",
